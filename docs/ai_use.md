@@ -2,14 +2,16 @@
 
 ## Summary
 
-We used AI tools to build this project. Below we list every tool, what it did and when we used it. We chose the topic, the data and the methods, and we are responsible for the result. The AI tools wrote most of the code and drafted most of the documents in `docs/`. We checked the sources and the references ourselves, and we wrote the technical note ourselves.
+We used AI tools to build this project. Below we list every tool, what it did and when we used it. We chose the topic, the data and the methods, and we are responsible for the result. The AI tools wrote most of the code and drafted most of the documents in `docs/`. We checked the sources and the references, and we wrote the technical note ourselves. The literature review and methodology documents of December 2026 were drafted by Claude and are being rewritten by us in our own words.
 
 | Tool | What it did | When | Notes |
 |---|---|---|---|
 | Codex | First stage: reorganised the data folders, wrote the data cleaning code, and built the first version of the model and the website from our prompts. | UNKNOWN | Version UNKNOWN |
 | GitHub Copilot, agent mode | Second stage, after Codex reached its usage limit: added more robustness checks (including the differenced-factors check RB09). | 2026-10-16 to 2026-10-17 | Version UNKNOWN |
-| Claude Code in VS Code | Third stage: wrote the one-command start (`run.py`), the acceptance tests, the replication check (`src/check.py`), the reports and figures, the form for source facts, the README and the documents in `docs/`. | 2026-10-17 to 2026-10-19 | Version UNKNOWN |
+| Claude Code in VS Code | Third stage: wrote the one-command start (`run.py`), the acceptance tests, the replication check (`src/check.py`), the reports and figures, the form for source facts, the README and the documents in `docs/`. Later sessions are listed below. | 2026-10-17 to 2026-12-02 | Version UNKNOWN |
 | Claude, chat interface | Wrote and reviewed the prompts we sent to the coding assistants, explained the assignment, compared the project with the grading rubric, and helped organise the provenance and the documents. It suggested the wording of the mechanisms in `docs/model_spec.md`, the "new element" sentence, the planned claims for the references and additions to the demo questions, and it looked up the abstracts of the five references on RePEc (it did not read the full texts). In the chat session it also unpacked a copy of the project in its own sandbox, installed the requirements and ran the checks and the website there to verify them; it did not change the repository. | 2026-10-16 to 2026-10-19 | Version UNKNOWN |
+| Claude, chat interface (second period) | Wrote prompts for Claude Code and checked the project against the course brief; drafted the literature review (`docs/literature_review.md`), the methodology documents and a defence-preparation section; derived the data-based argument for the loss function (`docs/loss_rationale.md`). It checked the DOIs and abstracts of the five references only against RePEc and Scilit records (it did not read the full texts); the DOI of Turkay (2017) was not confirmed. It did not change the repository itself. | 2026-11-12 to 2026-12-02 | Version UNKNOWN |
+
 Persons responsible for checking AI output: Linara Mamraimova and Darina Baikazakova
 
 ## Traffic-light zones (course rule)
@@ -19,7 +21,7 @@ The same table as in `CONTRIBUTIONS.md`.
 | Zone | Parts | Who did it | AI use |
 |---|---|---|---|
 | Red (no AI) | Quiz 2, individual defence, live checks on Update Drill day | Each member individually (Linara Mamraimova, Darina Baikazakova) | none allowed |
-| Yellow (AI with checking and disclosure) | analysis, model, report and technical note | Darina Baikazakova: model specification, diagnostics, sections 3 and 4 of the note; Linara Mamraimova: sections 1, 2, 5 and 6 | Linara: Claude (chat) for analysis checks, drafting and prompt writing; all numbers checked against the evidence ledger. Darina: used AI to help find valid sources and to write code; model specification written in her own words; the tests and regression chosen and reviewed by her (as recorded in `CONTRIBUTIONS.md`). Details in `AI_USE.md`. |
+| Yellow (AI with checking and disclosure) | analysis, model, report and technical note | Darina Baikazakova: model specification, diagnostics, sections 3 and 4 of the note; Linara Mamraimova: sections 1, 2, 5 and 6 | Linara: Claude (chat) for analysis checks, drafting and prompt writing; all numbers checked against the evidence ledger. Darina: used AI to help find valid sources and to write code; model specification written in her own words; the tests and regression chosen and reviewed by her (as recorded in `CONTRIBUTIONS.md`). Literature review and methodology drafts of December 2026 were written by Claude (chat) from the project's own outputs and are being rewritten by us in our own words. Details in `AI_USE.md`. |
 | Green (AI allowed, disclosed) | implementation, site, demo | Linara Mamraimova: prompted and reviewed the AI-written code (implementation, site, demo) | Claude Code, Codex, GitHub Copilot (see `AI_USE.md`) |
 
 ## What we did ourselves
@@ -27,17 +29,17 @@ The same table as in `CONTRIBUTIONS.md`.
 - We chose the topic: NBK base-rate decisions. The course instructor suggested this idea at a lecture on 2026-10-07; there is no written proof of this suggestion.
 - We chose the data series and extracted the CSV files in `data/raw/` by hand from the downloaded Excel files.
 - We found the sources and wrote down their titles, links, publication dates, units and download dates (`docs/facts_to_fill.csv`).
-- We decided which tests and which regression to use, guided by our literature review, which we wrote ourselves.
+- We decided which tests and which regression to use, guided by the literature (the literature review of October 2026 was written by the team).
 - We accepted option 1 (direction flag) as the decision rule after the chat assistant compared the three options.
 - We read and reviewed the results.
-- We supplied the five references (`docs/references.md`) from our literature review and checked that they exist and that their DOIs work. We also confirm, by opening the papers, the abstract checks recorded in `docs/references.md`.
+- We supplied the five references (`docs/references.md`) and checked that they exist and that their DOIs work. The December re-check of DOIs and abstracts was done by the assistant against RePEc and Scilit records only; we still have to confirm them by opening the papers, and the DOI of Turkay (2017) is still to be confirmed.
 - We wrote the technical note (Word file) ourselves.
 
 ## What the AI did
 
 - The coding assistants wrote the code: data pipeline, model and diagnostics, the website, tests and checks. We asked for it step by step with prompts.
 - The chat assistant helped us write those prompts, read the assignment, audit the project against the rubric, and draft some wording (see the table above).
-- The assistants drafted most of the documents in `docs/`, and we reviewed and edited them. The facts we typed into `docs/facts_to_fill.md` and `docs/facts_to_fill.csv` are ours; the technical note is ours; the literature review is ours. All other documents in `docs/` were drafted by the assistants.
+- The assistants drafted most of the documents in `docs/`, and we reviewed and edited them. The facts we typed into `docs/facts_to_fill.md` and `docs/facts_to_fill.csv` are ours; the technical note is ours; the October literature review is ours. The December documents `docs/literature_review.md` and the methodology documents were drafted by Claude and are being rewritten by us. All other documents in `docs/` were drafted by the assistants.
 
 ## The main prompts
 
@@ -63,6 +65,8 @@ The full text of every prompt and answer is in the chat export attached to this 
 - The chat assistant first gave possible explanations for the negative signs of imports, corporate lending and consumption. We removed them, because those coefficients are not significant and we do not interpret them.
 - The chat assistant first called the household lending result "borderline under a stricter correction" without running any such check. We removed this and wrote that no correction beyond Holm was run.
 - The chat assistant's first "new element" sentence (a decision-rule panel and automated checks) did not match the assignment's definition, and its second version credited ordered-outcome models to papers we had not yet checked. We replaced it after the abstracts were looked up.
+- We rejected the dark theme of the website and replaced it with the Editorial design.
+- We did not confirm the loss matrix (it stays marked as a user assumption) and we did not confirm the glossary and the site budget thresholds; they are waiting for review.
 
 ## How we checked the work
 
@@ -86,21 +90,28 @@ Automated checks (these run code against code and data; they do not replace a hu
 |---|---|
 | `src/` | Data pipeline (`ingest.py`), model (`model.py`), website (`app.py`), reports and README (`report.py`, `readme.py`), source facts (`facts.py`), replication check (`check.py`), and the older classifier modules. |
 | `tests/` | The pytest suite and the acceptance checks. |
-| `scripts/` | The clean-install check and the secret scan. |
+| `scripts/` | The clean-install check, the secret scan and the loss-rationale script. |
 | `run.py`, `Makefile` | The single entry point and the targets that call it. |
 | `docs/templates/`, `docs/README.template.md` | Templates used to generate documents. |
 
 Which assistant wrote which file: Codex wrote the first data code, model and website files (`src/ingest.py`, `src/hashing.py`, `src/model.py`, `model/artifact.json`, `src/app.py`); Copilot added robustness checks in `src/model.py` and `outputs/robustness_table.md`; Claude Code wrote the rest. This is our reading of the chat history; the commit history (`git log`) shows the details.
 
-## Claude Code sessions recorded by the assistant
+## Claude Code sessions
 
-This section was written by the assistant (Claude Code in VS Code; the session reported the model Claude Opus 5.5) at the owner's request in the course brief task. It lists only the sessions of 2026-11-12 and 2026-11-13; who made the earlier changes after 2026-10-19 is for the team to record. What the team kept, rejected or verified is [FILL IN] by the team.
+The first three rows were written by the assistant (Claude Code in VS Code; the session reported the model Claude Opus 5.5) at the owner's request in the course brief task. The rows from 2026-11-14 onward were written by Linara Mamraimova from her own recollection; "What the assistant checked" for those rows is what she reports having checked, not an independent record.
 
 | Date | What was asked | What the assistant produced | What the assistant checked | Kept by the team |
 |---|---|---|---|---|
-| 2026-11-12 | Fix failing tests, make updates safe, instructor review items, forecast log | D27 to D31: release-lag edition rule, data-contract and append-only tests, jump screen in the data step, `run.py needs`, `run.py compare`, CI workflow, runbook, development plan, verdict wording, forecast logged for the next decision | full test suite and `python run.py check` after each phase; old versus new values read from the git tag | [FILL IN] |
-| 2026-11-12 | Fix CI on Linux and Windows | D32 to D34: cross-platform tolerance for standard errors and p-values, Newton fallbacks for RB02, the stability test and expanding windows, stable report lines | simulated early-stopping optimizers; estimated numbers compared with git HEAD | [FILL IN] |
-| 2026-11-13 | Bring the project to the course brief (blocks A to J) | D35 to D37: decision memo and loss function, evidence ledger, data audit, intervention calendar, preregistration and reality check, series-forecast module and traps, carry-trade corridor, patterns, static site and Pages workflow, one-command update, acceptance checks, update drill, defence questions, Quiz 2 sheet | tests after each block; JavaScript formulas compared with Python; every number on the site traced to the ledger | [FILL IN] |
+| 2026-11-12 | Fix failing tests, make updates safe, instructor review items, forecast log | D27 to D31: release-lag edition rule, data-contract and append-only tests, jump screen in the data step, `run.py needs`, `run.py compare`, CI workflow, runbook, development plan, verdict wording, forecast logged for the next decision | full test suite and `python run.py check` after each phase; old versus new values read from the git tag | Kept everything (D27 to D31). The forecast for the next decision was left in the log unchanged. |
+| 2026-11-12 | Fix CI on Linux and Windows | D32 to D34: cross-platform tolerance for standard errors and p-values, Newton fallbacks for RB02, the stability test and expanding windows, stable report lines | simulated early-stopping optimizers; estimated numbers compared with git HEAD | Kept everything (D32 to D34). Tolerances were compared with HEAD; no differences beyond tolerance were found. |
+| 2026-11-13 | Bring the project to the course brief (blocks A to J) | D35 to D37: decision memo and loss function, evidence ledger, data audit, intervention calendar, preregistration and reality check, series-forecast module and traps, carry-trade corridor, patterns, static site and Pages workflow, one-command update, acceptance checks, update drill, defence questions, Quiz 2 sheet | tests after each block; JavaScript formulas compared with Python; every number on the site traced to the ledger | Kept almost everything. The loss matrix and the wording of the decision were not confirmed and stay marked as an assumption. The glossary and the site budget thresholds wait for review. |
+| 2026-11-14 | Fix CI on Windows and Linux; move the dashboard from Render to a static site | D38 to D40 | CI green; the site opens | Kept everything. |
+| 2026-11-15 | Translate the site into English; record look-ahead limits in the evidence ledger | D41 to D45 | no Russian leftovers on the pages; numbers match the ledger | Kept everything. |
+| 2026-11-15 to 2026-11-16 | Add external series for the carry-trade corridor: Russia and China rates and CPI, exchange rates | D46 to D47 | sources and dates checked on the Bank of Russia, BIS and FRED sites | Kept everything, but the name of the Chinese rate was corrected: it is the LPR, not the 7-day repo. The BIS file was downloaded by Linara. |
+| 2026-11-16 | Fill in the team page and the traffic-light zones from our answers | D48 to D49 | wording is ours and nothing was added | Kept everything. |
+| 2026-11-16 to 2026-11-17 | Omitted-variable check with foreign rates, related work, class metrics | D50 to D53 | the main model and the frozen files were not changed | Kept as an exploratory check; the main model was not changed. |
+| 2026-11-17 to 2026-11-20 | Make the site interactive, change the design, add the Russia/China/ECB page and the story format | D54 to D61 | every number on the site is clickable and leads to the ledger | The dark theme was rejected and replaced with Editorial. The glossary is not yet confirmed. |
+| 2026-12-02 | Derive a data-based argument for the loss function; fill in documents | `docs/loss_rationale.md`, `scripts/loss_rationale.py`; edits to `docs/decision_rule.md` and the brief-coverage notes; documents of this disclosure | pytest 422 passed; prereg check PASS; frozen files unchanged | The loss matrix stays marked as a user assumption; the matrix was not changed. |
 
 ## Responsibility for numbers and references
 
@@ -111,7 +122,5 @@ This section was written by the assistant (Claude Code in VS Code; the session r
 
 We confirm that the topic, the choice of data, the methods and the interpretation of the results are our own decisions, that the AI tools listed above wrote most of the code, drafted most of the documents and helped with prompts, that all use of AI is listed in this file, and that we are responsible for everything in this repository.
 
-Linara Mamraimova, SixSeven, 2026-10-19
-Darina Baikazakova: SixSeven, 2026-10-19
-
-Клянусь всем чем можно сами все писали ничего не придумывали, поверьте плиз мы очень старались
+Linara Mamraimova, 2026-12-02
+Darina Baikazakova, 2026-12-02

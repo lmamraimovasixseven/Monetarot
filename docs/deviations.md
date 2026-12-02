@@ -531,3 +531,8 @@ These corrections concern the recorded source metadata in `docs/facts_to_fill.cs
   - `ledger/evidence_ledger.csv` sha256 10819e191120743ebe6051dd777cbf72666277eed59174e5a8dc7bfdae71d25c.
 
   All four are unchanged.
+
+### D62. More allowed dates in the AI-use date check
+- **What changed:** `AI_USE_ALLOWED_DATES` in `tests/test_docs.py` now also allows 2026-11-14, 2026-11-15, 2026-11-16, 2026-11-17, 2026-11-19, 2026-11-20 and 2026-12-02. These are the dates of the new rows in the "Claude Code sessions recorded by the assistant" table of `docs/ai_use.md` and of the two signatures in its Statement. The signatures now use the `YYYY-MM-DD` form the test reads.
+- **Why:** the team added the session rows from its own memory. Their dates were checked against `git log`: the D38 to D61 commits are dated 2026-11-14 to 2026-11-20, so the last row now ends on 2026-11-20 (D61). 2026-12-02 is the date of the signatures and of that day's session. The test guards against invented dates; any other date in `docs/ai_use.md` still fails it, and its other checks are unchanged.
+- **What the original specification produced:** not affected. Only a document and the list of allowed dates in one test changed. `prereg/`, `model/artifact.json`, `config/` and `data/` were not touched.

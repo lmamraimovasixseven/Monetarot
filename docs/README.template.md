@@ -104,6 +104,7 @@ python run.py robust    # exploratory stress tests -> model/robust_eval.json, ou
 python run.py report    # tables, figures and numbers for the note, then this README
 python run.py facts     # validate docs/facts_to_fill.* and regenerate SOURCES.md, provenance, card, rule, validity facts
 python run.py all       # data, model, robust, report, facts, then the tests
+python run.py update    # one command of the brief (also `make update`): all generation steps incl. series desk, site and root docs; offline; no tests; rewrites ledger/forecast_ledger.csv
 ```
 
 `python run.py report` writes `outputs/results_table.md`, `outputs/oos_comparison.md`, `outputs/economic_size.md`, `outputs/robustness_table_short.md`, `outputs/fig_history.png`, `outputs/fig_oos.png`, `outputs/fig_contributions.png` and `outputs/numbers_for_note.json`. Each entry in the numbers file has a `source` field that points to the artifact field it came from.

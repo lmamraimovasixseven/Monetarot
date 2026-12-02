@@ -32,3 +32,32 @@
 - В проекте нет месячной инфляции m/m (файл содержит y/y), курсов USD/KZT, USD/RUB, USD/CNY и данных по России и Китаю. Значения из памяти не подставляются: создаются шаблоны и инструкции в `TODO_HUMAN.md`; модули работают на данных, когда они появятся, а до того показывают UNKNOWN.
 - Старых винтажей рядов нет: любой бэктест по рядам помечается «revised-data backtest».
 - Конфигурации Render в репозитории нет; ломать нечего.
+
+## Сверка с репозиторием (2026-11-30, только чтение)
+
+Таблица выше — аудит до начала работ, она не меняется.
+
+| Пункт брифа | Статус | Где | Что открыто |
+|---|---|---|---|
+| Usefulness Test | есть | `docs/decision_memo.md`, `src/decision_rule.py` | решение и потери ждут подтверждения |
+| Минимум контента | есть | `src/forecast_desk.py`, `src/patterns.py`, `src/carry_corridor.py`, `site/` | — |
+| Архитектура | есть | корневые AI_USE/CONTRIBUTIONS/DECLARATION, `ledger/`, `prereg/`, `site/`, `tests/acceptance.md` | — |
+| A1 Решение и пользователь | частично | memo; `named_user` в `docs/facts_to_fill.md` | пользователь в `docs/decision_rule.md` не совпадает с memo |
+| A2 Функция потерь и порог | есть | `src/decision_rule.py`, `tests/test_decision_rule.py` | потери — допущение |
+| A3 Журнал доказательств | есть | `ledger/evidence_ledger.csv`, `tests/test_ledger.py` | — |
+| A4 Аудит данных | частично | `docs/DATA.md`, `data/raw/external/` | `release` внешних рядов UNKNOWN |
+| A5 Календарь вмешательств, винтажи | частично | `config/intervention_calendar.csv`, `src/vintages.py` | источник НДС UNKNOWN |
+| F1 Модуль прогноза | есть | `src/forecast_desk.py` | `usd_kzt` в артефакте UNKNOWN до `run.py desk` |
+| F2 Кандидаты, AICc | есть | `src/forecast_desk.py` (AICc при одинаковом d, Ljung–Box) | — |
+| F3 Бэктест, покрытие | есть | `src/forecast_desk.py` (pinball, покрытие) | — |
+| F4 Преререгистрация | есть | `prereg/`, тег `prereg-freeze-2026-11` на origin | — |
+| F5 Reality Check | частично | `model/artifact.json` → `reality_check` | оценка после 2026-12-04 (`forecast-score`) |
+| F6 Model card, red team | частично | `docs/model_card.md`, `docs/redteam_response.md` | ответ красной команде [FILL IN] |
+| Семь шагов истории | есть | `site/index.html` (D60, D61) | тексты ждут утверждения |
+| Проверки сайта | есть | `tests/test_site.py` | — |
+| Правила честности | есть | `AGENTS.md` п. 14 | — |
+| Одна команда обновления | есть | `python run.py update`, `make update`, шаг CI в `.github/workflows/tests.yml` | — |
+| Update Drill | есть | `docs/UPDATE_DRILL.md`, `src/drill.py` | — |
+| Приёмные проверки | есть | `tests/acceptance.md`, `src/acceptance.py`, `src/trace.py` | — |
+| Защита и Quiz 2 | частично | `docs/DEFENCE_QA.md`, `docs/quiz2_sheet.md` | ответы своими словами |
+| Коридор carry trade | есть | `src/carry_corridor.py`, данные РФ/КНР/курсы | — |
