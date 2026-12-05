@@ -516,3 +516,14 @@ html.motion-on.motion-paused .ring-tick, html.motion-on.motion-paused .mo-orbit,
   .ring-seg { stroke-dasharray: var(--p) 100 !important; transition: none !important; }
   .motion-toggle { display: none; }
 }
+/* D64: Scenario lab (home page, step 5). Starts hidden; app.js shows it. Tokens only, no new colour. */
+.lab { margin: 32px 0 0; padding-top: 12px; border-top: 1px solid var(--color-rule); }
+.lab[hidden] { display: none; }
+.lab-label { margin: 0 0 12px; color: var(--color-ink); }
+.lab-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 12px 32px; }
+.lab-slider label { display: block; }
+.lab-slider output, .lab-table td { font-variant-numeric: tabular-nums; }
+#lab-reset { margin: 16px 0 8px; }
+.lab-whatif th, .lab-whatif td { font-weight: 600; }
+.lab-note { margin: 4px 0 0; }
+.lab-note[hidden] { display: none; }

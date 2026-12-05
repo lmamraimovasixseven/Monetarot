@@ -552,3 +552,21 @@ These corrections concern the recorded source metadata in `docs/facts_to_fill.cs
   - **Budget.** The home page with its assets went from 161639 to 173919 bytes (`index.html` +5563, `style.css` +3107, `app.js` +3610). `config/site_budget.json` now allows 104448 bytes of growth: the measured 104401, rounded up to the next KB. Outside that measure, `corridor.html` grew by 5103 bytes, `methods.html` by 2983 and `partners.css` by 702.
 - **Why:** owner request (task "site alive", phase 1) for motion that carries meaning, design only. The motion is tied to stored values so that it cannot show anything the site does not already state. The two dials replace no chart, which is why the D57 limit of three SVGs on the home page now counts charts only.
 - **What the original specification produced:** not affected. `model/`, `prereg/`, `ledger/`, `data/`, `config/` (except `config/site_budget.json`), `docs/forecast_log.csv` and every non-site source file are unchanged, and the frozen forecast is shown exactly as logged. A per-decision matrix of factor contributions was not built, because it would compute and store new numbers.
+
+### D64. Scenario lab on the home page; presentation only
+- **What changed:**
+  - **The lab.** A "Scenario lab" section in step 5 of the home page (`src/site_lab.py`), labelled "What-if on stated assumptions, not a forecast. The model is frozen."
+    - Six sliders, one per factor, from the stored lowest to the stored highest value in the model panel (`dashboard:slider/<i>/min` and `max`, the bounds the step-5 scenario already uses). Each starts at the latest decision's input (`dashboard:model/latest/<i>`).
+    - A table puts the live P(Decrease), P(Hold), P(Increase) and expected score next to the frozen forecast for the next decision, read from `docs/forecast_log.csv`.
+    - A Reset button returns every slider to the latest decision.
+    - A dashed needle on the gauge and an inner ring on the probability ring follow the lab. Each has a text note, and both are hidden at the starting point.
+  - **The formula.** The browser uses `orderedProbabilities` in `app.js` (the logistic ordered logit) with the stored slopes and cutpoints of the existing `model-json` block.
+    - `tests/test_site_lab.py` checks it against `src/model.py::_predict_probabilities` at ten fixed points (seed recorded in the test) to 1e-9.
+    - It also checks that the starting point reproduces the stored `dashboard:probabilities` to 1e-12. When the logged forecast is based on the latest decision, the rounded starting point equals the logged probabilities.
+  - **What the lab keeps fixed.**
+    - Untouched sliders use their stored start values exactly, because a range input keeps only about 15 significant digits.
+    - At the starting point the table shows the stored, ledger-linked values.
+    - The lab writes, stores and sends nothing. It starts hidden and needs JavaScript; without it the page is unchanged.
+  - **Budget.** The home page with its assets went from 173919 to 183658 bytes (`index.html` +5338, `style.css` +667, `app.js` +3734). `config/site_budget.json` now allows 114688 bytes of growth: the measured 114140, rounded up to the next KB.
+- **Why:** owner request (task "site alive", phase 2) for a what-if tool that moves all six factors at once, design only. It reuses the stored coefficients and the existing browser formula, so it computes nothing that the step-5 scenario could not already compute.
+- **What the original specification produced:** not affected. The model, its coefficients, the data, the frozen forecast and the forecast log are unchanged, and no number is stored. The step-5 scenario control, which moves one factor and shows the delta-method band, stays as it was. The lab shows no band, because that would be a new interval not on the site.

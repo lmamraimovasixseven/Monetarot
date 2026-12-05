@@ -96,10 +96,15 @@ def gauge(L) -> str:
     parts.append(f'<g class="g-needle" style="--a:{angle:.3f}deg" transform="rotate({angle:.3f} {cx} {cy})" data-score="{score!r}">'
                  f'<line x1="{cx}" y1="{cy}" x2="{cx}" y2="{cy - r + 16}" stroke="{PALETTE["ink"]}" stroke-width="3" stroke-linecap="round"/>'
                  f'<circle cx="{cx}" cy="{cy}" r="7" fill="{PALETTE["ink"]}"/></g>')
+    # Dashed what-if needle of the Scenario lab (D64); hidden until the lab moves a slider.
+    parts.append(f'<g class="g-whatif" visibility="hidden" transform="rotate({angle:.3f} {cx} {cy})" data-c="{cx} {cy}" aria-hidden="true">'
+                 f'<line x1="{cx}" y1="{cy}" x2="{cx}" y2="{cy - r + 26}" stroke="{PALETTE["ink"]}" stroke-width="2" '
+                 f'stroke-dasharray="5 4" stroke-linecap="round"/></g>')
     parts.append("</svg>")
     return (f'<figure class="dial dial-gauge" id="gauge" data-motion><figcaption class="panel-label">Policy pressure score</figcaption>'
             f'{"".join(parts)}<p class="dial-figure">{L.num("dashboard:score", 3, signed=True)}</p>'
-            f'<p class="m-cap">95% band: {L.num("dashboard:band/0", 3, signed=True)} to {L.num("dashboard:band/1", 3, signed=True)}</p></figure>')
+            f'<p class="m-cap">95% band: {L.num("dashboard:band/0", 3, signed=True)} to {L.num("dashboard:band/1", 3, signed=True)}</p>'
+            '<p class="m-cap lab-note" id="gauge-whatif" hidden></p></figure>')
 
 
 # ----------------------------------------------------------------------------- probability ring (home page)
@@ -147,7 +152,7 @@ def ring(L, index: int, target: str, target_text: str) -> str:
                      f'{L.num(keys[cls], 1, pct=True)}</li>' for cls in FORECAST_CLASSES)
     return (f'<figure class="dial dial-ring" id="ring" data-motion data-target="{esc(target)}">'
             f'<figcaption class="panel-label">Logged forecast for the NBK decision on {esc(target_text)}</figcaption>'
-            f'{"".join(parts)}<ul class="ring-legend">{legend}</ul></figure>')
+            f'{"".join(parts)}<ul class="ring-legend">{legend}</ul><p class="m-cap lab-note" id="ring-whatif" hidden></p></figure>')
 
 
 def dials(gauge_html: str, ring_html: str) -> str:

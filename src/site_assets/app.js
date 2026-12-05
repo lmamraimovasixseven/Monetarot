@@ -756,4 +756,59 @@ function sourceRow(index, id) {
       });
     });
   }
+
+  /* D64. Scenario lab (home page, step 5): six sliders; the probabilities come from orderedProbabilities above, the formula
+     of src/model.py, with the stored slopes and cutpoints of model-json. A what-if on stated assumptions, not a forecast:
+     this block writes no number anywhere but its own readout, the dashed needle and the inner ring, and it stores and sends
+     nothing. */
+  var labBox = byId("scenario-lab"), labJson = byId("model-json");
+  if (labBox && labJson) {
+    var lm = JSON.parse(labJson.textContent), labInputs = all("input[data-lab]", labBox), labStart = labInputs.map(function (n) { return parseFloat(n.defaultValue); });
+    var gaugeWi = document.querySelector("#gauge .g-whatif"), ringWi = document.querySelector("#ring .ring-whatif");
+    var gaugeNote = byId("gauge-whatif"), ringNote = byId("ring-whatif"), labState = byId("lab-state");
+    var LAB_CLASSES = ["Decrease", "Hold", "Increase"];
+    var labStored = {}, labPut = function (id, text, live) {
+      var node = byId(id);
+      if (!(id in labStored)) { labStored[id] = node.innerHTML; }
+      if (live) { node.textContent = text; } else { node.innerHTML = labStored[id]; }
+    };
+    var labRun = function () {
+      /* A range input keeps about 15 significant digits, so an untouched slider uses its stored start value exactly. */
+      var x = labInputs.map(function (n, k) { return labTouched[k] ? parseFloat(n.value) : labStart[k]; });
+      var p = orderedProbabilities(lm, x), s = p.Increase - p.Decrease, start = 0;
+      var moved = labInputs.filter(function (n, k) { return labTouched[k] && x[k] !== labStart[k]; });
+      /* At the starting point the cells keep their stored, ledger-linked values; after a move they show the what-if. */
+      labInputs.forEach(function (n, k) { labPut("lab-o-" + k, fixed(x[k], 2), moved.length); });
+      LAB_CLASSES.forEach(function (c) { labPut("lab-p-" + c, pct1(p[c]), moved.length); });
+      labPut("lab-score", signed(s, 3), moved.length);
+      if (gaugeWi) {
+        gaugeWi.setAttribute("transform", "rotate(" + (90 * Math.max(-1, Math.min(1, s))).toFixed(3) + " " + gaugeWi.getAttribute("data-c") + ")");
+        gaugeWi.setAttribute("visibility", moved.length ? "visible" : "hidden");
+      }
+      if (ringWi) {
+        LAB_CLASSES.forEach(function (c) {
+          var seg = ringWi.querySelector(".ring-wi-" + c.toLowerCase());
+          seg.setAttribute("stroke-dasharray", (100 * p[c]).toFixed(4) + " 100");
+          seg.setAttribute("stroke-dashoffset", start ? (-100 * start).toFixed(4) : "0");
+          start += p[c];
+        });
+        ringWi.setAttribute("visibility", moved.length ? "visible" : "hidden");
+      }
+      if (gaugeNote) { gaugeNote.hidden = !moved.length; gaugeNote.textContent = "Dashed needle: what-if score " + signed(s, 3) + ", not a forecast."; }
+      if (ringNote) {
+        ringNote.hidden = !moved.length;
+        ringNote.textContent = "Inner ring: what-if " + LAB_CLASSES.map(function (c) { return c + " " + pct1(p[c]); }).join(", ") + ", not a forecast.";
+      }
+      labState.textContent = moved.length ? "Moved from the latest decision: " + moved.map(function (n) { return n.getAttribute("data-label"); }).join(", ") + "." :
+        "Starting point: the inputs of the latest decision.";
+    };
+    var labTouched = labInputs.map(function () { return false; });
+    labInputs.forEach(function (n, k) { n.value = n.defaultValue; n.addEventListener("input", function () { labTouched[k] = true; labRun(); }); });
+    byId("lab-reset").addEventListener("click", function () {
+      labInputs.forEach(function (n, k) { n.value = n.defaultValue; labTouched[k] = false; });
+      labRun();
+    });
+    labBox.hidden = false;
+    labRun();
+  }
 })();

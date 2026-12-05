@@ -133,6 +133,7 @@ The rules:
 - Under `prefers-reduced-motion: reduce` motion starts off and every transition and animation is off, as before. If the reader presses Play, `html.motion-user` lifts that rule for the page.
 - Hover or focus on the orbit stops it, and hover or focus on the pipeline ring stops its highlight.
 - The colours are the tokens above; the gauge track and ring background use `--chart-grid`, the band and needle the ink tokens, and the ring segments the outcome colours with the class words beside them.
+- D64: the Scenario lab moves no picture on its own. Its dashed needle and inner ring change only when the reader moves a slider, with no transition, and each has a text note.
 
 ## Russia, China, ECB page (D59)
 

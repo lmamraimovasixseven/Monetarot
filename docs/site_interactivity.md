@@ -131,3 +131,23 @@ The zone words of the gauge (Cut, Hold, Hike) sit at −1, 0 and +1, the three p
 - that the controls start hidden and the pictures are complete without JavaScript;
 - that every infinite animation needs `html.motion-on` and stops under `html.motion-paused` and under reduced motion;
 - a browser run at 1280 px and 360 px (pause, the kept choice, focus stopping the orbit, the tooltip, reduced motion, blocked storage, no JavaScript and no console message).
+
+# Scenario lab (D64)
+
+**What it is.**
+- A section in step 5 of the home page (`src/site_lab.py`), labelled "What-if on stated assumptions, not a forecast. The model is frozen."
+- Six sliders, one per factor. Each runs between the stored bounds of the step-5 scenario (`dashboard:slider/<i>/min` and `max`) and starts at the latest decision's input.
+- A table shows the live P(Decrease), P(Hold), P(Increase) and expected score next to the frozen forecast for the next decision.
+- A dashed needle on the gauge and an inner ring on the probability ring follow the lab, each with a text note.
+- A Reset button returns to the latest decision.
+
+**Rules.**
+- The probabilities come from `orderedProbabilities` in `app.js` with the stored slopes and cutpoints of `model-json`: the formula of `src/model.py`.
+- An untouched slider uses its stored start value exactly. At the starting point the cells show the stored, ledger-linked numbers.
+- The lab starts hidden and `app.js` shows it. It writes, stores and sends nothing.
+
+**Checks.** `tests/test_site_lab.py` checks:
+- the browser function against `src/model.py::_predict_probabilities` at ten fixed points, to 1e-9;
+- that the starting point equals the stored probabilities, to 1e-12, and the rounded forecast-log row when that row is based on the latest decision;
+- the label, the hidden start, the ledger links and that no storage or network call appears in the lab code;
+- a browser run at 1280 px and 360 px: moving, the readout, the what-if marks, Reset, no storage change, no request and no console message; and no lab without JavaScript.

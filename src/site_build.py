@@ -21,6 +21,7 @@ from typing import Any
 
 from src import site_dashboard as sd
 from src import site_interactive as si
+from src import site_lab
 from src import site_motion as sm
 from src import site_partners as sp
 from src.site_i18n import assert_no_cyrillic, tr
@@ -464,6 +465,7 @@ def index_page(L: Ledger, artifact: dict) -> str:
     entry = latest_log_entry(next_round)
     # D63: the gauge of the stored score and the ring of the logged forecast for the next decision (step 5).
     dial_row = sm.dials(sm.gauge(L), sm.ring(L, entry[0], next_round, plain_date(next_round)) if entry else "")
+    lab = site_lab.lab(L, d, entry[0] if entry else None, plain_date(next_round))
     head7 = (f"{action}; the forecast was logged on {plain_date(entry[1]['logged_at_utc'][:10])}, and the NBK decision on "
              f"{plain_date(next_round)} is the next outcome it will be scored against." if entry else
              f"{action}; no forecast is logged yet for the next decision.")
@@ -517,7 +519,7 @@ def index_page(L: Ledger, artifact: dict) -> str:
 <p>Expected rate after the decision of {esc(target.group(0) if target else 'the next meeting')}: {L.num('reality_check:expected_rate', 2)}%, 80% range
 {L.num('reality_check:interval_80/0', 2)}–{L.num('reality_check:interval_80/1', 2)}%; Always Hold benchmark: {L.num('reality_check:benchmark_always_hold', 2)}%.</p>
 <h3>Timeline</h3>{si.timeline(forecast_timeline())}</div>{details_toggle("step-4")}{connector(4)}</section>
-<section id="step-5">{step_head(5, head5)}{say[4]}<p>How the pressure changes if you move one factor and keep the others at their latest values.</p>{sd.scenario(L, d)}{dial_row}{connector(5)}</section>
+<section id="step-5">{step_head(5, head5)}{say[4]}<p>How the pressure changes if you move one factor and keep the others at their latest values.</p>{sd.scenario(L, d)}{dial_row}{lab}{connector(5)}</section>
 <section id="step-6">{step_head(6, head6)}{say[5]}
 <div class="box warn" id="freshness" hidden></div>{anomaly}
 <div class="detail"><div class="box info" id="staleness">Data as of the NBK decision of {esc(d['latest_decision'])} (factor data month {esc(d['data_month'])}). The probabilities are not recomputed for later meetings.</div></div>
