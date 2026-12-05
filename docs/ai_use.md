@@ -112,6 +112,7 @@ The first three rows were written by the assistant (Claude Code in VS Code; the 
 | 2026-11-16 to 2026-11-17 | Omitted-variable check with foreign rates, related work, class metrics | D50 to D53 | the main model and the frozen files were not changed | Kept as an exploratory check; the main model was not changed. |
 | 2026-11-17 to 2026-11-20 | Make the site interactive, change the design, add the Russia/China/ECB page and the story format | D54 to D61 | every number on the site is clickable and leads to the ledger | The dark theme was rejected and replaced with Editorial. The glossary is not yet confirmed. |
 | 2026-12-02 | Derive a data-based argument for the loss function; fill in documents | `docs/loss_rationale.md`, `scripts/loss_rationale.py`; edits to `docs/decision_rule.md` and the brief-coverage notes; documents of this disclosure | pytest 422 passed; prereg check PASS; frozen files unchanged | The loss matrix stays marked as a user assumption; the matrix was not changed. |
+| 2026-12-05 | Make the static site feel alive by design only: motion with meaning, a what-if tool, a four-language switch | D63: pressure gauge, probability ring, partner orbit, pipeline ring and a header Pause/Play button (`src/site_motion.py`) | pytest and the prereg check after the phase; double build; browser run at 1280 and 360 px; the protected files unchanged | Not yet reviewed by the team. |
 
 ## Responsibility for numbers and references
 

@@ -192,7 +192,8 @@ nav.onpage { position: sticky; top: 0; z-index: 5; background: var(--bg); border
 nav.onpage ul { list-style: none; display: flex; gap: 4px 14px; margin: 2px 0 0; padding: 0 0 2px; max-width: 100%; overflow-x: auto; white-space: nowrap; }
 nav.onpage a { color: var(--muted); text-decoration: none; }
 nav.onpage a[aria-current="true"] { color: var(--accent); font-weight: 700; border-bottom: 2px solid var(--accent); }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+/* D63: off under reduced motion unless the reader pressed Play in the header (html.motion-user, set by app.js only). */
+@media (prefers-reduced-motion: reduce) { html:not(.motion-user) * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
 @media (max-width: 480px) {
   .forecast-card { padding: 16px 12px; }
   .probability-row { grid-template-columns: 86px minmax(40px, 1fr) 50px; gap: 6px; padding: 6px 4px; }
@@ -477,3 +478,41 @@ h2 .num, .story-answer .num { font-weight: inherit; }
 }
 @media screen and (max-width: 960px) { html.story .desk-score:not(.open) + .desk-action { border-left: 0; padding-left: 0; } }
 @media print { .view-switch, .details-toggle { display: none; } }
+/* D63: motion with meaning. The gauge and the ring on the home page and the pipeline ring on methods.html (the partner orbit
+   is styled in partners.css). An animation runs only under html.motion-on (set by app.js), freezes under html.motion-paused
+   (the header button), and is off under prefers-reduced-motion until the reader presses Play. Without JavaScript every SVG
+   shows its final state. Tokens only, no new colour. */
+.hdr-tools { margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px; }
+.motion-toggle { min-height: 36px; padding: 2px 12px; font-size: var(--text-xs); }
+.motion-toggle[hidden] { display: none; }
+.dials { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 0 32px; margin: 24px 0 0; }
+.dial { margin: 0; padding-top: 12px; }
+.dial svg { max-width: 20rem; }
+.dial-ring svg { max-width: 12rem; }
+.dial-figure { margin: 4px 0 0; font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: var(--tracking-display); font-size: var(--text-2xl); line-height: 1; color: var(--color-ink); }
+.dial-figure .num { font-family: inherit; font-weight: inherit; }
+.ring-legend { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 4px 16px; font-family: var(--font-display); font-size: var(--text-sm); }
+.ring-legend li { color: var(--color-ink-2); }
+.ring-legend .num { font-family: inherit; font-weight: 500; }
+.g-needle { transform-origin: 160px 164px; transform: rotate(var(--a)); }
+.ring-seg { stroke-dasharray: var(--p) 100; }
+.ring-tick { transform-origin: 100px 100px; }
+@keyframes mo-turn { to { transform: rotate(360deg); } }
+@keyframes mo-unturn { to { transform: rotate(-360deg); } }
+html.motion-on .dial.mo-prep:not(.in-view) .g-needle { transform: rotate(-90deg); }
+html.motion-on .dial.mo-prep:not(.in-view) .ring-seg { stroke-dasharray: 0 100; }
+html.motion-on .dial.in-view .g-needle { transition: transform 1.2s var(--ease-out); }
+html.motion-on .dial.in-view .ring-seg { transition: stroke-dasharray 1.2s var(--ease-out); }
+html.motion-on .ring-tick { animation: mo-turn 60s linear infinite; }
+html.motion-on.motion-paused .ring-tick, html.motion-on.motion-paused .mo-orbit, html.motion-on.motion-paused .mo-upright { animation-play-state: paused; }
+.pring { margin: 16px 0; border-top: 0; padding: 0; }
+.pring svg { max-width: 24rem; }
+.pring-node circle { transition: fill var(--dur-micro) var(--ease-out); }
+.pring-node.is-on circle, .pring-node:hover circle { fill: var(--color-ink); }
+.pring-node.is-on .pring-name, .pring-node:hover .pring-name { fill: var(--color-paper); }
+.pring-node:focus-visible circle, .orbit-planet:focus-visible circle { stroke: var(--color-focus); stroke-width: 3; }
+@media print {
+  .g-needle { transform: rotate(var(--a)) !important; transition: none !important; }
+  .ring-seg { stroke-dasharray: var(--p) 100 !important; transition: none !important; }
+  .motion-toggle { display: none; }
+}

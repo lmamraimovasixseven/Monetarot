@@ -76,3 +76,12 @@ table .num { font-weight: 500; }
   .tb-row { grid-template-columns: minmax(0, 1fr) 4rem; }
   .tb-track { grid-column: 1 / -1; grid-row: 2; }
 }
+/* D63: partner orbit (src/site_motion.py::orbit). The arms turn only under html.motion-on; hover or focus anywhere on the
+   figure stops them, and so do html.motion-paused and the reduced-motion rule of style.css. */
+.orbit { margin: 24px 0; }
+.orbit svg { max-width: 26rem; }
+.orbit-arm { transform-origin: 180px 180px; }
+html.motion-on .mo-orbit { animation: mo-turn var(--period) linear infinite; }
+html.motion-on .mo-upright { animation: mo-unturn var(--period) linear infinite; }
+.orbit:hover .mo-orbit, .orbit:hover .mo-upright, .orbit:focus-within .mo-orbit, .orbit:focus-within .mo-upright { animation-play-state: paused; }
+.orbit-table td { font-variant-numeric: tabular-nums lining-nums; }

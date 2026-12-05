@@ -698,4 +698,62 @@ function sourceRow(index, id) {
     }, {rootMargin: "0px 0px -70% 0px"});
     onLinks.forEach(function (a) { var t = byId(a.getAttribute("href").slice(1)); if (t) { spy.observe(t); } });
   }
+  /* D63. Motion with meaning. One header button pauses or plays every animation; motion starts off under
+     prefers-reduced-motion and the choice is kept in localStorage inside try/catch. The needle swings once and the ring
+     draws in once when they come into view; the orbits and the ring tick turn in CSS; the pipeline highlight steps here.
+     Nothing in this block reads or changes a number: the SVGs already hold their final, stored state. */
+  var movers = all("[data-motion]"), motionBtn = document.querySelector(".motion-toggle"), docEl = document.documentElement;
+  if (movers.length && motionBtn) {
+    var MOTION_KEY = "monetarot-motion", savedMotion = null;
+    try { savedMotion = localStorage.getItem(MOTION_KEY); } catch (e) { savedMotion = null; }
+    var playing = savedMotion ? savedMotion === "on" : !reduced;
+    var setMotion = function (on, keep) {
+      playing = on;
+      if (on) { docEl.classList.add("motion-on"); if (reduced) { docEl.classList.add("motion-user"); } }
+      docEl.classList.toggle("motion-paused", !on);
+      motionBtn.textContent = on ? "Pause motion" : "Play motion";
+      if (keep) { try { localStorage.setItem(MOTION_KEY, on ? "on" : "off"); } catch (e) { /* storage blocked: this page only */ } }
+    };
+    motionBtn.hidden = false;
+    motionBtn.addEventListener("click", function () { setMotion(!playing, true); });
+    setMotion(playing, false);
+    /* The gauge and the ring: prepared (needle at -1, ring empty) only while motion plays, then released once in view. */
+    var dialBoxes = all(".dial[data-motion]");
+    if (playing && window.IntersectionObserver) {
+      dialBoxes.forEach(function (d) { d.classList.add("mo-prep"); });
+      var seen = new IntersectionObserver(function (es) {
+        es.forEach(function (e) {
+          if (!e.isIntersecting) { return; }
+          if (!playing) { e.target.classList.remove("mo-prep"); }
+          e.target.classList.add("in-view");
+          seen.unobserve(e.target);
+        });
+      }, {threshold: 0.35});
+      dialBoxes.forEach(function (d) { seen.observe(d); });
+    }
+    /* Pipeline ring: the highlight moves one stage every 2.5 s while motion plays and the ring is not hovered or focused;
+       a click opens that stage's panel (F2) and the link jumps to it. */
+    var pring = byId("pipe-ring");
+    if (pring) {
+      var pnodes = all(".pring-node", pring), stage = -1, held = false;
+      var light = function (k) { stage = k; pnodes.forEach(function (n, j) { n.classList.toggle("is-on", j === k); }); };
+      ["mouseenter", "focusin"].forEach(function (t) { pring.addEventListener(t, function () { held = true; }); });
+      ["mouseleave", "focusout"].forEach(function (t) { pring.addEventListener(t, function () { held = false; }); });
+      window.setInterval(function () { if (playing && !held && !document.hidden) { light((stage + 1) % pnodes.length); } }, 2500);
+      pnodes.forEach(function (n, k) {
+        n.addEventListener("click", function () {
+          var b = document.querySelector('.pipe-node[aria-controls="' + n.getAttribute("data-target") + '"]');
+          if (b && b.getAttribute("aria-expanded") !== "true") { b.click(); }
+          light(k);
+        });
+      });
+    }
+    /* Partner orbit: a circle also picks its partner in the event picker (D59) before the link jumps to the table. */
+    all(".orbit-planet").forEach(function (a) {
+      a.addEventListener("click", function () {
+        var pick = document.querySelector('#ev-picker [data-partner="' + a.getAttribute("data-partner") + '"]');
+        if (pick) { pick.click(); }
+      });
+    });
+  }
 })();

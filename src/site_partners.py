@@ -16,6 +16,7 @@ from typing import Any, Callable
 
 from src import site_dashboard as sd
 from src import site_interactive as si
+from src import site_motion as sm
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTEXT_PATH = ROOT / "model" / "extensions" / "partner_context.json"
@@ -406,7 +407,7 @@ def events(L) -> str:
         body = "".join(row(label, f"{prefix}/{group}", e[group]) for group, label in GROUP_LABELS)
         body += row("All NBK decisions in the sample", f"{prefix}/sample", e["sample"])
         tables.append(
-            f'<div class="ev-partner" data-partner="{partner}"><h3>{esc(NAMES[partner])}</h3>'
+            f'<div class="ev-partner" id="ev-{partner}" data-partner="{partner}"><h3>{esc(NAMES[partner])}</h3>'
             f"<p class=\"caption\">Sample: NBK decisions {esc(e['sample_period']['first'])} to {esc(e['sample_period']['last'])}; "
             f"{L.num(f'{prefix}/partner_changes_in_period')} changes of the {esc(NAMES[partner])} in the period "
             f"({L.num(f'{prefix}/partner_rises_in_period')} rises, {L.num(f'{prefix}/partner_cuts_in_period')} cuts).</p>"
@@ -424,7 +425,7 @@ def events(L) -> str:
             f"{L.num('partners:small_n_threshold')} are marked small n.</p>"
             f"<p>All NBK decisions, {esc(period['first'])} to {esc(period['last'])}: n = {L.num('partners:events/all_nbk_decisions/n')}, of "
             + ", ".join(f"{L.num(f'partners:events/all_nbk_decisions/{key}')} {cls.lower()}" for cls, key in OUTCOMES)
-            + f".</p>{picker}{''.join(tables)}"
+            + f".</p>{sm.orbit(L, PARTNERS, NAMES, SHORT, {p: SERIES_STYLE[p][0] for p in PARTNERS})}{picker}{''.join(tables)}"
             "<p class=\"caption\">The baseline row counts NBK decisions with no change of that partner rate in the window before them. "
             "Differences between rows are counts on few decisions; they do not separate a partner change from Kazakh inflation, "
             "lending or other news at the same time.</p>")

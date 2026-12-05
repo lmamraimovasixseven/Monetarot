@@ -129,7 +129,8 @@ AI_USE_SECTIONS = ("What we did ourselves", "What the AI did", "The main prompts
 AI_USE_ALLOWED_DATES = {"2026-10-07", "2026-10-16", "2026-10-17", "2026-10-19",
                         "2026-11-12", "2026-11-13",  # D37: session log of the assistant
                         "2026-11-14", "2026-11-15", "2026-11-16", "2026-11-17", "2026-11-19", "2026-11-20",
-                        "2026-12-02"}  # D62: session rows dated by git log, signatures
+                        "2026-12-02",  # D62: session rows dated by git log, signatures
+                        "2026-12-04", "2026-12-05"}  # D63: the site session of 2026-12-05 and the forecast date it names
 
 
 def _markdown_tables(text: str) -> list[list[list[str]]]:

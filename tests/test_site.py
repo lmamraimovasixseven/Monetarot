@@ -46,7 +46,9 @@ def test_show_it_home_page_has_no_placeholders_or_apologies():
     assert not APOLOGY.search(text), APOLOGY.search(text).group(0)
     for step in ("1. The decision", "2. The tension", "3. The evidence", "4. The forecast", "5. The mechanism", "6. The risk", "7. The ask"):
         assert step in text
-    assert text.count("<svg") <= 3 and '<html lang="en">' in text
+    # At most three charts; D63 adds the two motion dials (gauge and ring), marked class="motion-svg", and nothing else.
+    charts, dials = len(re.findall(r"<svg(?![^>]*\bmotion-svg\b)", text)), len(re.findall(r'<svg class="motion-svg', text))
+    assert charts <= 3 and dials <= 2 and '<html lang="en">' in text
     assert "awaiting confirmation" not in text and "USER ASSUMPTION" not in text, "service notes belong on methods.html"
     assert "with equal losses" in text and "calibration is unverified" in text
     assert "English summary" not in text, "the whole site is English; one short introduction is enough"
@@ -127,7 +129,10 @@ def test_charts_have_alt_text_titles_and_colour_blind_safe_colours():
     for name in PAGES:
         text = (SITE / name).read_text(encoding="utf-8")
         for svg in re.findall(r"<svg.*?</svg>", text, flags=re.S):
-            assert re.search(r'role="img" aria-label="[^"]{20,}"', svg) and "<title>" in svg
+            # D63: an SVG whose nodes are links (the orbit, the pipeline ring) is a labelled group, not an image, so its links stay
+            # in the accessibility tree; every other SVG is an image.
+            role = "(?:img|group)" if 'class="motion-svg' in svg and "<a " in svg else "img"
+            assert re.search(rf'role="{role}" aria-label="[^"]{{20,}}"', svg) and "<title>" in svg
             colours = {c.lower() for c in re.findall(r'(?:fill|stroke)="(#[0-9A-Fa-f]{6})"', svg)}
             assert colours <= allowed, colours - allowed
 
