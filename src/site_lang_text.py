@@ -214,7 +214,6 @@ TEXT: dict[str, tuple[str, str, str]] = {
     "Side by side": ("Рядом", "Қатар", "并排"),
     "Overlay": ("Наложение", "Үстіне салу", "叠加"),
     "Next scheduled NBK decisions": ("Следующие плановые решения НБК", "ҚРҰБ-ның келесі жоспарлы шешімдері", "哈国央行接下来的预定决议"),
-    "FRIDAY, {n0} DECEMBER {n1}": ("ПЯТНИЦА, {n0} ДЕКАБРЯ {n1}", "{n1} ЖЫЛҒЫ {n0} ЖЕЛТОҚСАН, ЖҰМА", "{n1}年十二月{n0}日，星期五"),
     "DATE NOT CONFIRMED": ("ДАТА НЕ ПОДТВЕРЖДЕНА", "КҮНІ РАСТАЛМАҒАН", "日期未确认"),
     "Why these probabilities?": ("Почему такие вероятности?", "Неге осындай ықтималдықтар?", "为什么是这些概率？"),
     "Timeline": ("Хронология", "Уақыт кестесі", "时间线"),
@@ -652,6 +651,24 @@ TEXT.update({
     "Threshold from the loss function": ("Порог из функции потерь", "Шығын функциясынан шыққан шек", "来自损失函数的阈值"),
     "Sensitivity of the threshold to the loss ratio": ("Чувствительность порога к соотношению потерь", "Шектің шығын қатынасына сезімталдығы", "阈值对损失比的敏感性"),
     "Forecast evaluation by losses (holdout {n0} – {n1}, {n2} decisions)": ("Оценка прогноза по потерям (отложенная выборка {n0} – {n1}, решений: {n2})", "Болжамды шығындар бойынша бағалау (кейінге қалдырылған іріктеме {n0} – {n1}, {n2} шешім)", "按损失评估预测（保留样本 {n0} – {n1}，{n2} 次决议）"),
+})
+
+# D67: the long date of the round cards ("FRIDAY, 22 JANUARY 2027", src/site_dashboard.py::long_date and longDate in app.js) for
+# every weekday and month, so that a new round date never needs a new entry. The month names are those of UI["months"].
+_WEEKDAYS = {"MONDAY": ("ПОНЕДЕЛЬНИК", "ДҮЙСЕНБІ", "星期一"), "TUESDAY": ("ВТОРНИК", "СЕЙСЕНБІ", "星期二"),
+             "WEDNESDAY": ("СРЕДА", "СӘРСЕНБІ", "星期三"), "THURSDAY": ("ЧЕТВЕРГ", "БЕЙСЕНБІ", "星期四"),
+             "FRIDAY": ("ПЯТНИЦА", "ЖҰМА", "星期五"), "SATURDAY": ("СУББОТА", "СЕНБІ", "星期六"),
+             "SUNDAY": ("ВОСКРЕСЕНЬЕ", "ЖЕКСЕНБІ", "星期日")}
+_MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November",
+              "December"]
+_MONTHS_RU = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"]
+_MONTHS_KK = ["қаңтар", "ақпан", "наурыз", "сәуір", "мамыр", "маусым", "шілде", "тамыз", "қыркүйек", "қазан", "қараша", "желтоқсан"]
+_MONTHS_ZH = ["一月", "二月", "三月", "四月", "五月", "六月", "七月", "八月", "九月", "十月", "十一月", "十二月"]
+TEXT.update({
+    f"{day}, {{n0}} {en.upper()} {{n1}}": (f"{ru_day}, {{n0}} {ru.upper()} {{n1}}", f"{{n1}} ЖЫЛҒЫ {{n0}} {kk.upper()}, {kk_day}",
+                                           f"{{n1}}年{zh}{{n0}}日，{zh_day}")
+    for day, (ru_day, kk_day, zh_day) in _WEEKDAYS.items()
+    for en, ru, kk, zh in zip(_MONTHS_EN, _MONTHS_RU, _MONTHS_KK, _MONTHS_ZH)
 })
 
 # Patterns that app.js writes after load (older blocks); the browser translates them when they appear.

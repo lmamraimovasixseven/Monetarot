@@ -1793,6 +1793,10 @@
   "forecast_log:0:p_decrease",
   "forecast_log:0:p_hold",
   "forecast_log:0:p_increase",
+  "forecast_log:1:expected_score",
+  "forecast_log:1:p_decrease",
+  "forecast_log:1:p_hold",
+  "forecast_log:1:p_increase",
   "lookahead:consumption",
   "lookahead:exports",
   "lookahead:imports",
@@ -2220,5 +2224,5 @@
   "reality_check:interval_80/1"
  ],
  "untranslated": [],
- "index_bytes_with_assets": 246576
+ "index_bytes_with_assets": 246740
 }

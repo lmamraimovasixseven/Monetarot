@@ -83,3 +83,10 @@ Authorized by the project owner (instruction of 2026-12-06): new rows may be app
 No factor data was appended: no official file for 2026-10 or 2026-11 was downloaded in this session. `python run.py needs 2026-12-07 2027-01-22` reports as missing: 2026-10 and 2026-11 in all six factor files, and the base rate of 2027-01 (not yet decided).
 
 Not a manual data step, recorded here because it affects `model/artifact.json`: `python run.py model` rewrites the artifact without the extension blocks. The blocks `prereg`, `reality_check` and `forecast_desk` were put back from git HEAD unchanged (the preregistered check was frozen before the decision; a re-run of `python run.py prereg` would rewrite its `current_rate_month`, and a re-run of `python run.py desk` would add forecasts from a partial month of the exchange rate). The other blocks were rebuilt by their commands (D66).
+
+### NBK schedule of 2027 and the next forecast (2026-12-06, D67)
+
+| Date | File | Rows appended | Source | Manual step |
+|---|---|---|---|---|
+| 2026-12-06 | `config/forecast_rounds.json` | eight announcement dates of 2027 (22 January to 10 December) | NBK press release «О решениях по базовой ставке в 2027 году», dated 23.11.2026 (https://nationalbank.kz/ru/news/press-relizy/20679) and its PDF (https://nationalbank.kz/file/download/139734), retrieved 2026-12-06 | Dates typed from the release's list, each with its source and retrieval date. `forecast_round` is UNKNOWN for each: the release says that 4 of the 8 decisions follow a forecast round, not which. The NBK schedule table (2015-2026) has no 2027 rows yet, so no effective date is known; nothing was added to `config/nbk_decision_dates.csv` or `docs/nbk_announcement_dates.csv`, which hold decisions that have taken place. |
+| 2026-12-06 | `docs/forecast_log.csv` | one row, target 2027-01-22 | `python run.py forecast-log` | Written by the command, not by hand. The earlier row is byte-identical (the header and first row hash to the sha256 of the previous file). |

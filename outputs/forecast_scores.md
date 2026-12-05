@@ -1,6 +1,6 @@
 # Logged forecasts and their scores
 
-Forecasts logged before the decision (`docs/forecast_log.csv`): 1; scored (decision now in the data): 1. Lower RPS and squared error are better. A forecast is matched with the first decision whose effective date falls on the logged (announcement) date or within 10 days after it.
+Forecasts logged before the decision (`docs/forecast_log.csv`): 2; scored (decision now in the data): 1. Lower RPS and squared error are better. A forecast is matched with the first decision whose effective date falls on the logged (announcement) date or within 10 days after it.
 
 | Target date | Effective date | Actual | Predicted class | Hit | RPS model | RPS Always Hold | Sq. error model | Sq. error Always Hold |
 |---|---|---|---|---|---|---|---|---|
