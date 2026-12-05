@@ -22,6 +22,7 @@ from typing import Any
 from src import site_dashboard as sd
 from src import site_interactive as si
 from src import site_lab
+from src import site_lang as sl
 from src import site_motion as sm
 from src import site_partners as sp
 from src.site_i18n import assert_no_cyrillic, tr
@@ -525,7 +526,7 @@ def index_page(L: Ledger, artifact: dict) -> str:
 <div class="detail"><div class="box info" id="staleness">Data as of the NBK decision of {esc(d['latest_decision'])} (factor data month {esc(d['data_month'])}). The probabilities are not recomputed for later meetings.</div></div>
 <div class="box warn" id="look-ahead">{look_ahead_box(L, d["model"], d["look_ahead_sentence"])}</div>
 <div class="detail"><h3>Falsification</h3>{sd.render_table(L, 'dashboard:evidence/falsification', d['evidence']['falsification'], element_id='falsification')}
-<ul>{risk}</ul>{ovb_home_sentence(L)}<p><a href="methods.html">All model limits</a></p></div>{details_toggle("step-6")}{connector(6)}</section>
+<ul id="limits">{risk}</ul>{ovb_home_sentence(L)}<p><a href="methods.html">All model limits</a></p></div>{details_toggle("step-6")}{connector(6)}</section>
 <section id="step-7">{step_head(7, head7)}{say[6]}<div class="action"><p class="answer" id="answer"><strong>{action}.</strong></p>
 <p class="caption">Caveat: this is the binary rule with equal losses from step 2. Under the three-outcome losses the action is: {EN_ACTION[decision['best_action']]}.
 The answer changes if the probability of a cut {crossing} {L.num('decision:binary_threshold_p_cut', 3)}, or if a missed cut becomes more than {L.num('decision:switch_ratio_miss_to_false', 2)} times as costly as a false extension.</p></div></section>
@@ -1153,7 +1154,7 @@ def write_source_index(site: Path, page_name: str, L: Ledger, ids: set[str]) -> 
     (site / source_index_name(page_name)).write_text(text, encoding="utf-8", newline="\n")
 
 
-def build(site: Path = SITE) -> dict[str, Any]:
+def build(site: Path = SITE, translate: bool = True) -> dict[str, Any]:
     started = time.perf_counter()
     artifact = json.loads(ARTIFACT.read_text(encoding="utf-8"))
     L = Ledger()
@@ -1189,14 +1190,19 @@ def build(site: Path = SITE) -> dict[str, Any]:
         if name:
             write_source_index(site, name, L, ids)
     titles = dict(PAGES)
+    untranslated: list = []
     for name, body in contents.items():
         text = page(titles[name], body, name)
         assert_no_cyrillic(name, text)
+        if translate:  # D65: keys and the four dictionaries; the English text itself is not changed
+            text = sl.localize(name, text, untranslated)
+            sl.assert_english_outside_dictionaries(name, text)
         (site / name).write_text(text, encoding="utf-8", newline="\n")
     for asset in sorted((site / "assets").iterdir()):
         assert_no_cyrillic(f"assets/{asset.name}", asset.read_text(encoding="utf-8"))
     (site / ".nojekyll").write_text("", encoding="utf-8")
     report = {"pages": sorted(contents), "ledger_ids_used": sorted(L.used),
+              "untranslated": [list(row) for row in untranslated],
               "index_bytes_with_assets": sum((site / p).stat().st_size for p in ("index.html", "assets/style.css", "assets/app.js"))}
     (site / "build_report.json").write_text(json.dumps(report, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     report["seconds"] = round(time.perf_counter() - started, 2)

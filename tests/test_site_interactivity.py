@@ -72,8 +72,14 @@ def test_no_page_loads_an_external_resource():
 
 
 def test_no_cyrillic_in_pages_assets_or_source_indexes():
+    """D65: outside the language dictionaries and the language names of the switch (both removed by site_lang.strip)
+    no page, asset or source index holds Cyrillic or Chinese text."""
+    from src import site_lang
+
     for path in TEXT_FILES:
-        assert not re.search("[Ѐ-ӿ]", path.read_text(encoding="utf-8")), path.name
+        text = path.read_text(encoding="utf-8")
+        text = site_lang.strip(text) if path.suffix == ".html" else text
+        assert not re.search("[Ѐ-ӿ　-〿㐀-鿿豈-﫿＀-￯]", text), path.name
 
 
 def test_home_page_initial_load_grows_by_at_most_the_budget():

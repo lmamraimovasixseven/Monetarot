@@ -711,11 +711,12 @@ function sourceRow(index, id) {
       playing = on;
       if (on) { docEl.classList.add("motion-on"); if (reduced) { docEl.classList.add("motion-user"); } }
       docEl.classList.toggle("motion-paused", !on);
-      motionBtn.textContent = on ? "Pause motion" : "Play motion";
+      motionBtn.textContent = T(on ? "Pause motion" : "Play motion");  /* T(): the D65 language switch */
       if (keep) { try { localStorage.setItem(MOTION_KEY, on ? "on" : "off"); } catch (e) { /* storage blocked: this page only */ } }
     };
     motionBtn.hidden = false;
     motionBtn.addEventListener("click", function () { setMotion(!playing, true); });
+    document.addEventListener("monetarot:lang", function () { motionBtn.textContent = T(playing ? "Pause motion" : "Play motion"); });
     setMotion(playing, false);
     /* The gauge and the ring: prepared (needle at -1, ring empty) only while motion plays, then released once in view. */
     var dialBoxes = all(".dial[data-motion]");
@@ -794,13 +795,13 @@ function sourceRow(index, id) {
         });
         ringWi.setAttribute("visibility", moved.length ? "visible" : "hidden");
       }
-      if (gaugeNote) { gaugeNote.hidden = !moved.length; gaugeNote.textContent = "Dashed needle: what-if score " + signed(s, 3) + ", not a forecast."; }
+      if (gaugeNote) { gaugeNote.hidden = !moved.length; gaugeNote.textContent = T("Dashed needle: what-if score {0}, not a forecast.", [signed(s, 3)]); }
       if (ringNote) {
         ringNote.hidden = !moved.length;
-        ringNote.textContent = "Inner ring: what-if " + LAB_CLASSES.map(function (c) { return c + " " + pct1(p[c]); }).join(", ") + ", not a forecast.";
+        ringNote.textContent = T("Inner ring: what-if {0}, not a forecast.", [LAB_CLASSES.map(function (c) { return T(c) + " " + pct1(p[c]); }).join(T(", "))]);
       }
-      labState.textContent = moved.length ? "Moved from the latest decision: " + moved.map(function (n) { return n.getAttribute("data-label"); }).join(", ") + "." :
-        "Starting point: the inputs of the latest decision.";
+      labState.textContent = moved.length ? T("Moved from the latest decision: {0}.", [moved.map(function (n) { return T(n.getAttribute("data-label")); }).join(T(", "))]) :
+        T("Starting point: the inputs of the latest decision.");
     };
     var labTouched = labInputs.map(function () { return false; });
     labInputs.forEach(function (n, k) { n.value = n.defaultValue; n.addEventListener("input", function () { labTouched[k] = true; labRun(); }); });
@@ -808,7 +809,196 @@ function sourceRow(index, id) {
       labInputs.forEach(function (n, k) { n.value = n.defaultValue; labTouched[k] = false; });
       labRun();
     });
+    document.addEventListener("monetarot:lang", labRun);
     labBox.hidden = false;
     labRun();
+  }
+  /* D65. Language switch: English (default, and the only language without JavaScript), Russian, Kazakh and Simplified
+     Chinese. src/site_lang.py marks the elements in scope (data-i18n, data-i18n-at) and writes one JSON dictionary per
+     language; app.js finds the elements in scope and sets their data-i18n key from their English pattern (the static
+     HTML holds no key, so its tags are those of the English build); a key stands for an English pattern in which {s0}...
+     are the element's children (kept as they are: ledger
+     numbers, links, terms), {n0}... its numbers and {d0}... its dates, read back from the English text here, so every
+     digit on screen is the same in all four languages. English is restored from the original nodes. The choice is kept
+     in localStorage inside try/catch. Translations: AI-generated (Claude), not reviewed by a native speaker; the English
+     text is authoritative (the footer says so in the chosen language). The two expressions below equal DATE_RX and
+     NUM_RX in src/site_lang.py. */
+  var langCur = null;
+  function T(en, vars) {
+    var s = langCur && langCur.t[en] !== undefined ? langCur.t[en] : en, i;
+    for (i = 0; vars && i < vars.length; i++) { s = s.split("{" + i + "}").join(vars[i]); }
+    return s;
+  }
+  var langBox = document.querySelector(".lang-switch");
+  if (langBox && byId("i18n-en")) {
+    var I18N_DATE = new RegExp("(^|[^A-Za-z0-9])(\\d{1,2}) (" + MONTHS.join("|") + ") (\\d{4})(?![A-Za-z0-9])", "g");
+    var I18N_NUM = /(^|[^A-Za-z0-9])(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:[+-]\d{2}:\d{2}|Z)?|\d{4}-\d{2}(?:-\d{2})?|\d+(?:[.,]\d+)*)(?![A-Za-z0-9])/g;
+    var LANG_KEY = "monetarot-lang", langDicts = {}, langLive = [], langTerms = {}, langApplying = false;
+    var langDict = function (code) {
+      var node = byId("i18n-" + code);
+      if (!langDicts[code] && node) { try { langDicts[code] = JSON.parse(node.textContent); } catch (e) { langDicts[code] = null; } }
+      return langDicts[code] || null;
+    };
+    var langOwn = function (nodes) {
+      var s = "", k = 0;
+      nodes.forEach(function (c) {
+        if (c.nodeType === 1 && c.tagName.toLowerCase() !== "script") { s += "{s" + (k++) + "}"; } else if (c.nodeType === 3) { s += c.nodeValue; }
+      });
+      return s;
+    };
+    var langNorm = function (text) {
+      var n = [], d = [], s = text.replace(/\s+/g, " ").replace(/^ | $/g, "");
+      s = s.replace(I18N_DATE, function (m, pre, day, mon, year) { d.push([year, MONTHS.indexOf(mon), day]); return pre + "{d" + (d.length - 1) + "}"; });
+      s = s.replace(I18N_NUM, function (m, pre, num) { n.push(num); return pre + "{n" + (n.length - 1) + "}"; });
+      return {p: s, n: n, d: d};
+    };
+    /* Template -> nodes; null when a number, date or child is missing, and the element then stays English. */
+    var langFill = function (tpl, info, slots, lang) {
+      var out = [], re = /\{([snd])(\d+)\}|\[\[([^\]]+)\]\]/g, last = 0, txt = "", m, v;
+      while ((m = re.exec(tpl))) {
+        txt += tpl.slice(last, m.index);
+        last = re.lastIndex;
+        if (m[3]) { if (!langTerms[m[3]]) { langTerms[m[3]] = true; txt += lang.ui.term.split("{0}").join(m[3]); } continue; }
+        v = m[1] === "n" ? info.n[+m[2]] : m[1] === "d" ? info.d[+m[2]] : slots[+m[2]];
+        if (v === undefined) { return null; }
+        if (m[1] === "n") { txt += v; } else if (m[1] === "d") {
+          txt += lang.ui.date.split("{d}").join(v[2]).split("{m}").join(lang.ui.months[v[1]]).split("{y}").join(v[0]);
+        } else { if (txt) { out.push(document.createTextNode(txt)); txt = ""; } out.push(v); }
+      }
+      txt += tpl.slice(last);
+      if (txt) { out.push(document.createTextNode(txt)); }
+      return out;
+    };
+    /* The key of an English pattern: 32-bit FNV-1a over its UTF-16 code units and its length in base 36, as key_of in
+       src/site_lang.py. The dictionaries hold no copy of the English text; a pattern has a translation when its key is
+       in them (all three hold the same keys). The key is always taken from the text as it is now, so an element whose
+       English the page code has changed is looked up again. */
+    var langHash = function (s) {
+      var h = 0x811c9dc5, i;
+      for (i = 0; i < s.length; i++) { h = Math.imul(h ^ s.charCodeAt(i), 0x01000193) >>> 0; }
+      return "k" + ("0000000" + h.toString(16)).slice(-8) + s.length.toString(36);
+    };
+    var langKey = function (pattern) {
+      var k = langHash(pattern);
+      return langDict("ru").keys[k] !== undefined ? k : undefined;
+    };
+    var langPut = function (node, nodes) {
+      while (node.firstChild) { node.removeChild(node.firstChild); }
+      nodes.forEach(function (c) { node.appendChild(c); });
+    };
+    var langText = function (node, key, lang) {
+      if (!node.__i18n) { node.__i18n = Array.prototype.slice.call(node.childNodes); }
+      var orig = node.__i18n, info = langNorm(langOwn(orig)), found = langKey(info.p), tpl = lang && found ? lang.keys[found] : undefined, nodes;
+      if (tpl === undefined) { langPut(node, orig); return; }
+      nodes = langFill(tpl, info, orig.filter(function (c) { return c.nodeType === 1 && c.tagName.toLowerCase() !== "script"; }), lang);
+      langPut(node, nodes || orig);
+    };
+    var langAttrs = function (node, lang) {
+      node.__i18nAt = node.__i18nAt || {};
+      node.getAttribute("data-i18n-at").split(";").forEach(function (pair) {
+        var name = pair.split("=")[0], orig = node.__i18nAt[name], info, found, nodes = null;
+        if (orig === undefined) { orig = node.__i18nAt[name] = node.getAttribute(name) || ""; }
+        info = langNorm(orig);
+        found = lang ? langKey(info.p) : undefined;
+        if (found && lang.keys[found] !== undefined) { nodes = langFill(lang.keys[found], info, [], lang); }
+        node.setAttribute(name, nodes ? nodes.map(function (c) { return c.nodeValue; }).join("") : orig);
+      });
+    };
+    /* Find the elements in scope (the selectors of src/site_lang.py, sent in the English dictionary) while the page is
+       English, and give each the key of its English pattern: data-i18n for its own text, data-i18n-at for attributes.
+       An element whose pattern is not in the dictionary gets no key and stays English. */
+    var langScan = function () {
+      var en = langDict("en"), stamp = {}, list = [];
+      all(en.scope).forEach(function (r) {
+        [r].concat(all("*", r)).forEach(function (x) { if (x.__i18nScan !== stamp) { x.__i18nScan = stamp; list.push(x); } });
+      });
+      list.forEach(function (x) {
+        if (x.closest(en.skip)) { return; }
+        var key = x.hasAttribute("data-labels") ? null : langKey(langNorm(langOwn(Array.prototype.slice.call(x.childNodes))).p), at = [];
+        if (key) { x.setAttribute("data-i18n", key); }
+        en.attrs.forEach(function (name) {
+          var v = x.getAttribute(name), k = v ? langKey(langNorm(v).p) : null;
+          if (k) { at.push(name + "=" + k); }
+        });
+        if (at.length) { x.setAttribute("data-i18n-at", at.join(";")); }
+      });
+    };
+    var langCode = "en";
+    var setLang = function (code, keep) {
+      var lang = code === "en" ? null : langDict(code), en = langDict("en"), meta = lang || en;
+      if (code !== "en" && !lang) { return; }
+      langApplying = true;
+      if (langCode === "en" && lang) { langScan(); }
+      langCur = lang;
+      langCode = code;
+      langTerms = {};
+      all("[data-i18n], [data-i18n-at]").concat(langLive).forEach(function (node) {
+        var key = node.getAttribute("data-i18n") || node.__i18nKey;
+        if (key) { langText(node, key, lang); }
+        if (node.hasAttribute("data-i18n-at")) { langAttrs(node, lang); }
+        /* Back in English the page holds its original nodes again; forget them, so that a later change by the page
+           code (in English) is what the next translation starts from. */
+        if (!lang) { node.__i18n = null; node.__i18nAt = null; }
+      });
+      if (!lang) { langLive = []; }
+      all("[data-labels]").forEach(function (b) { b.textContent = b.getAttribute("data-labels").split("|")[b.getAttribute("aria-expanded") === "true" ? 1 : 0]; });
+      document.documentElement.setAttribute("lang", meta.html);
+      langBox.setAttribute("aria-label", meta.ui.language);
+      all("button", langBox).forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-lang") === code ? "true" : "false"); });
+      var banner = byId("lang-banner"), note = byId("lang-note"), main = byId("main");
+      if (en.ui.banner && main) {
+        if (!banner) { banner = el("p", "", "box info lang-banner"); banner.id = "lang-banner"; banner.setAttribute("role", "note"); main.insertBefore(banner, main.firstChild); }
+        banner.textContent = meta.ui.banner;
+        banner.hidden = !lang;
+      }
+      var foot = document.querySelector("footer");
+      if (foot) {
+        if (!note) { note = el("p", "", "lang-note"); note.id = "lang-note"; foot.appendChild(note); }
+        note.textContent = meta.ui.disclosure;
+      }
+      if (keep) { try { localStorage.setItem(LANG_KEY, code); } catch (e) { /* storage blocked: this page only */ } }
+      document.dispatchEvent(new CustomEvent("monetarot:lang"));
+      if (langObs) { langObs.takeRecords(); }  /* the changes made here are not page-code changes */
+      langApplying = false;
+    };
+    /* Text that the older page code writes after load ("Read more", "Step 3 of 7", "0.012 vs latest") is translated
+       when it appears, if its English pattern is in the dictionary. */
+    var langWatch = function (node) {
+      var en = langDict("en");
+      if (!node || node.nodeType !== 1 || !node.closest || !node.closest(en.scope) || node.closest(en.skip + ", [data-labels]")) { return; }
+      var nodes = Array.prototype.slice.call(node.childNodes), marked = node.hasAttribute("data-i18n") || node.__i18nKey, key;
+      key = langKey(langNorm(langOwn(nodes)).p);
+      if (marked) { node.__i18n = nodes; }  /* the page code wrote new English into a translated element */
+      if (!key) { return; }
+      node.__i18n = nodes;
+      if (!node.hasAttribute("data-i18n") && langLive.indexOf(node) < 0) { node.__i18nKey = key; langLive.push(node); }
+      langText(node, key, langCur);
+    };
+    var langObs = null;
+    if (window.MutationObserver) {
+      langObs = new MutationObserver(function (records) {
+        if (langApplying || !langCur) { return; }
+        var todo = [];
+        records.forEach(function (r) {
+          var t = r.target.nodeType === 1 ? r.target : r.target.parentNode;
+          if (todo.indexOf(t) < 0) { todo.push(t); }
+          Array.prototype.forEach.call(r.addedNodes, function (a) {
+            if (a.nodeType === 1) { [a].concat(all("*", a)).forEach(function (x) { if (todo.indexOf(x) < 0) { todo.push(x); } }); }
+          });
+        });
+        langApplying = true;
+        todo.forEach(langWatch);
+        langApplying = false;
+        langObs.takeRecords();
+      });
+      langObs.observe(document.body, {childList: true, characterData: true, subtree: true});
+    }
+    all("button", langBox).forEach(function (b) { b.addEventListener("click", function () { setLang(b.getAttribute("data-lang"), true); }); });
+    langBox.hidden = false;
+    var savedLang = null;
+    try { savedLang = localStorage.getItem(LANG_KEY); } catch (e) { savedLang = null; }
+    /* app.js runs before the footer is parsed: the first switch waits for the whole page. */
+    var langStart = function () { setLang(savedLang && langDict(savedLang) ? savedLang : "en", false); };
+    if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", langStart); } else { langStart(); }
   }
 })();

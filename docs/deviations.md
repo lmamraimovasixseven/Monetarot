@@ -570,3 +570,26 @@ These corrections concern the recorded source metadata in `docs/facts_to_fill.cs
   - **Budget.** The home page with its assets went from 173919 to 183658 bytes (`index.html` +5338, `style.css` +667, `app.js` +3734). `config/site_budget.json` now allows 114688 bytes of growth: the measured 114140, rounded up to the next KB.
 - **Why:** owner request (task "site alive", phase 2) for a what-if tool that moves all six factors at once, design only. It reuses the stored coefficients and the existing browser formula, so it computes nothing that the step-5 scenario could not already compute.
 - **What the original specification produced:** not affected. The model, its coefficients, the data, the frozen forecast and the forecast log are unchanged, and no number is stored. The step-5 scenario control, which moves one factor and shows the delta-method band, stays as it was. The lab shows no band, because that would be a new interval not on the site.
+
+### D65. Four-language switch (EN, RU, KK, ZH) on the static site; supersedes D41 for the reader's screen; presentation only
+- **What changed:**
+  - **The switch.** A language switch in the header of every page: `EN`, `RU`, `KK`, `ZH`, each labelled with its own name. It starts hidden, is shown by `app.js`, is keyboard operable and keeps the choice in `localStorage` inside try/catch. `<html lang>` becomes `en`, `ru`, `kk` or `zh-Hans`.
+    - English is the default and the only language without JavaScript.
+    - **This supersedes D41** ("the site is English") for what the reader sees.
+  - **The text.** One JSON dictionary per language sits in `<script type="application/json">` blocks (`src/site_lang.py`, `src/site_lang_text.py`, `docs/site_lang.md`).
+    - **Scope:** navigation, headers, the hero and answer panel, figure captions and chart labels, the motion elements, the Scenario lab, buttons, the glossary tips and the limits list.
+    - **English-only pages:** Sources, Red-team response, Run it yourself and Team show "This page is available in English only." in the chosen language.
+    - **Kept as is:** numbers, ISO dates and units are not translated, and the digits are identical in every language. Statistical terms keep the English term in brackets at first use. Kazakh is in Cyrillic; Chinese is Simplified.
+    - **Fonts:** system font stacks, no font files.
+  - **AI disclosure.** The translations were produced by an AI assistant (Claude) and were not reviewed by a native speaker; the English text is authoritative. The footer says so in every language, and `docs/ai_use.md` records it.
+  - **Departures from the request, and why.**
+    - **Keys at run time.** The `data-i18n` keys are set by `app.js` on the live page, not written into the static HTML. Writing them would change every start tag in scope, so the English page would no longer be the English build. It also broke 22 existing exact-markup checks, among them `tests/test_story.py`.
+    - **Hash keys.** A key is a 32-bit FNV-1a hash of the English pattern, computed in Python and in `app.js`. The English dictionary holds the scope, not a copy of the English text, because a copy broke text-count checks.
+    - **Data tables stay English.** The sort buttons that `app.js` makes from data-table headers stay English, as do some readouts that older page code writes; `docs/site_lang.md` lists these limits.
+  - **Tests.**
+    - `tests/test_site_lang.py`: keys in all four languages and none empty; digits and placeholders equal to English; nothing in scope untranslated; the browser hash and expressions equal Python; the English page is byte-identical to a build without translations once the switch and dictionaries are removed; a browser run at 1280 and 360 px.
+    - `test_site_is_english_without_cyrillic` and `test_no_cyrillic_in_pages_assets_or_source_indexes` now strip only the dictionaries and the switch and fail on any other Cyrillic or Chinese text; the build fails the same way (`assert_english_outside_dictionaries`).
+    - The D63 and D64 strings go through `T()`.
+  - **Budget.** The home page with its assets went from 183658 to 245693 bytes (`index.html` +48684, mostly the three translated dictionaries; `app.js` +11937; `style.css` +1414). `config/site_budget.json` now allows 177152 bytes of growth: the measured 176175, rounded up to the next KB. The hard limit of 300000 bytes still holds. Outside that measure, `corridor.html` grew by 51115 bytes, `evidence.html` by 37578, `methods.html` by 20116 and each English-only page by about 9 KB.
+- **Why:** owner request (task "site alive", phase 3) for a four-language reading of the existing English site, design only. Translating only existing wording, with the numbers taken from the English text, keeps every claim and every number as it is.
+- **What the original specification produced:** not affected. The model, the data, the frozen forecast, the forecast log and every English sentence are unchanged; without JavaScript the site is the English site of D64 plus a hidden switch. D41's own checks still guard the written files, outside the dictionaries.

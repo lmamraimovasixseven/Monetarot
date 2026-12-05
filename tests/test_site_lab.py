@@ -132,7 +132,7 @@ def test_lab_is_labelled_hidden_without_javascript_and_shows_stored_values():
 
 def test_lab_code_writes_stores_and_sends_nothing():
     app = APP.read_text(encoding="utf-8")
-    block = app.split("/* D64.", 1)[1]
+    block = app.split("/* D64.", 1)[1].split("/* D65.", 1)[0]
     assert not re.search(r"localStorage|sessionStorage|cookie|fetch\(|XMLHttpRequest|sendBeacon|location|history\.|indexedDB", block)
     assert "orderedProbabilities(lm, x)" in block  # the same pure function the parity test runs
 

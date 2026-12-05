@@ -93,13 +93,22 @@ ALLOWED_CYRILLIC: set[str] = set()
 
 
 def test_site_is_english_without_cyrillic():
-    """D41: every page, script and stylesheet of the site is English; Russian sources go through src/site_i18n.py."""
+    """D41: every page, script and stylesheet of the site is English; Russian sources go through src/site_i18n.py.
+    D65: the only Cyrillic or Chinese text allowed is inside the four language dictionaries and the language names of
+    the header switch, which `site_lang.strip` removes; anything else, Cyrillic or Chinese, still fails here."""
+    from src import site_lang
+
     files = [*SITE.glob("*.html"), *SITE.glob("assets/*.js"), *SITE.glob("assets/*.css")]
     assert files
     for path in files:
         text = path.read_text(encoding="utf-8")
+        if path.suffix == ".html":
+            assert site_lang.SWITCH in text and 'id="i18n-ru"' in text, path.name  # what strip removes is really there
+            text = site_lang.strip(text)
         words = set(re.findall("[Ѐ-ӿ]+", text)) - ALLOWED_CYRILLIC
         assert not words, (path.name, sorted(words)[:10])
+        chinese = set(re.findall("[　-〿㐀-鿿豈-﫿＀-￯]+", text))
+        assert not chinese, (path.name, sorted(chinese)[:10])
         if path.suffix == ".html":
             assert '<html lang="en">' in text and '<meta name="description" content="' in text, path.name
 
