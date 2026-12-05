@@ -9,7 +9,7 @@ Draft for the student's Table 1. Facts come from the repository and the fact for
 | 2. Formula | Score = P(Increase) − P(Decrease) from an ordered logit with HC0 robust covariance; see the formula below. |
 | 3. Unit and scale | Probability difference; −1 (a cut is certain) to +1 (a hike is certain); 0 = balanced. Latest: -0.306 on 2026-10-27, 95% band -0.747 to +0.136. Input units (form): `base_rate_history.csv`: percent (source column header «Размер ставки, %»); `consumption_history_updated.csv`: year-on-year percent change; `export_history.csv`: thousand USD; `import_history.csv`: thousand USD; `inflation_history.csv`: year-on-year percent change; `loans_individuals_history.csv`: million KZT; `loans_legal_entities_history.csv`: million KZT. Conflicts with CSV column names: none. |
 | 4. Frequency and lag | One value per NBK decision date (irregular spacing). Raw files: 7 of 7 monthly with every calendar month present (`docs/data_audit.md`). Each decision uses the exact value for the month 2 months before the decision month (assumption, `config/release_lag.json`); no interpolation or fill. Real lags known for 0 of 6 factor series (`outputs/release_lag_check.md`). |
-| 5. Coverage | 89 usable decisions, 2016-03-15 to 2026-10-27 (2 dropped); estimation 71, holdout 18. |
+| 5. Coverage | 89 usable decisions, 2016-03-15 to 2026-10-27 (3 dropped); estimation 71, holdout 18. |
 | 6. Source and vintage | 7 CSVs derived by manual cleaning from downloaded files. Publishers: Bureau of National Statistics (4 files); National Bank of Kazakhstan (2 files); secondary: prg.kz (table); primary: National Bank of Kazakhstan, as cited in the table's own notes (NBK press releases) (1 file). Retrieval dates: 2026-10-08 (7 files). Single vintage; revisions known for 0 series. Table below. |
 | 7. Transformations | Levels for inflation and consumption (the consumption CSV already holds year-on-year % changes); 12-month log growth for exports, imports and both lending series; all aligned by `apply_release_lag` with an exact month lookup, no interpolation or fill. 12-month log growth removes the unit scale but not the currency effect (trade in USD, lending in KZT). Table below. |
 | 8. Known weaknesses | Ordered logit meets the pre-specified criterion against Always Hold on the holdout (RMSE ratio 0.995, below 1). This does not show that the model forecasts better. The 95% block-bootstrap interval for the RMSE ratio (0.780 to 1.335) contains 1, and the Diebold–Mariano test (HLN-corrected) gives p = 0.961, so on 18 holdout decisions the model cannot be distinguished from Always Hold in either direction. RMSE ratio below 1 in 6 of 8 comparable robustness checks (RB03, binary target, is not comparable); stability test FAIL; household lending non-stationary; release lag unverified (Look-ahead cannot be excluded for 89 of 89 decisions for exports and imports (and for 15 of 89 decisions for consumption).); no vintages. List below. |
@@ -57,7 +57,7 @@ Estimated cutpoints: κ₁ = 0.4830, κ₂ = 3.3711; slopes in `outputs/results_
 
 | Raw file | Column | Rows | First month | Last month | Missing months | Frequency |
 |---|---|---|---|---|---|---|
-| `base_rate_history.csv` | `rate` | 134 | 2015-09 | 2026-10 | 0 | monthly, every calendar month present |
+| `base_rate_history.csv` | `rate` | 136 | 2015-09 | 2026-12 | 0 | monthly, every calendar month present |
 | `consumption_history_updated.csv` | `consumption_yoy` | 140 | 2015-01 | 2026-08 | 0 | monthly, every calendar month present |
 | `export_history.csv` | `exports_thousand_usd` | 140 | 2015-01 | 2026-08 | 0 | monthly, every calendar month present |
 | `import_history.csv` | `imports_thousand_usd` | 140 | 2015-01 | 2026-08 | 0 | monthly, every calendar month present |
@@ -71,12 +71,12 @@ Estimated cutpoints: κ₁ = 0.4830, κ₂ = 3.3711; slopes in `outputs/results_
 
 ## 5. Coverage
 
-- Decisions used: 89 (2016-03-15 to 2026-10-27); dropped for missing factors: 2.
+- Decisions used: 89 (2016-03-15 to 2026-10-27); dropped for missing factors: 3.
 - Estimation sample 2016-03-15 to 2024-07-15 (71); holdout 2024-09-02 to 2026-10-27 (18).
 
 | Raw file | First month | Last month |
 |---|---|---|
-| `base_rate_history.csv` | 2015-09 | 2026-10 |
+| `base_rate_history.csv` | 2015-09 | 2026-12 |
 | `consumption_history_updated.csv` | 2015-01 | 2026-08 |
 | `export_history.csv` | 2015-01 | 2026-08 |
 | `import_history.csv` | 2015-01 | 2026-08 |
@@ -108,7 +108,7 @@ Notes from the form:
 
 - The CSVs were derived by manual cleaning from the downloaded files (student statement; `data/raw/SOURCES.md`, `docs/manual_steps_found.md`). Values not in the form are `UNKNOWN`.
 - Vintage: one current vintage per file; real-time vintages are not available.
-- Input data hash (processed panel, normalized line endings): `80cb2129cb92d7c10cb9b897ca4eb44a9964a3c969aa4adee197f04f4c3dd500`.
+- Input data hash (processed panel, normalized line endings): `0e464afd513dec4ce4d4f761d96fbd663363b4ac560696fef630761653c8d325`.
 
 ## 7. Transformations
 

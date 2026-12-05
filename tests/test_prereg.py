@@ -47,9 +47,20 @@ def test_pinball_and_scoring_by_hand():
     assert score["rps_always_hold"] == pytest.approx(0.5)
 
 
-def test_artifact_holds_the_current_reality_check_linked_to_the_logged_forecast():
+def test_artifact_holds_the_current_reality_check_linked_to_the_logged_forecast(tmp_path):
+    """D66: the block is the pre-registered check, frozen before the decision. It is recomputed from the files as they
+    stood then: base-rate rows up to the block's own current_rate_month and decisions up to its probability_date (both read
+    from the block). Rows appended after the decision cannot change it."""
+    import pandas as pd
+
     artifact = json.loads((ROOT / "model" / "artifact.json").read_text(encoding="utf-8"))
-    fresh = json.loads(json.dumps(prereg.reality_check()))
+    block = artifact["reality_check"]
+    rates = pd.read_csv(prereg.RATE_PATH, dtype=str)
+    rates[rates["year_month"] <= block["current_rate_month"]].to_csv(tmp_path / "rate.csv", index=False, lineterminator="\n")
+    decisions = pd.read_csv(prereg.DECISIONS_PATH)
+    decisions[decisions["decision_date"] <= block["probability_date"]].to_csv(tmp_path / "decisions.csv", index=False)
+    fresh = json.loads(json.dumps(prereg.reality_check(rate_path=tmp_path / "rate.csv",
+                                                       decisions_path=tmp_path / "decisions.csv")))
     assert same_within_float_tolerance(artifact["reality_check"], fresh)  # floats: D38
     assert fresh["linked_forecast_log_row"]["target_decision_date"] == prereg.TARGET_DATE
     low, high = fresh["interval_80"]

@@ -124,8 +124,8 @@
       "source": "model/artifact.json#/sample/usable_n"
     },
     "n_dropped": {
-      "value": 2,
-      "display": "2",
+      "value": 3,
+      "display": "3",
       "kind": "int",
       "source": "model/artifact.json#/sample/dropped_n"
     },
@@ -1227,8 +1227,8 @@
       "source": "model/artifact.json#/replication_tolerance/headline_score_name"
     },
     "data_sha256": {
-      "value": "80cb2129cb92d7c10cb9b897ca4eb44a9964a3c969aa4adee197f04f4c3dd500",
-      "display": "80cb2129cb92d7c10cb9b897ca4eb44a9964a3c969aa4adee197f04f4c3dd500",
+      "value": "0e464afd513dec4ce4d4f761d96fbd663363b4ac560696fef630761653c8d325",
+      "display": "0e464afd513dec4ce4d4f761d96fbd663363b4ac560696fef630761653c8d325",
       "kind": "text",
       "source": "model/artifact.json#/data_sha256_normalized_crlf_to_lf"
     },
@@ -2067,8 +2067,8 @@
       }
     },
     "version_change_sentence": {
-      "value": "Effect of the data update (OLD = git tag before-data-update-2026-09-07, NEW = current files): usable decisions 88 → 89; estimation sample 70 → 71 decisions (ending 2024-06-03 → 2024-07-15); holdout 18 → 18 decisions (2024-07-15–2026-09-07 → 2024-09-02–2026-10-27). The holdout RMSE ratio changed from 1.002 to 0.995, so the pre-specified rule's label changed from \"does not meet the pre-specified criterion (RMSE ratio not below 1)\" to \"meets the pre-specified criterion (RMSE ratio below 1)\". 95% bootstrap intervals: OLD 0.828 to 1.230, NEW 0.780 to 1.335; both ratios lie inside both intervals, so the change does not show that the model forecasts better or worse than before.",
-      "display": "Effect of the data update (OLD = git tag before-data-update-2026-09-07, NEW = current files): usable decisions 88 → 89; estimation sample 70 → 71 decisions (ending 2024-06-03 → 2024-07-15); holdout 18 → 18 decisions (2024-07-15–2026-09-07 → 2024-09-02–2026-10-27). The holdout RMSE ratio changed from 1.002 to 0.995, so the pre-specified rule's label changed from \"does not meet the pre-specified criterion (RMSE ratio not below 1)\" to \"meets the pre-specified criterion (RMSE ratio below 1)\". 95% bootstrap intervals: OLD 0.828 to 1.230, NEW 0.780 to 1.335; both ratios lie inside both intervals, so the change does not show that the model forecasts better or worse than before.",
+      "value": "Effect of the data update (OLD = git tag before-data-update-2026-12-06, NEW = current files): usable decisions 89 → 89; estimation sample 71 → 71 decisions (ending 2024-07-15 → 2024-07-15); holdout 18 → 18 decisions (2024-09-02–2026-10-27 → 2024-09-02–2026-10-27). The holdout RMSE ratio changed from 0.995 to 0.995; the pre-specified rule's label is unchanged (\"meets the pre-specified criterion (RMSE ratio below 1)\"). 95% bootstrap intervals: OLD 0.780 to 1.335, NEW 0.780 to 1.335; both ratios lie inside both intervals, so the change does not show that the model forecasts better or worse than before.",
+      "display": "Effect of the data update (OLD = git tag before-data-update-2026-12-06, NEW = current files): usable decisions 89 → 89; estimation sample 71 → 71 decisions (ending 2024-07-15 → 2024-07-15); holdout 18 → 18 decisions (2024-09-02–2026-10-27 → 2024-09-02–2026-10-27). The holdout RMSE ratio changed from 0.995 to 0.995; the pre-specified rule's label is unchanged (\"meets the pre-specified criterion (RMSE ratio below 1)\"). 95% bootstrap intervals: OLD 0.780 to 1.335, NEW 0.780 to 1.335; both ratios lie inside both intervals, so the change does not show that the model forecasts better or worse than before.",
       "kind": "text",
       "source": {
         "derived_from": [

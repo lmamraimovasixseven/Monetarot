@@ -44,39 +44,39 @@
       "nominal": 2.5
     },
     "nbk": {
-      "date": "2026-10-27",
+      "date": "2026-12-07",
       "rate": 15.75
     }
   },
   "spreads": {
     "ru_key_rate": {
-      "nominal_month": "2026-10",
+      "nominal_month": "2026-11",
       "nominal": 1.75,
       "real_month": "2026-09",
       "real": -0.7
     },
     "cn_policy_rate": {
-      "nominal_month": "2026-10",
+      "nominal_month": "2026-11",
       "nominal": 12.75,
       "real_month": "2026-09",
       "real": 4.85
     },
     "ecb_deposit_rate": {
-      "nominal_month": "2026-10",
+      "nominal_month": "2026-11",
       "nominal": 13.25
     }
   },
   "events": {
     "all_nbk_decisions": {
-      "n": 91,
+      "n": 92,
       "increase": 17,
-      "hold": 49,
+      "hold": 50,
       "decrease": 25,
       "small_n": 0
     },
     "all_nbk_decisions_period": {
       "first": "2015-10-02",
-      "last": "2026-10-27"
+      "last": "2026-12-07"
     },
     "ru_key_rate": {
       "sample": {

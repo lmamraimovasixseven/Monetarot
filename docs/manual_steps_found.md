@@ -66,3 +66,20 @@ A new context file, not a model input: `data/raw/external/kz_export_shares_2025.
 5. Checked: no full 2025 country table was reachable. The spreadsheets page lists the January-September 2026 files, and its year filter returned "no data" for 2025 and 2026. So no euro-area total is computed. The secondary report (The Astana Times, 13 April 2026) gives the same six shares; its top-ten total is not in the primary release and is not used.
 
 Not rerun, because the file is not a model input: data, model, robust and report. Run: `python run.py partners`, `ledger`, `site`, `check`, the tests and acceptance (D59).
+
+### Decision announced on 4 December 2026 (appended 2026-12-06, D66)
+
+Authorized by the project owner (instruction of 2026-12-06): new rows may be appended to `data/raw/`, `config/nbk_decision_dates.csv` and `docs/nbk_announcement_dates.csv` with their source and retrieval date; existing rows are never overwritten or deleted. Both pages were opened on 2026-12-06; nothing was taken from search-engine text.
+
+| Date | File | Row appended | Source | Manual step |
+|---|---|---|---|---|
+| 2026-12-06 | `config/nbk_decision_dates.csv` | `2026-12-07` | NBK schedule table, column «Дата установления базовой ставки», row 07.12.2026, rate 15,75, corridor 14,75-16,75 (https://nationalbank.kz/ru/news/grafik-prinyatiya-resheniy-po-bazovoy-stavke), retrieved 2026-12-06 | Effective date typed as the next line; same effective-date convention as the existing dates (D20). |
+| 2026-12-06 | `docs/nbk_announcement_dates.csv` | `2026-12-07,2026-12-04,15.75,...` | Press release «О сохранении базовой ставки на уровне 15,75% по итогам прогнозного раунда», dated 04.12.2026 (https://nationalbank.kz/ru/news/press-relizy/20925), retrieved 2026-12-06 | One row. The release states the rate (15,75%, corridor +/- 1 p.p.) and the next announcement (22 January 2027, 12:00 Astana time); it does not state the effective date, which comes from the schedule row. |
+| 2026-12-06 | `data/raw/base_rate_history.csv` | `2026-11,15.75` | Same NBK schedule table: the row before 07.12.2026 is 27.10.2026 (15,75); no decision took effect in November 2026 | One line appended so that the monthly file stays continuous. Convention of the file: the month value is the rate after any decision that took effect in that month, otherwise the rate in force. The value is the rate in force from 27.10.2026, read from the schedule; it is not interpolated. |
+| 2026-12-06 | `data/raw/base_rate_history.csv` | `2026-12,15.75` | Same NBK schedule row 07.12.2026 (15,75) | One line appended: the rate after the decision that took effect in December 2026. |
+
+`data/processed/nbk_decisions_clean.csv` was regenerated with `python run.py data`: 0 differing cells on the earlier decisions and one added date (2026-12-07). The decision has no factors yet (reference month 2026-10 is missing in all six factor files), so it is listed as dropped and does not enter the estimation; the estimated parameters are those of git HEAD.
+
+No factor data was appended: no official file for 2026-10 or 2026-11 was downloaded in this session. `python run.py needs 2026-12-07 2027-01-22` reports as missing: 2026-10 and 2026-11 in all six factor files, and the base rate of 2027-01 (not yet decided).
+
+Not a manual data step, recorded here because it affects `model/artifact.json`: `python run.py model` rewrites the artifact without the extension blocks. The blocks `prereg`, `reality_check` and `forecast_desk` were put back from git HEAD unchanged (the preregistered check was frozen before the decision; a re-run of `python run.py prereg` would rewrite its `current_rate_month`, and a re-run of `python run.py desk` would add forecasts from a partial month of the exchange rate). The other blocks were rebuilt by their commands (D66).

@@ -198,7 +198,7 @@
   },
   "sample": {
     "usable_n": 89,
-    "dropped_n": 2,
+    "dropped_n": 3,
     "estimation_n": 71,
     "holdout_n": 18,
     "usable_start": "2016-03-15",
@@ -209,7 +209,8 @@
     "holdout_end": "2026-10-27",
     "dropped_decisions": [
       "2015-10-02",
-      "2016-02-02"
+      "2016-02-02",
+      "2026-12-07"
     ],
     "estimation_rows": [
       "2016-03-15",
@@ -305,7 +306,7 @@
       "2026-10-27"
     ]
   },
-  "estimation_timestamp_utc": "2026-11-13T09:16:03+00:00",
+  "estimation_timestamp_utc": "2026-12-05T20:53:17+00:00",
   "seed": 42,
   "diagnostics": {
     "vif": [
@@ -3046,7 +3047,7 @@
     "scipy": "1.16.1",
     "statsmodels": "0.15.0"
   },
-  "data_sha256_normalized_crlf_to_lf": "80cb2129cb92d7c10cb9b897ca4eb44a9964a3c969aa4adee197f04f4c3dd500",
+  "data_sha256_normalized_crlf_to_lf": "0e464afd513dec4ce4d4f761d96fbd663363b4ac560696fef630761653c8d325",
   "replication_tolerance": {
     "coefficients_absolute": 1e-06,
     "headline_score_absolute": 0.01,
@@ -6520,254 +6521,6 @@
       }
     ],
     "as_of_views": {
-      "2025-12-01": {
-        "t": "2025-12-01",
-        "series": {
-          "inflation": {
-            "last_month": "2025-10",
-            "last_value": 12.6
-          },
-          "exports": {
-            "last_month": "2025-10",
-            "last_value": 7084636.99
-          },
-          "imports": {
-            "last_month": "2025-10",
-            "last_value": 5917727.66
-          },
-          "corporate_lending": {
-            "last_month": "2025-10",
-            "last_value": 11866635.6124675
-          },
-          "household_lending": {
-            "last_month": "2025-10",
-            "last_value": 27278627.4708172
-          },
-          "consumption": {
-            "last_month": "2025-10",
-            "last_value": 8.7
-          }
-        },
-        "episodes": [
-          {
-            "series_file": "inflation_history.csv",
-            "start": "2015-10",
-            "end": "2015-11",
-            "months": 2,
-            "type": "level_shift",
-            "calendar_type": null,
-            "reason": "новый уровень держится: в следующих 6 мес. сохраняется 129% скачка",
-            "max_abs_z": 11.241666666666674,
-            "known_at": "2016-01-01",
-            "action": "помечено, не удалено"
-          },
-          {
-            "series_file": "inflation_history.csv",
-            "start": "2016-10",
-            "end": "2016-11",
-            "months": 2,
-            "type": "level_shift",
-            "calendar_type": null,
-            "reason": "новый уровень держится: в следующих 6 мес. сохраняется 111% скачка",
-            "max_abs_z": 11.46650000000001,
-            "known_at": "2017-01-01",
-            "action": "помечено, не удалено"
-          },
-          {
-            "series_file": "inflation_history.csv",
-            "start": "2022-03",
-            "end": "2022-03",
-            "months": 1,
-            "type": "level_shift",
-            "calendar_type": null,
-            "reason": "новый уровень держится: в следующих 6 мес. сохраняется 193% скачка",
-            "max_abs_z": 7.4195000000000055,
-            "known_at": "2022-05-01",
-            "action": "помечено, не удалено"
-          },
-          {
-            "series_file": "inflation_history.csv",
-            "start": "2022-09",
-            "end": "2022-09",
-            "months": 1,
-            "type": "level_shift",
-            "calendar_type": null,
-            "reason": "новый уровень держится: в следующих 6 мес. сохраняется 159% скачка",
-            "max_abs_z": 3.5973333333333306,
-            "known_at": "2022-11-01",
-            "action": "помечено, не удалено"
-          },
-          {
-            "series_file": "inflation_history.csv",
-            "start": "2023-03",
-            "end": "2023-03",
-            "months": 1,
-            "type": "level_shift",
-            "calendar_type": null,
-            "reason": "новый уровень держится: в следующих 6 мес. сохраняется 329% скачка",
-            "max_abs_z": 7.194666666666669,
-            "known_at": "2023-05-01",
-            "action": "помечено, не удалено"
-          },
-          {
-            "series_file": "export_history.csv",
-            "start": "2019-04",
-            "end": "2019-04",
-            "months": 1,
-            "type": "single",
-            "calendar_type": null,
-            "reason": "возврат: в следующих 6 мес. сохраняется -9% скачка",
-            "max_abs_z": 3.622592297771266,
-            "known_at": "2019-06-01",
-            "action": "помечено, не удалено"
-          },
-          {
-            "series_file": "import_history.csv",
-            "start": "2016-01",
-            "end": "2016-01",
-            "months": 1,
-            "type": "seasonal_break",
-            "calendar_type": "seasonal_break",
-            "reason": "тот же календарный месяц помечен в ≥ 3 годах",
-            "max_abs_z": 4.502021259716936,
-            "known_at": "2016-03-01",
-            "action": "помечено, не удалено"
-          },
-          {
-            "series_file": "import_history.csv",
-            "start": "2020-01",
-            "end": "2020-01",
-            "months": 1,
-            "type": "seasonal_break",
-            "calendar_type": "seasonal_break",
-            "reason": "тот же календарный месяц помечен в ≥ 3 годах",
-            "max_abs_z": 3.9017689890739953,
-            "known_at": "2020-03-01",
-            "action": "помечено, не удалено"
-          },
-          {
-            "series_file": "import_history.csv",
-            "start": "2021-01",
-            "end": "2021-01",
-            "months": 1,
-            "type": "seasonal_break",
-            "calendar_type": "seasonal_break",
-            "reason": "тот же календарный месяц помечен в ≥ 3 годах",
-            "max_abs_z": 5.882966392518667,
-            "known_at": "2021-03-01",
-            "action": "помечено, не удалено"
-          },
-          {
-            "series_file": "import_history.csv",
-            "start": "2022-01",
-            "end": "2022-01",
-            "months": 1,
-            "type": "seasonal_break",
-            "calendar_type": "seasonal_break",
-            "reason": "тот же календарный месяц помечен в ≥ 3 годах",
-            "max_abs_z": 4.983289912211852,
-            "known_at": "2022-03-01",
-            "action": "помечено, не удалено"
-          },
-          {
-            "series_file": "loans_legal_entities_history.csv",
-            "start": "2015-06",
-            "end": "2015-06",
-            "months": 1,
-            "type": "single",
-            "calendar_type": null,
-            "reason": "возврат: в следующих 6 мес. сохраняется 32% скачка",
-            "max_abs_z": 10.794953748381586,
-            "known_at": "2015-08-01",
-            "action": "помечено, не удалено"
-          },
-          {
-            "series_file": "loans_legal_entities_history.csv",
-            "start": "2015-08",
-            "end": "2015-08",
-            "months": 1,
-            "type": "single",
-            "calendar_type": null,
-            "reason": "возврат: в следующих 6 мес. сохраняется -158% скачка",
-            "max_abs_z": 5.007490876221116,
-            "known_at": "2015-10-01",
-            "action": "помечено, не удалено"
-          },
-          {
-            "series_file": "loans_legal_entities_history.csv",
-            "start": "2019-01",
-            "end": "2019-01",
-            "months": 1,
-            "type": "level_shift",
-            "calendar_type": null,
-            "reason": "новый уровень держится: в следующих 6 мес. сохраняется 113% скачка",
-            "max_abs_z": 5.000098171658801,
-            "known_at": "2019-03-01",
-            "action": "помечено, не удалено"
-          },
-          {
-            "series_file": "loans_legal_entities_history.csv",
-            "start": "2023-12",
-            "end": "2023-12",
-            "months": 1,
-            "type": "level_shift",
-            "calendar_type": null,
-            "reason": "новый уровень держится: в следующих 6 мес. сохраняется 88% скачка",
-            "max_abs_z": 3.8527936387325012,
-            "known_at": "2024-02-01",
-            "action": "помечено, не удалено"
-          },
-          {
-            "series_file": "consumption_history_updated.csv",
-            "start": "2020-04",
-            "end": "2020-06",
-            "months": 3,
-            "type": "level_shift",
-            "calendar_type": "temporary_episode",
-            "reason": "новый уровень держится: в следующих 6 мес. сохраняется 61% скачка",
-            "max_abs_z": 11.297875,
-            "known_at": "2020-08-01",
-            "action": "помечено, не удалено"
-          },
-          {
-            "series_file": "consumption_history_updated.csv",
-            "start": "2021-04",
-            "end": "2021-05",
-            "months": 2,
-            "type": "temporary_episode",
-            "calendar_type": null,
-            "reason": "2 мес. подряд, затем возврат: в следующих 6 мес. сохраняется 41% скачка",
-            "max_abs_z": 11.101145833333332,
-            "known_at": "2021-07-01",
-            "action": "помечено, не удалено"
-          },
-          {
-            "series_file": "consumption_history_updated.csv",
-            "start": "2022-01",
-            "end": "2022-02",
-            "months": 2,
-            "type": "temporary_episode",
-            "calendar_type": null,
-            "reason": "2 мес. подряд, затем возврат: в следующих 6 мес. сохраняется 32% скачка",
-            "max_abs_z": 6.267229166666666,
-            "known_at": "2022-04-01",
-            "action": "помечено, не удалено"
-          },
-          {
-            "series_file": "consumption_history_updated.csv",
-            "start": "2023-01",
-            "end": "2023-02",
-            "months": 2,
-            "type": "level_shift",
-            "calendar_type": null,
-            "reason": "новый уровень держится: в следующих 6 мес. сохраняется 108% скачка",
-            "max_abs_z": 5.5646249999999995,
-            "known_at": "2023-04-01",
-            "action": "помечено, не удалено"
-          }
-        ],
-        "label": "revised-data backtest (текущие значения; доступность по допущению о публикации, не по реальным винтажам)"
-      },
       "2026-01-26": {
         "t": "2026-01-26",
         "series": {
@@ -8599,14 +8352,286 @@
           }
         ],
         "label": "revised-data backtest (текущие значения; доступность по допущению о публикации, не по реальным винтажам)"
+      },
+      "2026-12-07": {
+        "t": "2026-12-07",
+        "series": {
+          "inflation": {
+            "last_month": "2026-09",
+            "last_value": 9.3
+          },
+          "exports": {
+            "last_month": "2026-08",
+            "last_value": 9458915.05
+          },
+          "imports": {
+            "last_month": "2026-08",
+            "last_value": 5532062.08
+          },
+          "corporate_lending": {
+            "last_month": "2026-08",
+            "last_value": 12984357.7440823
+          },
+          "household_lending": {
+            "last_month": "2026-08",
+            "last_value": 29841099.7124077
+          },
+          "consumption": {
+            "last_month": "2026-08",
+            "last_value": 6.3
+          }
+        },
+        "episodes": [
+          {
+            "series_file": "inflation_history.csv",
+            "start": "2015-10",
+            "end": "2015-11",
+            "months": 2,
+            "type": "level_shift",
+            "calendar_type": null,
+            "reason": "новый уровень держится: в следующих 6 мес. сохраняется 129% скачка",
+            "max_abs_z": 11.241666666666674,
+            "known_at": "2016-01-01",
+            "action": "помечено, не удалено"
+          },
+          {
+            "series_file": "inflation_history.csv",
+            "start": "2016-10",
+            "end": "2016-11",
+            "months": 2,
+            "type": "level_shift",
+            "calendar_type": null,
+            "reason": "новый уровень держится: в следующих 6 мес. сохраняется 111% скачка",
+            "max_abs_z": 11.46650000000001,
+            "known_at": "2017-01-01",
+            "action": "помечено, не удалено"
+          },
+          {
+            "series_file": "inflation_history.csv",
+            "start": "2022-03",
+            "end": "2022-03",
+            "months": 1,
+            "type": "level_shift",
+            "calendar_type": null,
+            "reason": "новый уровень держится: в следующих 6 мес. сохраняется 193% скачка",
+            "max_abs_z": 7.4195000000000055,
+            "known_at": "2022-05-01",
+            "action": "помечено, не удалено"
+          },
+          {
+            "series_file": "inflation_history.csv",
+            "start": "2022-09",
+            "end": "2022-09",
+            "months": 1,
+            "type": "level_shift",
+            "calendar_type": null,
+            "reason": "новый уровень держится: в следующих 6 мес. сохраняется 159% скачка",
+            "max_abs_z": 3.5973333333333306,
+            "known_at": "2022-11-01",
+            "action": "помечено, не удалено"
+          },
+          {
+            "series_file": "inflation_history.csv",
+            "start": "2023-03",
+            "end": "2023-03",
+            "months": 1,
+            "type": "level_shift",
+            "calendar_type": null,
+            "reason": "новый уровень держится: в следующих 6 мес. сохраняется 329% скачка",
+            "max_abs_z": 7.194666666666669,
+            "known_at": "2023-05-01",
+            "action": "помечено, не удалено"
+          },
+          {
+            "series_file": "export_history.csv",
+            "start": "2019-04",
+            "end": "2019-04",
+            "months": 1,
+            "type": "single",
+            "calendar_type": null,
+            "reason": "возврат: в следующих 6 мес. сохраняется -9% скачка",
+            "max_abs_z": 3.622592297771266,
+            "known_at": "2019-06-01",
+            "action": "помечено, не удалено"
+          },
+          {
+            "series_file": "export_history.csv",
+            "start": "2026-06",
+            "end": "2026-06",
+            "months": 1,
+            "type": "level_shift",
+            "calendar_type": "level_shift",
+            "reason": "новый уровень держится: в следующих 2 мес. (предварительно: меньше 6 мес.) сохраняется 100% скачка",
+            "max_abs_z": 3.9018571841261895,
+            "known_at": "2026-08-01",
+            "action": "помечено, не удалено"
+          },
+          {
+            "series_file": "import_history.csv",
+            "start": "2016-01",
+            "end": "2016-01",
+            "months": 1,
+            "type": "seasonal_break",
+            "calendar_type": "seasonal_break",
+            "reason": "тот же календарный месяц помечен в ≥ 3 годах",
+            "max_abs_z": 4.502021259716936,
+            "known_at": "2016-03-01",
+            "action": "помечено, не удалено"
+          },
+          {
+            "series_file": "import_history.csv",
+            "start": "2020-01",
+            "end": "2020-01",
+            "months": 1,
+            "type": "seasonal_break",
+            "calendar_type": "seasonal_break",
+            "reason": "тот же календарный месяц помечен в ≥ 3 годах",
+            "max_abs_z": 3.9017689890739953,
+            "known_at": "2020-03-01",
+            "action": "помечено, не удалено"
+          },
+          {
+            "series_file": "import_history.csv",
+            "start": "2021-01",
+            "end": "2021-01",
+            "months": 1,
+            "type": "seasonal_break",
+            "calendar_type": "seasonal_break",
+            "reason": "тот же календарный месяц помечен в ≥ 3 годах",
+            "max_abs_z": 5.882966392518667,
+            "known_at": "2021-03-01",
+            "action": "помечено, не удалено"
+          },
+          {
+            "series_file": "import_history.csv",
+            "start": "2022-01",
+            "end": "2022-01",
+            "months": 1,
+            "type": "seasonal_break",
+            "calendar_type": "seasonal_break",
+            "reason": "тот же календарный месяц помечен в ≥ 3 годах",
+            "max_abs_z": 4.983289912211852,
+            "known_at": "2022-03-01",
+            "action": "помечено, не удалено"
+          },
+          {
+            "series_file": "import_history.csv",
+            "start": "2026-01",
+            "end": "2026-01",
+            "months": 1,
+            "type": "seasonal_break",
+            "calendar_type": "seasonal_break",
+            "reason": "тот же календарный месяц помечен в ≥ 3 годах",
+            "max_abs_z": 4.982548808641854,
+            "known_at": "2026-03-01",
+            "action": "помечено, не удалено"
+          },
+          {
+            "series_file": "loans_legal_entities_history.csv",
+            "start": "2015-06",
+            "end": "2015-06",
+            "months": 1,
+            "type": "single",
+            "calendar_type": null,
+            "reason": "возврат: в следующих 6 мес. сохраняется 32% скачка",
+            "max_abs_z": 10.794953748381586,
+            "known_at": "2015-08-01",
+            "action": "помечено, не удалено"
+          },
+          {
+            "series_file": "loans_legal_entities_history.csv",
+            "start": "2015-08",
+            "end": "2015-08",
+            "months": 1,
+            "type": "single",
+            "calendar_type": null,
+            "reason": "возврат: в следующих 6 мес. сохраняется -158% скачка",
+            "max_abs_z": 5.007490876221116,
+            "known_at": "2015-10-01",
+            "action": "помечено, не удалено"
+          },
+          {
+            "series_file": "loans_legal_entities_history.csv",
+            "start": "2019-01",
+            "end": "2019-01",
+            "months": 1,
+            "type": "level_shift",
+            "calendar_type": null,
+            "reason": "новый уровень держится: в следующих 6 мес. сохраняется 113% скачка",
+            "max_abs_z": 5.000098171658801,
+            "known_at": "2019-03-01",
+            "action": "помечено, не удалено"
+          },
+          {
+            "series_file": "loans_legal_entities_history.csv",
+            "start": "2023-12",
+            "end": "2023-12",
+            "months": 1,
+            "type": "level_shift",
+            "calendar_type": null,
+            "reason": "новый уровень держится: в следующих 6 мес. сохраняется 88% скачка",
+            "max_abs_z": 3.8527936387325012,
+            "known_at": "2024-02-01",
+            "action": "помечено, не удалено"
+          },
+          {
+            "series_file": "consumption_history_updated.csv",
+            "start": "2020-04",
+            "end": "2020-06",
+            "months": 3,
+            "type": "level_shift",
+            "calendar_type": "temporary_episode",
+            "reason": "новый уровень держится: в следующих 6 мес. сохраняется 61% скачка",
+            "max_abs_z": 11.297875,
+            "known_at": "2020-08-01",
+            "action": "помечено, не удалено"
+          },
+          {
+            "series_file": "consumption_history_updated.csv",
+            "start": "2021-04",
+            "end": "2021-05",
+            "months": 2,
+            "type": "temporary_episode",
+            "calendar_type": null,
+            "reason": "2 мес. подряд, затем возврат: в следующих 6 мес. сохраняется 41% скачка",
+            "max_abs_z": 11.101145833333332,
+            "known_at": "2021-07-01",
+            "action": "помечено, не удалено"
+          },
+          {
+            "series_file": "consumption_history_updated.csv",
+            "start": "2022-01",
+            "end": "2022-02",
+            "months": 2,
+            "type": "temporary_episode",
+            "calendar_type": null,
+            "reason": "2 мес. подряд, затем возврат: в следующих 6 мес. сохраняется 32% скачка",
+            "max_abs_z": 6.267229166666666,
+            "known_at": "2022-04-01",
+            "action": "помечено, не удалено"
+          },
+          {
+            "series_file": "consumption_history_updated.csv",
+            "start": "2023-01",
+            "end": "2023-02",
+            "months": 2,
+            "type": "level_shift",
+            "calendar_type": null,
+            "reason": "новый уровень держится: в следующих 6 мес. сохраняется 108% скачка",
+            "max_abs_z": 5.5646249999999995,
+            "known_at": "2023-04-01",
+            "action": "помечено, не удалено"
+          }
+        ],
+        "label": "revised-data backtest (текущие значения; доступность по допущению о публикации, не по реальным винтажам)"
       }
     },
     "transform": "m/m: 100*diff(log) для уровней, первая разность для ставок"
   },
   "evidence_ledger": {
     "path": "ledger/evidence_ledger.csv",
-    "rows": 4941,
-    "sha256": "10819e191120743ebe6051dd777cbf72666277eed59174e5a8dc7bfdae71d25c"
+    "rows": 4947,
+    "sha256": "3b0d721d231f34b17a6acf4bc2ce9d5310b117a35d25cf47ab9fd9012093ac94"
   },
   "dashboard": {
     "label": "Render dashboard (src/app.py) values for the static site; computed from the stored model, nothing estimated",
@@ -8661,16 +8686,16 @@
     "card_foot": "Latest factor data as of 2026-10-27. Conditional model estimates; calibration is unverified.",
     "why": [
       "**Same inputs for both rounds.** Both rounds use the latest available factor values (factor data month 2026-08), because future factor values are unknown. Both blocks are therefore the same conditional estimate: the probabilities are identical and only the date differs. This is not an error and not a separate forecast for each date.",
-      "**Why Hold is most likely.** Hold was the most common NBK decision in the sample: 49 of 91 decisions in data/processed/nbk_decisions_clean.csv.",
+      "**Why Hold is most likely.** Hold was the most common NBK decision in the sample: 50 of 92 decisions in data/processed/nbk_decisions_clean.csv.",
       "**Hike or cut?** The 95% intervals (Increase 0.0%–18.9%, Decrease 4.2%–73.2%) are wide and overlap, and the score band -0.747 to +0.136 includes zero, so the model does not separate a hike from a cut at this date.",
       "**Holdout comparison.** On the 18 holdout decisions the RMSE ratio is 0.995, below 1, so the model meets the pre-specified criterion against Always Hold. This does not show that the model forecasts better. The factors have a detectable link with the decisions (joint likelihood-ratio test p = 0.026). The margin is small; see the Evidence tab for its uncertainty."
     ],
-    "verdict_box": "Ordered logit meets the pre-specified criterion against Always Hold on the holdout (RMSE ratio 0.995, below 1). This does not show that the model forecasts better. The 95% block-bootstrap interval for the RMSE ratio (0.780 to 1.335) contains 1, and the Diebold–Mariano test (HLN-corrected) gives p = 0.961, so on 18 holdout decisions the model cannot be distinguished from Always Hold in either direction. Effect of the data update (OLD = git tag before-data-update-2026-09-07, NEW = current files): usable decisions 88 → 89; estimation sample 70 → 71 decisions (ending 2024-06-03 → 2024-07-15); holdout 18 → 18 decisions (2024-07-15–2026-09-07 → 2024-09-02–2026-10-27). The holdout RMSE ratio changed from 1.002 to 0.995, so the pre-specified rule's label changed from \"does not meet the pre-specified criterion (RMSE ratio not below 1)\" to \"meets the pre-specified criterion (RMSE ratio below 1)\". 95% bootstrap intervals: OLD 0.828 to 1.230, NEW 0.780 to 1.335; both ratios lie inside both intervals, so the change does not show that the model forecasts better or worse than before.",
+    "verdict_box": "Ordered logit meets the pre-specified criterion against Always Hold on the holdout (RMSE ratio 0.995, below 1). This does not show that the model forecasts better. The 95% block-bootstrap interval for the RMSE ratio (0.780 to 1.335) contains 1, and the Diebold–Mariano test (HLN-corrected) gives p = 0.961, so on 18 holdout decisions the model cannot be distinguished from Always Hold in either direction. Effect of the data update (OLD = git tag before-data-update-2026-12-06, NEW = current files): usable decisions 89 → 89; estimation sample 71 → 71 decisions (ending 2024-07-15 → 2024-07-15); holdout 18 → 18 decisions (2024-09-02–2026-10-27 → 2024-09-02–2026-10-27). The holdout RMSE ratio changed from 0.995 to 0.995; the pre-specified rule's label is unchanged (\"meets the pre-specified criterion (RMSE ratio below 1)\"). 95% bootstrap intervals: OLD 0.780 to 1.335, NEW 0.780 to 1.335; both ratios lie inside both intervals, so the change does not show that the model forecasts better or worse than before.",
     "decision_rule": {
       "head": "Decision rule (option 1: direction flag (band clear of zero)), a monitoring rule, not a forecast.",
       "text": "Named user: a bank treasury analyst who, before an NBK base-rate meeting, needs to know whether the model shows a distinguishable tilt in rate pressure. if the 95% band of the score moves entirely above 0 (or entirely below 0), then flag a hawkish (or dovish) tilt and review rate-sensitive exposures before the next decision, because only then is the sign of the pressure distinguishable from balance, given a band about 0.883 score points wide. Today: the band is -0.747 to +0.136; triggered: no."
     },
-    "forecast_log_sentence": "Forecasts logged before the decision (docs/forecast_log.csv): 1; latest for 2026-12-04, logged 2026-11-12T17:36:12+00:00 (P(Decrease) 38.7%, P(Hold) 53.2%, P(Increase) 8.1%). None has been scored yet: the decision is not in the data.",
+    "forecast_log_sentence": "Forecasts logged before the decision (docs/forecast_log.csv): 1; latest for 2026-12-04, logged 2026-11-12T17:36:12+00:00 (P(Decrease) 38.7%, P(Hold) 53.2%, P(Increase) 8.1%). Scored: 1; latest 2026-12-04: actual Hold, predicted Hold (hit), RPS 0.078 vs 0.000 for Always Hold. Over all scored forecasts: RMSE 0.306 vs 0.000, mean RPS 0.078 vs 0.000.",
     "anomaly_warning": "Check the source data: an unusually large monthly change enters the latest score (for growth factors, through the 12-month growth rate) — export_history.csv 2026-06 (+56% month on month), modified z = 3.9; import_history.csv 2026-01 (-34% month on month), modified z = -5.0. If the value is a data-entry or unit error, the latest score and its change are wrong. See Evidence → Stress tests → Raw-data anomaly screen.",
     "look_ahead_sentence": "Look-ahead cannot be excluded for 89 of 89 decisions for exports and imports (and for 15 of 89 decisions for consumption).",
     "release_lag_limitation": "Real release lags are UNKNOWN. The model assumes data for month M−2 are available at a decision in month M, which leaves about 45 days (median 44; 31 to 59 across decisions); `outputs/release_lag_check.md` uses the stricter shortest window minus one day (30 days). File update dates give only upper bounds on the release lag (true lag ≤ bound): inflation 1 day; exports 66 days; imports 66 days; corporate lending 24 days; household lending 24 days; consumption 37 days. For exports the update date belongs to the edition ending 2026-07; the later rows up to 2026-08 come from a newer edition whose publication date is UNKNOWN. For imports the update date belongs to the edition ending 2026-07; the later rows up to 2026-08 come from a newer edition whose publication date is UNKNOWN. Look-ahead cannot be excluded for 89 of 89 decisions for exports and imports (and for 15 of 89 decisions for consumption). The nearest existing check is RB07 (\"Ordered logit: release lag 3 months\", which shifts all factors): benchmark winner Model beats Hold, survives No; a check that shifts only the trade series was not run. Revision status of all series is UNKNOWN.",
@@ -9288,7 +9313,8 @@
         "2026-06-08",
         "2026-07-27",
         "2026-09-07",
-        "2026-10-27"
+        "2026-10-27",
+        "2026-12-07"
       ],
       "score": [
         1,
@@ -9381,7 +9407,8 @@
         -1,
         -1,
         -1,
-        -1
+        -1,
+        0
       ],
       "rate_dates": [
         "2015-10-02",
@@ -9474,7 +9501,8 @@
         "2026-06-08",
         "2026-07-27",
         "2026-09-07",
-        "2026-10-27"
+        "2026-10-27",
+        "2026-12-07"
       ],
       "base_rate": [
         16.0,
@@ -9567,6 +9595,7 @@
         17.0,
         16.75,
         16.25,
+        15.75,
         15.75
       ],
       "source": "Source: NBK base-rate decisions in data/processed/nbk_decisions_clean.csv, built from data/raw/base_rate_history.csv. Original publisher: secondary: prg.kz (table); primary: National Bank of Kazakhstan, as cited in the table's own notes (NBK press releases)."
@@ -9574,7 +9603,7 @@
     "evidence": {
       "summary": "Ordered logit meets the pre-specified criterion against Always Hold on the holdout (RMSE ratio 0.995, below 1). This does not show that the model forecasts better. Robustness results are mixed.",
       "inference": "The 95% block-bootstrap interval for the RMSE ratio (0.780 to 1.335) contains 1, and the Diebold–Mariano test (HLN-corrected) gives p = 0.961, so on 18 holdout decisions the model cannot be distinguished from Always Hold in either direction.",
-      "version_change": "Effect of the data update (OLD = git tag before-data-update-2026-09-07, NEW = current files): usable decisions 88 → 89; estimation sample 70 → 71 decisions (ending 2024-06-03 → 2024-07-15); holdout 18 → 18 decisions (2024-07-15–2026-09-07 → 2024-09-02–2026-10-27). The holdout RMSE ratio changed from 1.002 to 0.995, so the pre-specified rule's label changed from \"does not meet the pre-specified criterion (RMSE ratio not below 1)\" to \"meets the pre-specified criterion (RMSE ratio below 1)\". 95% bootstrap intervals: OLD 0.828 to 1.230, NEW 0.780 to 1.335; both ratios lie inside both intervals, so the change does not show that the model forecasts better or worse than before.",
+      "version_change": "Effect of the data update (OLD = git tag before-data-update-2026-12-06, NEW = current files): usable decisions 89 → 89; estimation sample 71 → 71 decisions (ending 2024-07-15 → 2024-07-15); holdout 18 → 18 decisions (2024-09-02–2026-10-27 → 2024-09-02–2026-10-27). The holdout RMSE ratio changed from 0.995 to 0.995; the pre-specified rule's label is unchanged (\"meets the pre-specified criterion (RMSE ratio below 1)\"). 95% bootstrap intervals: OLD 0.780 to 1.335, NEW 0.780 to 1.335; both ratios lie inside both intervals, so the change does not show that the model forecasts better or worse than before.",
       "ratio": 0.9949030629786558,
       "winner": "Ordered Logit",
       "verdict_rule": "Ordered logit meets the pre-specified criterion against Always Hold on the holdout (RMSE ratio 0.995, below 1). This does not show that the model forecasts better.",
@@ -13123,11 +13152,11 @@
           ],
           [
             "Estimation timestamp (UTC)",
-            "2026-11-13T09:16:03+00:00"
+            "2026-12-05T20:53:17+00:00"
           ],
           [
             "Input data SHA-256 (normalized line endings)",
-            "80cb2129cb92d7c10cb9b897ca4eb44a9964a3c969aa4adee197f04f4c3dd500"
+            "0e464afd513dec4ce4d4f761d96fbd663363b4ac560696fef630761653c8d325"
           ],
           [
             "Random seed",

@@ -89,8 +89,9 @@ def test_feature_range_and_error_table_cover_real_test_rows():
     assert len(ranges) == 6
     household = ranges.set_index("Feature").loc["household_lending"]
     corporate = ranges.set_index("Feature").loc["corporate_lending"]
-    assert household["Test outside train range"] == 16
-    assert corporate["Test outside train range"] == 16
+    # every test row with a value lies outside the training range (D66: relation, not a count)
+    assert household["Test outside train range"] == household["Test n"] - household["Test missing"] > 0
+    assert corporate["Test outside train range"] == corporate["Test n"] - corporate["Test missing"] > 0
     period_predictions = pd.read_csv(ROOT / "outputs" / "legacy" / "mvp_period_predictions.csv")
     test_rows = period_predictions.loc[period_predictions.test_period_months == 24]
     joined = error_table(test_rows, data, app.FEATURES)
