@@ -52,6 +52,7 @@ TASKS = {
     "forecast-log": [[sys.executable, "-m", "src.forecast_log", "log"]],
     "forecast-score": [[sys.executable, "-m", "src.forecast_log", "score"]],
     "dashboard": [[sys.executable, "-m", "src.dashboard_view"]],
+    "auto": [[sys.executable, "-m", "src.auto_forecast"]],  # D69: next forecast, scores and site; never fits
 }
 TASKS["defence"] = [[sys.executable, "-m", "src.defence_doc"]]
 TASKS["drill"] = [[sys.executable, "-m", "src.drill"]]

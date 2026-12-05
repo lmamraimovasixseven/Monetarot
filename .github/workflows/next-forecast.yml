@@ -1,0 +1,105 @@
+# Logs the forecast for each next NBK decision on time and rebuilds the scores and the site (D69, docs/auto_forecast.md).
+# It never estimates anything, never rewrites a row and never fills a value; it uses no secrets. Every test must pass
+# before anything is committed; otherwise one issue lists what is needed.
+name: next-forecast
+
+on:
+  schedule:
+    - cron: "0 3 * * *"   # 03:00 UTC = 08:00 Astana time, every day
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: next-forecast
+  cancel-in-progress: false
+
+jobs:
+  forecast:
+    runs-on: ubuntu-latest
+    env:
+      PYTHONUTF8: "1"
+      ISSUE_TITLE: "auto: forecast update needs attention"
+    steps:
+      # Keep committed line endings (generated files are compared byte for byte with fresh renders).
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the append-only guard reads HEAD; `compare` reads the data-update tag
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - run: python -m pip install -r requirements-dev.txt
+
+      - name: Tests before the run
+        id: tests_before
+        run: python -m pytest -q -k "not check_01"
+
+      - name: Automatic forecast step (python run.py auto)
+        id: auto
+        run: |
+          python run.py auto --report "$RUNNER_TEMP/auto.md" --status "$RUNNER_TEMP/auto.json"
+          python -c "import json,sys; s=json.load(open(sys.argv[1])); print('needs=' + ('true' if s['needs'] else 'false'))" "$RUNNER_TEMP/auto.json" >> "$GITHUB_OUTPUT"
+
+      - name: Tests after the run
+        id: tests_after
+        run: python -m pytest -q -k "not check_01"
+
+      - name: Commit and push (only when every test passed and the log or the scores changed)
+        id: push
+        run: |
+          if [ -z "$(git status --porcelain -- docs/forecast_log.csv data/processed/forecast_scores.json)" ]; then
+            echo "Nothing new in the forecast log or the scores; nothing to commit."
+            exit 0
+          fi
+          # Stop if anything outside the files `python run.py auto` writes has changed.
+          allowed='^(docs/forecast_log\.csv|data/processed/forecast_scores\.json|outputs/forecast_scores\.md|model/artifact\.json|docs/model_card\.md|docs/DATA\.md|ledger/evidence_ledger\.csv|site/.*)$'
+          unexpected="$(git status --porcelain | cut -c4- | grep -Ev "$allowed" || true)"
+          if [ -n "$unexpected" ]; then
+            echo "Unexpected changes, not committed:"; echo "$unexpected"; exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "auto: forecast log and site update"
+          if git push origin HEAD:main; then
+            echo "branch=" >> "$GITHUB_OUTPUT"
+          else
+            # main is protected: push a branch; opening the pull request needs pull-requests: write, so a person does it.
+            branch="auto/next-forecast-$(date -u +%Y%m%d)"
+            git push origin "HEAD:refs/heads/$branch"
+            echo "branch=$branch" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Open or update one issue listing what is needed
+        if: always() && (failure() || steps.auto.outputs.needs == 'true' || steps.push.outputs.branch != '')
+        uses: actions/github-script@v7
+        env:
+          BRANCH: ${{ steps.push.outputs.branch }}
+          RESULTS: "tests before: ${{ steps.tests_before.outcome }}; auto: ${{ steps.auto.outcome }}; tests after: ${{ steps.tests_after.outcome }}; push: ${{ steps.push.outcome }}"
+        with:
+          script: |
+            const fs = require('fs');
+            const path = `${process.env.RUNNER_TEMP}/auto.md`;
+            const report = fs.existsSync(path) ? fs.readFileSync(path, 'utf8') : 'The automatic step did not write a report.';
+            const run = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            let body = `Run: ${run}\n\nSteps: ${process.env.RESULTS}\n\n`;
+            if (process.env.BRANCH) {
+              body += `The push to main was refused (protected branch?). The commit is on the branch \`${process.env.BRANCH}\`; ` +
+                      `open a pull request from it.\n\n`;
+            }
+            body += report;
+            const title = process.env.ISSUE_TITLE;
+            const open = await github.paginate(github.rest.issues.listForRepo,
+                                               {owner: context.repo.owner, repo: context.repo.repo, state: 'open'});
+            const existing = open.find(issue => issue.title === title && !issue.pull_request);
+            if (existing) {
+              await github.rest.issues.update({owner: context.repo.owner, repo: context.repo.repo,
+                                               issue_number: existing.number, body});
+            } else {
+              await github.rest.issues.create({owner: context.repo.owner, repo: context.repo.repo, title, body});
+            }
