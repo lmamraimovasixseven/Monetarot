@@ -166,7 +166,7 @@ def round_cards(L, d: dict) -> str:
     rounds = json.dumps(d["rounds"]["dates"])
     message = f'<p class="caption" id="rounds-message">{esc(d["rounds"]["default_message"])}</p>' if d["rounds"]["default_message"] else '<p class="caption" id="rounds-message"></p>'
     return (f'<h3>Next scheduled NBK decisions</h3>'
-            f'<div class="cards" id="round-cards" data-rounds="{esc(rounds)}" data-latest="{esc(d["latest_decision"])}" data-verified="{str(d["rounds"]["verified"]).lower()}">'
+            f'<div class="cards" id="round-cards" data-rounds="{esc(rounds)}" data-latest="{esc(d.get("latest_calendar_decision", d["latest_decision"]))}" data-verified="{str(d["rounds"]["verified"]).lower()}">'
             + "".join(round_card(L, i, day, d) for i, day in enumerate(days, start=1)) + "</div>"
             f'<p class="caption" id="rounds-caption">{esc(d["rounds_caption"])}</p>{message}'
             f'<details id="why"><summary>Why these probabilities?</summary><ul>'

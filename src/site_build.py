@@ -32,6 +32,8 @@ SITE = ROOT / "site"
 ASSETS_SRC = ROOT / "src" / "site_assets"
 LEDGER = ROOT / "ledger" / "evidence_ledger.csv"
 ARTIFACT = ROOT / "model" / "artifact.json"
+ROUNDS = ROOT / "config" / "forecast_rounds.json"
+CALENDAR = ROOT / "config" / "nbk_decision_dates.csv"
 PALETTE = sd.PALETTE  # D57: defined once in src/site_dashboard.py
 # D59: Home, Forecast log, the partner-rates page, Evidence, Methods, then the rest in their earlier order.
 PAGES = [("index.html", "Home"), ("forecasts.html", "Forecast log"), ("corridor.html", "Russia, China, ECB"),
@@ -53,6 +55,7 @@ DESCRIPTIONS = {
     "redteam.html": "Response to the red-team review.",
     "asof.html": "What the data looked like at past decision dates.",
 }
+FROZEN = "The model is frozen; the forecast is refreshed when new data arrive."  # D68: home page and forecast log
 EN_CLASS = {"Increase": "a rate hike", "Hold": "a hold", "Decrease": "a rate cut"}
 EN_ACTION = {"lengthen": "extend duration", "keep": "keep duration", "shorten": "shorten duration"}
 MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
@@ -523,7 +526,7 @@ def index_page(L: Ledger, artifact: dict) -> str:
 <section id="step-5">{step_head(5, head5)}{say[4]}<p>How the pressure changes if you move one factor and keep the others at their latest values.</p>{sd.scenario(L, d)}{dial_row}{lab}{connector(5)}</section>
 <section id="step-6">{step_head(6, head6)}{say[5]}
 <div class="box warn" id="freshness" hidden></div>{anomaly}
-<div class="detail"><div class="box info" id="staleness">Data as of the NBK decision of {esc(d['latest_decision'])} (factor data month {esc(d['data_month'])}). The probabilities are not recomputed for later meetings.</div></div>
+<div class="detail"><div class="box info" id="staleness">Data as of the NBK decision of {esc(d['latest_decision'])} (factor data month {esc(d['data_month'])}). The probabilities are not recomputed for later meetings. {FROZEN}</div></div>
 <div class="box warn" id="look-ahead">{look_ahead_box(L, d["model"], d["look_ahead_sentence"])}</div>
 <div class="detail"><h3>Falsification</h3>{sd.render_table(L, 'dashboard:evidence/falsification', d['evidence']['falsification'], element_id='falsification')}
 <ul id="limits">{risk}</ul>{ovb_home_sentence(L)}<p><a href="methods.html">All model limits</a></p></div>{details_toggle("step-6")}{connector(6)}</section>
@@ -837,7 +840,7 @@ def methods_page(L: Ledger, artifact: dict) -> str:
         ("ledger", "Evidence ledger", "Every number has a row in the <a href=\"data/evidence_ledger.csv\">evidence ledger</a>, for example the "
          f"holdout RMSE ratio {L.num('n:rmse_ratio', 3)}."),
         ("log", "Forecast log", "Entries are only ever appended; the GitHub commit is the external timestamp. Logged P(cut) for the next "
-         f"decision: {L.num('forecast_log:0:p_decrease')} (<a href=\"forecasts.html\">Forecast log</a>)."),
+         f"decision: {L.num(f'forecast_log:{next_log_index()}:p_decrease')} (<a href=\"forecasts.html\">Forecast log</a>)."),
         ("reality", "Reality Check", f"Expected rate after the decision of {esc(target.group(0) if target else 'the next meeting')}: "
          f"{L.num('reality_check:expected_rate', 2)}%, 80% range {L.num('reality_check:interval_80/0', 2)}–"
          f"{L.num('reality_check:interval_80/1', 2)}%; Always Hold benchmark: {L.num('reality_check:benchmark_always_hold', 2)}%."),
@@ -1068,6 +1071,39 @@ def forecast_outcomes() -> dict[tuple[str, str], str]:
     return {(s["target_decision_date"], s["logged_at_utc"]): s["actual"] for s in scored}
 
 
+def next_log_index() -> int:
+    """D68: the forecast-log row of the next decision (the latest row for the first pending round), else the latest row."""
+    entry = latest_log_entry(pending_rounds()[0])
+    if entry:
+        return entry[0]
+    with (ROOT / "docs" / "forecast_log.csv").open(encoding="utf-8", newline="") as handle:
+        return len(list(csv.DictReader(handle))) - 1
+
+
+def track_record(L: Ledger) -> str:
+    """D68: every logged forecast with its outcome and RPS. Probabilities: docs/forecast_log.csv (ledger rows forecast_log:i);
+    outcome and RPS: data/processed/forecast_scores.json (python run.py forecast-score). A decided row is historical."""
+    path = ROOT / "data" / "processed" / "forecast_scores.json"
+    scored = {(s["target_decision_date"], s["logged_at_utc"]): s
+              for s in (json.loads(path.read_text(encoding="utf-8")).get("scored", []) if path.is_file() else [])}
+    rows = []
+    with (ROOT / "docs" / "forecast_log.csv").open(encoding="utf-8", newline="") as handle:
+        for i, r in enumerate(csv.DictReader(handle)):
+            s = scored.get((r["target_decision_date"], r["logged_at_utc"]))
+            cells = (f"<td>{esc(s['actual'])}</td><td>{s['rps_model']:.3f}</td><td>{s['rps_always_hold']:.3f}</td>" if s else
+                     "<td>pending</td><td>not scored yet</td><td>not scored yet</td>")
+            rows.append(f"<tr{' data-historical' if s else ''}><td>{esc(plain_date(r['target_decision_date']))}</td>"
+                        f"<td>{esc(r['logged_at_utc'])}</td>"
+                        + "".join(f"<td>{L.num(f'forecast_log:{i}:p_{c.lower()}', 1, pct=True)}</td>" for c in FORECAST_CLASSES)
+                        + cells + "</tr>")
+    return ('<h2 id="track-record-log">Track record</h2><p>Every forecast logged before an NBK decision, with its outcome once '
+            "the decision is in the data. RPS is the ranked probability score; lower is better. One outcome neither confirms "
+            "nor refutes the model.</p>"
+            '<div class="scroll"><table id="track-table"><thead><tr><th>Decision</th><th>Logged (UTC)</th><th>P(cut)</th>'
+            "<th>P(hold)</th><th>P(hike)</th><th>Outcome</th><th>RPS</th><th>RPS of Always Hold</th></tr></thead>"
+            f"<tbody>{''.join(rows)}</tbody></table></div>")
+
+
 def forecasts_page(L: Ledger) -> str:
     rows = []
     outcomes = forecast_outcomes()
@@ -1088,7 +1124,8 @@ def forecasts_page(L: Ledger) -> str:
         for i, r in enumerate(csv.DictReader(handle)):
             desk.append(f"<tr><td>{esc(r['series'])}</td><td>{esc(r['cutoff'])}</td><td>{esc(r['target_month'])}</td><td>{esc(tr(r['method']))}</td>"
                         f"<td>{L.num(f'forecast_ledger:{i}:point', None)}</td><td>{L.num(f'forecast_ledger:{i}:lower_80')}</td><td>{L.num(f'forecast_ledger:{i}:upper_80')}</td></tr>")
-    return (f"<h1>Forecast log</h1><p>Entries are only ever appended; the GitHub commit is the external timestamp.</p>"
+    return (f"<h1>Forecast log</h1><p>Entries are only ever appended; the GitHub commit is the external timestamp. {FROZEN}</p>"
+            + track_record(L) +
             f"<h2 id=\"log-nbk\">NBK decision (docs/forecast_log.csv)</h2>{table_filter('log-table', 'Filter by meeting, class or outcome')}<div class=\"scroll\"><table id=\"log-table\" class=\"sortable\"><thead><tr><th>Logged (UTC)</th><th>Meeting</th><th>Predicted class</th><th>Outcome</th><th>P(cut)</th><th>P(hold)</th><th>P(hike)</th><th>Expected score</th><th>Artifact hash</th></tr></thead><tbody>{''.join(rows)}</tbody></table></div>"
             f"<h2 id=\"log-series\">Series (ledger/forecast_ledger.csv)</h2>{table_filter('series-table', 'Filter by series, month or method')}<div class=\"scroll\"><table id=\"series-table\" class=\"sortable\"><thead><tr><th>Series</th><th>Cutoff</th><th>Month</th><th>Method</th><th>Point</th><th>80% lower</th><th>80% upper</th></tr></thead><tbody>{''.join(desk)}</tbody></table></div>")
 
@@ -1154,9 +1191,58 @@ def write_source_index(site: Path, page_name: str, L: Ledger, ids: set[str]) -> 
     (site / source_index_name(page_name)).write_text(text, encoding="utf-8", newline="\n")
 
 
+def pending_rounds(count: int = 2, rounds_path: Path = ROUNDS, calendar_path: Path = CALENDAR) -> list[str | None]:
+    """D68: the next NBK decisions, read from the files and never typed: the verified round (announcement) dates after the
+    latest decision in config/nbk_decision_dates.csv that no decision there matches (effective date on the round date or
+    within src/forecast_log.py::MATCH_WINDOW_DAYS after it). The same files give the same dates in every build."""
+    from datetime import date, timedelta
+
+    from src.forecast_log import MATCH_WINDOW_DAYS
+
+    schedule = json.loads(Path(rounds_path).read_text(encoding="utf-8"))
+    if schedule.get("verified") is not True:
+        return [None] * count
+    with Path(calendar_path).open(encoding="utf-8", newline="") as handle:
+        decided = [date.fromisoformat(r["decision_date"]) for r in csv.DictReader(handle)]
+    latest = max(decided)
+    found = sorted({date.fromisoformat(str(r["date"])) for r in schedule.get("rounds", []) if r.get("date")})
+    window = timedelta(days=MATCH_WINDOW_DAYS)
+    pending = [d.isoformat() for d in found if d > latest and not any(d <= c <= d + window for c in decided)]
+    return (pending + [None] * count)[:count]
+
+
+def latest_calendar_decision(calendar_path: Path = CALENDAR) -> str:
+    with Path(calendar_path).open(encoding="utf-8", newline="") as handle:
+        return max(r["decision_date"] for r in csv.DictReader(handle))
+
+
+NEXT_BASIS = re.compile(r" They are not recomputed for the meeting of (\d{4}-\d{2}-\d{2}) itself, which under the same rule would "
+                        r"need factor month (\d{4}-\d{2})\.")
+
+
+def for_pending_decision(artifact: dict) -> dict:
+    """D68: the dashboard block with its round dates set to the pending decisions (in memory; model/artifact.json is not
+    written). The dashboard counts rounds from the latest decision with factors, which stays behind the calendar until the
+    factor months arrive; the site names the next decision that has not taken place. The D21 sentence names it too."""
+    from src.ingest import ASSUMED_LAG_MONTHS
+
+    d = artifact["dashboard"]
+    pending = pending_rounds()
+    d["rounds"] = {**d["rounds"], "default": pending,
+                   "default_message": "" if pending[1] else "Fewer than two confirmed future decision dates are available."}
+    d["latest_calendar_decision"] = latest_calendar_decision()
+    if pending[0]:
+        year, month = int(pending[0][:4]), int(pending[0][5:7]) - ASSUMED_LAG_MONTHS
+        year, month = year + (month - 1) // 12, (month - 1) % 12 + 1
+        sentence = (f" They are not recomputed for the meeting of {pending[0]} itself, which under the same rule would "
+                    f"need factor month {year:04d}-{month:02d}.")
+        d["evidence"]["limitations"] = [NEXT_BASIS.sub(sentence, s) for s in d["evidence"]["limitations"]]
+    return artifact
+
+
 def build(site: Path = SITE, translate: bool = True) -> dict[str, Any]:
     started = time.perf_counter()
-    artifact = json.loads(ARTIFACT.read_text(encoding="utf-8"))
+    artifact = for_pending_decision(json.loads(ARTIFACT.read_text(encoding="utf-8")))
     L = Ledger()
     # Empty site/ but keep the folder itself: a local preview server whose working folder is site/ would block its
     # removal on Windows (D56). The result is the same: only the files written below remain.

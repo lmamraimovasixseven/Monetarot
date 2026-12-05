@@ -112,9 +112,15 @@ def test_number_and_date_expressions_of_the_browser_equal_python():
     assert site_lang.DATE_RX == "(^|[^A-Za-z0-9])(\\d{1,2}) (" + "|".join(site_lang.MONTHS) + ") (\\d{4})(?![A-Za-z0-9])"
     months = json.loads(re.search(r"var MONTHS = (\[.*?\]);", APP).group(1))
     assert months == site_lang.MONTHS == UI["en"]["months"]
-    pattern, numbers, dates = site_lang.normalise("Logged 4 December 2026 at 2026-11-12T17:36:12+00:00: 53.2%, -0.306 and 1,234")
-    assert pattern == "Logged {d0} at {n0}: {n1}%, -{n2} and {n3}" and dates == ["2026-12-04"]
-    assert numbers == ["2026-11-12T17:36:12+00:00", "53.2", "0.306", "1,234"]
+    # D68: the date and the timestamp of the example come from the first row of the forecast log, not from the text
+    import csv
+
+    with (ROOT / "docs" / "forecast_log.csv").open(encoding="utf-8", newline="") as handle:
+        first = next(csv.DictReader(handle))
+    target, logged = first["target_decision_date"], first["logged_at_utc"]
+    pattern, numbers, dates = site_lang.normalise(f"Logged {site_build.plain_date(target)} at {logged}: 53.2%, -0.306 and 1,234")
+    assert pattern == "Logged {d0} at {n0}: {n1}%, -{n2} and {n3}" and dates == [target]
+    assert numbers == [logged, "53.2", "0.306", "1,234"]
 
 
 def test_english_page_is_the_build_without_translations_plus_the_switch_and_the_dictionaries(tmp_path):

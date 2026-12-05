@@ -106,7 +106,7 @@ def test_starting_point_reproduces_the_stored_probabilities(tmp_path):
         assert float(re.search(r'min="([^"]+)"', slider).group(1)) == float(LEDGER.raw(f"dashboard:slider/{i}/min"))
         assert float(re.search(r'max="([^"]+)"', slider).group(1)) == float(LEDGER.raw(f"dashboard:slider/{i}/max"))
     # When the logged forecast is based on the latest decision, its rounded probabilities are the starting point.
-    target = ARTIFACT["dashboard"]["rounds"]["default"][0]
+    target = site_build.pending_rounds()[0]
     entry = site_build.latest_log_entry(target)
     if entry and entry[1]["based_on_decision"] == ARTIFACT["dashboard"]["latest_decision"]:
         logged = np.array([float(entry[1][f"p_{c.lower()}"]) for c in CLASSES])
@@ -123,7 +123,7 @@ def test_lab_is_labelled_hidden_without_javascript_and_shows_stored_values():
     for c in CLASSES:
         assert re.search(rf'<td id="lab-p-{c}"><span class="num" data-ledger="dashboard:probabilities/{c}">', lab)
     assert re.search(r'<td id="lab-score"><span class="num" data-ledger="dashboard:score">', lab)
-    index = site_build.latest_log_entry(ARTIFACT["dashboard"]["rounds"]["default"][0])[0]
+    index = site_build.latest_log_entry(site_build.pending_rounds()[0])[0]
     assert all(f'data-ledger="forecast_log:{index}:p_{c.lower()}"' in lab for c in CLASSES)
     # The what-if marks on the dials start hidden.
     assert re.search(r'<g class="g-whatif" visibility="hidden"', HOME) and re.search(r'<g class="ring-whatif" visibility="hidden"', HOME)

@@ -48,7 +48,7 @@ def test_gauge_needle_and_band_equal_the_stored_score_and_band():
 
 
 def test_ring_segments_equal_the_logged_probabilities_of_the_next_decision():
-    target = ARTIFACT["dashboard"]["rounds"]["default"][0]
+    target = site_build.pending_rounds()[0]
     index, row = site_build.latest_log_entry(target)
     ring = _figure("index.html", "ring")
     assert f'data-target="{target}"' in ring and site_build.plain_date(row["target_decision_date"]) in ring
