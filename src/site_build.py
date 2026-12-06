@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import Any
 
 from src import site_dashboard as sd
+from src import site_hero
 from src import site_interactive as si
 from src import site_lab
 from src import site_lang as sl
@@ -496,8 +497,12 @@ def index_page(L: Ledger, artifact: dict) -> str:
     boxes = sd.boxes(L, d)
     cut = boxes.index("</div>", boxes.index('id="verdict-box"')) + len("</div>")
     verdict_box, after_verdict = boxes[:cut], boxes[cut:]
+    # D71: the opening screen; the next decision from the calendars, its logged forecast and the stored model's factors.
+    opening = site_hero.hero(L, target=next_round, target_text=plain_date(next_round), index=entry[0] if entry else None,
+                             features=d["model"]["features"], forecast_href="#step-4", how_href="#step-5")
     return si.cardify(f"""
 <script>{VIEW_SCRIPT}</script>
+{opening}
 <section class="lead" id="top">
 <h1>{esc(question)}</h1>
 {VIEW_SWITCH}

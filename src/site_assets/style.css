@@ -539,3 +539,47 @@ html[lang="ru"] { --font-display: "Arial Narrow", "Segoe UI", Roboto, "Helvetica
 html[lang="kk"] { --font-display: "Segoe UI", Roboto, "Noto Sans", "PT Sans", Arial, sans-serif; --font-body: "Times New Roman", "PT Serif", "Noto Serif", serif; }
 html[lang="zh-Hans"] { --font-display: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif; --font-body: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif; --tracking-display: 0; }
 html:not([lang="en"]) :is(h1, h2, h3, h4, .panel-label, .m-label, button, label) { overflow-wrap: anywhere; hyphens: auto; }
+/* D71: the opening screen of the home page, a dark monitor scene: the title, the logged forecast for the next decision as a
+   ring, three facts and two actions. Every value is in the HTML, written by the build from the data; the ring is a conic
+   gradient whose stops are the logged probabilities. Two accent colours (glow and signal); the rest are the theme's tokens. */
+:root {
+  --hero-bg: var(--color-ink); --hero-ink: var(--color-paper);
+  --hero-muted: color-mix(in oklab, var(--color-paper) 76%, var(--color-ink));
+  --hero-line: color-mix(in oklab, var(--color-paper) 24%, var(--color-ink));
+  --hero-glow: oklch(80% 0.110 78); --hero-signal: oklch(78% 0.110 160);
+}
+.hero { position: relative; isolation: isolate; color: var(--hero-ink); padding: 32px 0 40px; margin: 0 0 32px; }
+.hero::before { content: ""; position: absolute; inset: 0 -100vmax; background: var(--hero-bg); z-index: -2; }
+body:has(#hero) > header { background: var(--hero-bg); box-shadow: 0 0 0 100vmax var(--hero-bg); clip-path: inset(0 -100vmax); }
+body:has(#hero) > header nav { border-bottom: var(--rule-hair) solid var(--hero-line); }
+body:has(#hero) > header .brand-name, body:has(#hero) > header nav a, body:has(#hero) > header nav a[aria-current="page"] { color: var(--hero-ink); }
+body:has(#hero) > header .brand-desc { color: var(--hero-muted); }
+body:has(#hero) > header nav a[aria-current="page"] { border-bottom-color: var(--hero-ink); }
+.hero-head { text-align: center; }
+.hero-title { margin: 0; font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: var(--tracking-display); font-size: clamp(3.25rem, 6vw + 1.5rem, 7rem); line-height: 0.9; color: var(--hero-ink); overflow-wrap: break-word; min-width: 0; }
+.hero-sub { margin: 12px auto 0; max-width: 36ch; font-size: var(--text-lg); line-height: 1.35; color: var(--hero-muted); text-wrap: balance; }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "dial" "side" "text"; gap: 24px; margin: 24px 0 0; align-items: center; }
+.hero-text { grid-area: text; }
+.hero-dial { grid-area: dial; margin: 0; text-align: center; }
+.hero-side { grid-area: side; }
+@media (min-width: 60rem) {
+  .hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 26rem) minmax(0, 1fr); grid-template-areas: "text dial side"; gap: 40px; }
+}
+.hero-next { margin: 0 0 12px; font-family: var(--font-display); font-weight: 500; font-size: var(--text-sm); color: var(--hero-muted); }
+.hero-ring { position: relative; width: min(100%, 24rem); aspect-ratio: 1; margin: 0 auto; }
+.hr-layer { position: absolute; inset: 0; border-radius: 50%; }
+.hr-prob { inset: 17%; background: conic-gradient(var(--class-decrease) 0 var(--p-decrease), var(--class-hold) 0 calc(var(--p-decrease) + var(--p-hold)), var(--class-increase) 0 100%);
+  -webkit-mask: radial-gradient(closest-side, transparent 74%, var(--color-ink) 75%); mask: radial-gradient(closest-side, transparent 74%, var(--color-ink) 75%); }
+.hero-ring-empty .hr-prob { background: var(--hero-line); }
+.hr-center { position: absolute; inset: 30%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.hr-class { font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--text-xl); line-height: 1; color: var(--hero-ink); }
+.hr-value { font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--text-2xl); line-height: 1.05; color: var(--hero-ink); font-variant-numeric: tabular-nums lining-nums; }
+.hr-note { font-family: var(--font-display); font-weight: 500; font-size: var(--text-xs); color: var(--hero-muted); }
+.hero-legend { list-style: none; padding: 0; margin: 16px 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 20px; font-family: var(--font-display); font-size: var(--text-sm); }
+.hero-legend li, .hero-legend .num { color: var(--hero-ink); }
+.hero-chips { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.hero-chips li { padding: 6px 12px; border: var(--rule-hair) solid var(--hero-line); font-family: var(--font-display); font-weight: 500; font-size: var(--text-sm); color: var(--hero-ink); }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 20px 0 0; }
+.hero-btn { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 18px; border: var(--rule-hair) solid var(--hero-ink); font-family: var(--font-display); font-weight: 500; font-size: var(--text-sm); color: var(--hero-ink); text-decoration: none; }
+.hero-btn-main { background: var(--hero-ink); color: var(--hero-bg); }
+.hero a:focus-visible, .hero [tabindex]:focus-visible { outline: 2px solid var(--hero-signal); outline-offset: 3px; transition: none; }
