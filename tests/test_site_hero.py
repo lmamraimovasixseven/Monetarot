@@ -208,3 +208,104 @@ def test_browser_hero_motion_pause_reduced_motion_and_pointer_glow():
             browser.close()
     finally:
         server.shutdown()
+
+
+# ----------------------------------------------------------------------------- D74: languages, contrast, small screens
+
+def test_every_hero_wording_has_all_four_languages_on_the_page():
+    from src import site_lang
+    from src.site_lang_text import TEXT
+
+    page = HOME
+    start = page.index('<section class="hero" id="hero"')
+    end = page.index("</section>", start)
+    found = {pattern for element, _kind, pattern, offset in site_lang.candidates(page, "index.html")
+             if start <= offset + element.start < end}
+    assert {"Next decision: {d0}", "See the forecast", "How it works", site_hero.SUBTITLE} <= found
+    dictionaries = {code: json.loads(re.search(rf'<script type="application/json" id="i18n-{code}">(.*?)</script>', page, re.S).group(1))
+                    for code in site_lang.CODES}
+    for pattern in found:
+        assert pattern in TEXT and all(v.strip() for v in TEXT[pattern]), pattern  # Russian, Kazakh, Chinese
+        assert all(site_lang.key_of(pattern) in dictionaries[code]["keys"] for code in site_lang.OTHER), pattern
+    assert "Monetarot" not in found, "the name is not translated"
+    assert "#hero" in dictionaries["en"]["scope"]
+
+
+def _oklch(text: str) -> tuple[float, float, float]:
+    import math
+
+    lightness, chroma, hue = (float(v) for v in re.match(r"oklch\(([\d.]+)% ([\d.]+) ([\d.]+)\)", text).groups())
+    return lightness / 100, chroma * math.cos(math.radians(hue)), chroma * math.sin(math.radians(hue))
+
+
+def _luminance_oklab(lab: tuple[float, float, float]) -> float:
+    L, a, b = lab
+    l_, m_, s_ = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3, (L - 0.1055613458 * a - 0.0638541728 * b) ** 3, (L - 0.0894841775 * a - 1.2914855480 * b) ** 3
+    rgb = (4.0767416621 * l_ - 3.3077115913 * m_ + 0.2309699292 * s_, -1.2684380046 * l_ + 2.6097574011 * m_ - 0.3413193965 * s_,
+           -0.0041960863 * l_ - 0.7034186147 * m_ + 1.7076147010 * s_)
+    r, g, bb = (min(1.0, max(0.0, v)) for v in rgb)
+    return 0.2126 * r + 0.7152 * g + 0.0722 * bb
+
+
+def _luminance_hex(text: str) -> float:
+    def linear(c):
+        c /= 255
+        return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+    r, g, b = (linear(int(text[i:i + 2], 16)) for i in (1, 3, 5))
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def _contrast(x: float, y: float) -> float:
+    return (max(x, y) + 0.05) / (min(x, y) + 0.05)
+
+
+def test_hero_text_and_controls_meet_wcag_aa_contrast():
+    """Computed from the tokens in style.css (OKLCH to sRGB): text 4.5:1, focus ring and class hues 3:1 on the dark scene."""
+    css = (SITE / "assets" / "style.css").read_text(encoding="utf-8")
+    token = lambda name: re.search(rf"--{name}: (oklch\([^)]*\)|#[0-9A-Fa-f]{{6}})", css).group(1)  # noqa: E731
+    paper, ink = _oklch(token("color-paper")), _oklch(token("color-ink"))
+    share = float(re.search(r"--hero-muted: color-mix\(in oklab, var\(--color-paper\) (\d+)%, var\(--color-ink\)\)", css).group(1)) / 100
+    muted = tuple(share * p + (1 - share) * i for p, i in zip(paper, ink))
+    glow, signal = _oklch(token("hero-glow")), _oklch(token("hero-signal"))
+    bg = _luminance_oklab(ink)
+    for name, colour in (("ink text", paper), ("muted text", muted), ("hover text", glow)):
+        assert _contrast(_luminance_oklab(colour), bg) >= 4.5, name
+    assert _contrast(_luminance_oklab(paper), bg) >= 4.5  # main button: ink text on paper
+    assert _contrast(_luminance_oklab(glow), bg) >= 4.5   # main button hover: ink text on the glow
+    assert _contrast(_luminance_oklab(signal), bg) >= 3   # focus ring
+    for cls in ("increase", "hold", "decrease"):
+        assert _contrast(_luminance_hex(token(f"class-{cls}")), bg) >= 3, cls  # ring segments as graphics
+
+
+def test_browser_hero_at_360px_is_one_column_without_horizontal_scroll():
+    import functools
+    import http.server
+    import threading
+
+    import pytest
+
+    sync_api = pytest.importorskip("playwright.sync_api")
+    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(SITE))
+    handler.log_message = lambda *a, **k: None
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        with sync_api.sync_playwright() as playwright:
+            try:
+                browser = playwright.chromium.launch(channel="chrome")
+            except Exception as exc:  # noqa: BLE001
+                pytest.skip(f"no local Chrome for Playwright: {exc}")
+            for lang in ("en", "ru", "kk", "zh"):
+                page = browser.new_page(viewport={"width": 360, "height": 780})
+                page.goto(f"http://127.0.0.1:{server.server_port}/index.html", wait_until="load")
+                if lang != "en":
+                    page.locator(f'.lang-switch [data-lang="{lang}"]').click()
+                assert page.evaluate("() => document.documentElement.scrollWidth <= document.documentElement.clientWidth"), lang
+                assert page.evaluate("() => getComputedStyle(document.querySelector('#hero')).minHeight") in ("auto", "0px")
+                boxes = [page.locator(s).bounding_box() for s in (".hero-head", ".hero-dial", ".hero-side")]
+                assert all(b["x"] >= 0 and b["x"] + b["width"] <= 360 for b in boxes), lang
+                assert boxes[0]["y"] < boxes[1]["y"] < boxes[2]["y"], "one column: name, ring, facts and actions"
+                page.close()
+            browser.close()
+    finally:
+        server.shutdown()

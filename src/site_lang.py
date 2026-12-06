@@ -59,11 +59,11 @@ SCOPE_ALL = ("header", "nav")
 SCOPE = SCOPE_ALL + ("h1", "h2", "h3", "h4", "summary", "figcaption", ".caption", ".panel-label", ".m-label", ".m-cap",
                      ".legend", ".legend-group", "svg", "button", "label", "option", ".gloss-tip", ".kicker", ".story-answer",
                      ".story-scene", "#desk", "#dials", "#partner-orbit", "#pipe-ring", "#scenario-lab", ".step-tag",
-                     "#look-ahead", "#staleness", "#anomaly-warning", "#limits")
+                     "#look-ahead", "#staleness", "#anomaly-warning", "#limits", "#hero")  # D74: the opening screen
 # Written by app.js through its T() function (D63, D64), or labelled from data-labels (D61): not marked.
 SKIP_IDS = {"lab-state", "gauge-whatif", "ring-whatif"}
 # .th-sort: the sort buttons app.js makes from the column headers of data tables, which are not in scope.
-SKIP_CLASSES = {"lang-switch", "motion-toggle", "brand-name", "th-sort"}
+SKIP_CLASSES = {"lang-switch", "motion-toggle", "brand-name", "th-sort", "hero-title"}  # D74: the name in the opening screen
 SKIP_TAGS = {"script", "style", "code", "pre"}
 ATTRS = ("aria-label", "title", "data-tip", "data-labels")
 

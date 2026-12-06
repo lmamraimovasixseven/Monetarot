@@ -547,6 +547,8 @@ html:not([lang="en"]) :is(h1, h2, h3, h4, .panel-label, .m-label, button, label)
   --hero-muted: color-mix(in oklab, var(--color-paper) 76%, var(--color-ink));
   --hero-line: color-mix(in oklab, var(--color-paper) 24%, var(--color-ink));
   --hero-glow: oklch(80% 0.110 78); --hero-signal: oklch(78% 0.110 160);
+  /* D74: the name keeps its own face in every language (Latin letters only). */
+  --font-brand: "Bricolage Grotesque", "Arial Narrow", ui-sans-serif, sans-serif;
 }
 .hero { position: relative; isolation: isolate; color: var(--hero-ink); padding: 32px 0 40px; margin: 0 0 32px; }
 .hero::before { content: ""; position: absolute; inset: 0 -100vmax; background: var(--hero-bg); z-index: -2; }
@@ -666,3 +668,15 @@ html.motion-on.motion-paused .hr-ticks, html.motion-on.motion-paused .hr-orbit, 
 html:not(.motion-on) .hero-glow, html.motion-paused .hero-glow { opacity: 0 !important; }
 @media (prefers-reduced-motion: reduce) { html:not(.motion-user) .hero-glow { display: none; } }
 @media print { .hero-glow { display: none; } .hero, .hero * { animation: none !important; } }
+/* D74: small screens, languages and access. Below 60rem the scene is one centred column of auto height (no 100vh); the
+   name keeps the brand face in every language; long class words in the ring wrap instead of overflowing. */
+.hero-title { font-family: var(--font-brand); }
+.hr-class { max-width: 100%; overflow-wrap: anywhere; }
+html:not([lang="en"]) .hr-class { font-size: clamp(1rem, 0.8vw + 0.85rem, 1.5rem); }
+@media (max-width: 59.99rem) {
+  .hero { padding: 24px 0 32px; }
+  .hero-side { display: flex; flex-direction: column; align-items: center; }
+  .hero-chips { flex-direction: row; justify-content: center; align-items: center; }
+  .hero-actions { justify-content: center; }
+  .hero-text { text-align: center; }
+}
