@@ -780,6 +780,41 @@ function sourceRow(index, id) {
     heroBox.addEventListener("pointerleave", function () { heroGlow.style.opacity = ""; });
   }
 
+  /* D75. The guided story: a thin rail on the left marks the section in view (wide screens; the rail is shown here, so it
+     does not exist without the script), and the sections below the first screen fade in once while motion plays (not under
+     reduced motion unless the reader pressed Play; the Pause button shows them at once). Nothing is read or written but
+     classes and aria-current. */
+  var storySecs = all(".story-sec"), storyRail = document.querySelector(".story-rail");
+  if (storySecs.length && window.IntersectionObserver) {
+    if (storyRail) {
+      storyRail.hidden = false;
+      var railLinks = all("a", storyRail);
+      new IntersectionObserver(function (es) {
+        es.forEach(function (e) { storyRail.classList.toggle("is-on", e.isIntersecting); });
+      }).observe(byId("storyline"));
+      var storySpy = new IntersectionObserver(function (es) {
+        es.forEach(function (e) {
+          if (!e.isIntersecting) { return; }
+          railLinks.forEach(function (a) {
+            if (a.getAttribute("href") === "#" + e.target.id) { a.setAttribute("aria-current", "true"); } else { a.removeAttribute("aria-current"); }
+          });
+        });
+      }, {rootMargin: "-45% 0px -50% 0px"});
+      storySecs.forEach(function (s) { storySpy.observe(s); });
+    }
+    if (docEl.classList.contains("motion-on") && !docEl.classList.contains("motion-paused")) {
+      var fold = window.innerHeight;
+      var storyIn = new IntersectionObserver(function (es) {
+        es.forEach(function (e) {
+          if (e.isIntersecting) { e.target.classList.remove("st-prep"); storyIn.unobserve(e.target); }
+        });
+      }, {threshold: 0.15});
+      storySecs.forEach(function (s) {
+        if (s.getBoundingClientRect().top > fold) { s.classList.add("st-prep"); storyIn.observe(s); }
+      });
+    }
+  }
+
   /* D64. Scenario lab (home page, step 5): six sliders; the probabilities come from orderedProbabilities above, the formula
      of src/model.py, with the stored slopes and cutpoints of model-json. A what-if on stated assumptions, not a forecast:
      this block writes no number anywhere but its own readout, the dashed needle and the inner ring, and it stores and sends

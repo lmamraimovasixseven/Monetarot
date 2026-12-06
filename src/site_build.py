@@ -499,10 +499,16 @@ def index_page(L: Ledger, artifact: dict) -> str:
     verdict_box, after_verdict = boxes[:cut], boxes[cut:]
     # D71: the opening screen; the next decision from the calendars, its logged forecast and the stored model's factors.
     opening = site_hero.hero(L, target=next_round, target_text=plain_date(next_round), index=entry[0] if entry else None,
-                             features=d["model"]["features"], forecast_href="#step-4", how_href="#step-5")
+                             features=d["model"]["features"], forecast_href="#story-forecast", how_href="#storyline",
+                             text=site_hero.hero_text(), cue=site_hero.scroll_cue())
+    # D75: the short guided story; each section links to the detailed step or page below it.
+    from src.ingest import ASSUMED_LAG_MONTHS
+    storyline = site_hero.story(L, target=next_round, plain_date=plain_date, index=entry[0] if entry else None,
+                                features=d["model"]["features"], lag=ASSUMED_LAG_MONTHS, separates=separates, frozen=FROZEN)
     return si.cardify(f"""
 <script>{VIEW_SCRIPT}</script>
 {opening}
+{storyline}
 <section class="lead" id="top">
 <h1>{esc(question)}</h1>
 {VIEW_SWITCH}
