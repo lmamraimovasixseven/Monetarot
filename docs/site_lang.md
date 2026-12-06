@@ -80,7 +80,10 @@ Every digit on screen is the same in all four languages.
 - **A new or changed English sentence in scope** (a code change, or a data update that changes a generated sentence such as
   a chart title) stays English until it is translated.
   - `python run.py site` lists it under `untranslated` in `site/build_report.json`.
-  - `tests/test_site_lang.py::test_no_wording_in_scope_is_left_without_a_translation` fails until it is added to `TEXT`.
+  - `python run.py site` prints it as a WARN line.
+  - `tests/test_site_lang.py::test_no_wording_in_scope_is_left_without_a_translation` warns with the list
+    (`UntranslatedWarning`). With `STRICT_I18N=1`, which CI sets for pull requests, it fails until the wording is added to
+    `TEXT` (D70).
 - **Mark** new AI translations as unreviewed in `docs/ai_use.md`.
 
 ## Checks

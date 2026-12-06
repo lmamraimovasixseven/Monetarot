@@ -79,12 +79,30 @@ def test_translations_keep_every_number_and_every_placeholder():
 
 def test_no_wording_in_scope_is_left_without_a_translation():
     """After a change of wording (or a data update that changes a generated sentence) the new pattern stays English and
-    is listed here; add it to src/site_lang_text.py (docs/site_lang.md)."""
-    assert REPORT["untranslated"] == []
+    is listed here; add it to src/site_lang_text.py (docs/site_lang.md).
+    D70: the list fails the test only with STRICT_I18N=1 (CI for pull requests); otherwise it is a warning with the list.
+    Everything that is translated is still checked strictly."""
+    untranslated = REPORT["untranslated"]
+    site_lang.check_untranslated(untranslated, strict=site_lang.strict_i18n())
     for page in PAGES:
         found = {pattern for *_, pattern, _offset in site_lang.candidates((SITE / page).read_text(encoding="utf-8"), page)}
         expected = {site_lang.key_of(p) for p in found} | {site_lang.key_of(p) for p in [*DYNAMIC, *DYNAMIC_BY_PAGE.get(page, {})]}
-        assert set(_dicts(page)["ru"]["keys"]) == expected, page
+        missing = {site_lang.key_of(pattern) for name, _tag, pattern in untranslated if name == page}
+        assert set(_dicts(page)["ru"]["keys"]) == expected - missing, page
+
+
+def test_strict_mode_fails_and_soft_mode_warns_with_the_same_list(monkeypatch):
+    """D70: the strict check stays covered whatever the environment of the test run."""
+    listed = [["index.html", "p", "A sentence that has no translation yet."]]
+    with pytest.raises(AssertionError, match="A sentence that has no translation yet"):
+        site_lang.check_untranslated(listed, strict=True)
+    with pytest.warns(site_lang.UntranslatedWarning, match="A sentence that has no translation yet"):
+        site_lang.check_untranslated(listed, strict=False)
+    site_lang.check_untranslated([], strict=True)  # nothing listed: passes in strict mode too
+    monkeypatch.setenv("STRICT_I18N", "1")
+    assert site_lang.strict_i18n()
+    monkeypatch.setenv("STRICT_I18N", "0")
+    assert not site_lang.strict_i18n()
 
 
 def _js_engine() -> list[str] | None:

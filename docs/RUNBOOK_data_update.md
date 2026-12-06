@@ -83,6 +83,17 @@ python -m pytest -q -k "not check_01"
 python run.py forecast-score   # scores logged forecasts whose decision is now in the data
 ```
 
+**Untranslated wording (D70).** A data update can change a generated sentence on the site, for example a chart title.
+The new wording then stays English in the Russian, Kazakh and Chinese views:
+- `python run.py site` prints it as `WARN untranslated (page, <tag>): pattern`, and `site/build_report.json` lists it under
+  `untranslated`;
+- the tests give an `UntranslatedWarning` with the same list.
+
+Add each listed pattern with its three translations to `src/site_lang_text.py` (`docs/site_lang.md`). Mark AI
+translations as unreviewed in `docs/ai_use.md`. Then run `python run.py site` again until no WARN line is left. Pull
+requests fail on the list (`STRICT_I18N=1` in `.github/workflows/tests.yml`); to check locally, run
+`STRICT_I18N=1 python -m pytest -q tests/test_site_lang.py`.
+
 `python run.py all` runs data → facts and the tests in one go; `check` and `forecast-score` are separate.
 
 ## 5. Compare before and after

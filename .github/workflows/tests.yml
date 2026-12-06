@@ -32,6 +32,8 @@ jobs:
       - name: Tests (without the slow clean-install test)
         env:
           PYTHONUTF8: "1"
+          # D70: untranslated wording fails pull requests; on pushes (and in next-forecast.yml) it is a warning.
+          STRICT_I18N: ${{ github.event_name == 'pull_request' && '1' || '0' }}
         run: python -m pytest -q -k "not check_01"
       - name: Replication check
         env:

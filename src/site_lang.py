@@ -21,9 +21,32 @@ from __future__ import annotations
 
 import html
 import json
+import os
 import re
+import warnings
 
 from src.site_lang_text import DYNAMIC, DYNAMIC_BY_PAGE, JS_TEXT, TEXT, UI
+
+
+class UntranslatedWarning(UserWarning):
+    """D70: wording in scope without a translation (stays English on the page until added to src/site_lang_text.py)."""
+
+
+def strict_i18n() -> bool:
+    """D70: STRICT_I18N=1 (set in CI for pull requests) turns the untranslated list into a failure."""
+    return os.environ.get("STRICT_I18N") == "1"
+
+
+def check_untranslated(untranslated: list, strict: bool) -> None:
+    """Fail with the list in strict mode; otherwise warn with the same list. An empty list passes in both modes."""
+    if not untranslated:
+        return
+    listing = "; ".join(f"{page} <{tag}> {pattern}" for page, tag, pattern in untranslated)
+    message = (f"{len(untranslated)} wording(s) in scope without a translation; add them to src/site_lang_text.py "
+               f"(docs/site_lang.md): {listing}")
+    if strict:
+        raise AssertionError(message)
+    warnings.warn(message, UntranslatedWarning, stacklevel=2)
 
 # (code, button text, own name, html lang)
 LANGS = (("en", "EN", "English", "en"), ("ru", "RU", "Русский", "ru"), ("kk", "KK", "Қазақша", "kk"),

@@ -1299,6 +1299,12 @@ def main() -> int:
     report = build()
     print(f"Wrote site/: {len(report['pages'])} pages, {len(report['ledger_ids_used'])} ledger numbers, "
           f"index + assets {report['index_bytes_with_assets']} bytes, {report['seconds']} s")
+    # D70: wording in scope without a translation is listed as WARN; the build still writes the English text for it.
+    for page_name, tag, pattern in report["untranslated"]:
+        print(f"WARN untranslated ({page_name}, <{tag}>): {pattern}")
+    if report["untranslated"]:
+        print(f"WARN {len(report['untranslated'])} wording(s) without a translation; add them to src/site_lang_text.py "
+              "(docs/RUNBOOK_data_update.md, step 4). Tests fail on them only with STRICT_I18N=1.")
     return 0
 
 
