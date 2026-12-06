@@ -115,13 +115,25 @@ The visual layer is the token block, the `@font-face` rules and the last block o
 
 ## Motion
 
-The only motion is on state changes, at 150 ms or less:
+Until D63 the only motion was on state changes, at 150 ms or less, and it is unchanged:
 - colour on hover and pressed controls;
 - the underline of a link turning green;
 - the opacity of a track-record redraw;
 - the reorder of the factor-effects rows.
 
-There is no reveal and nothing moves on scroll. Under `prefers-reduced-motion: reduce` every transition is off.
+D63 adds motion that carries a stored value (see the D63 section of `docs/site_interactivity.md`):
+- **Gauge needle.** It swings once (1.2 s) to the stored score.
+- **Probability ring.** It draws in once (1.2 s) when it comes into view; a tick turns around it in 60 s.
+- **Partner orbits.** They turn in 60, 80 and 100 s.
+- **Pipeline ring.** Its highlight moves one stage every 2.5 s.
+
+The rules:
+- Every animation runs only under `html.motion-on`, which `app.js` sets. Without JavaScript every picture shows its final, stored state.
+- The header button "Pause motion" / "Play motion" freezes or restarts all of them (`html.motion-paused`), and the choice is kept in `localStorage` inside try/catch.
+- Under `prefers-reduced-motion: reduce` motion starts off and every transition and animation is off, as before. If the reader presses Play, `html.motion-user` lifts that rule for the page.
+- Hover or focus on the orbit stops it, and hover or focus on the pipeline ring stops its highlight.
+- The colours are the tokens above; the gauge track and ring background use `--chart-grid`, the band and needle the ink tokens, and the ring segments the outcome colours with the class words beside them.
+- D64: the Scenario lab moves no picture on its own. Its dashed needle and inner ring change only when the reader moves a slider, with no transition, and each has a text note.
 
 ## Russia, China, ECB page (D59)
 
@@ -159,3 +171,9 @@ There is no reveal and nothing moves on scroll. Under `prefers-reduced-motion: r
   - the sentences are `STORY_SCENE` and the `plain` list, and the button labels are `DETAILS_LABELS`.
 
   `tests/test_story.py` lists the blocks that must stay visible in Story view and the ones it hides.
+
+## Languages (D65)
+
+- The header holds a hidden language switch (`EN`, `RU`, `KK`, `ZH`, buttons in the pill style). It sits next to the motion button and wraps at 360 px.
+- No new colour and no font files. Under `html[lang="ru"]` the display and text fonts fall back to system fonts with Cyrillic, under `html[lang="kk"]` to fonts that carry the Kazakh letters, and under `html[lang="zh-Hans"]` to a system CJK stack with no letter-spacing. Headings, labels and buttons may break long words.
+- The English-only banner uses the existing `box info` style; the AI-translation note is a small muted line in the footer. See `docs/site_lang.md`.

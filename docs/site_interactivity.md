@@ -98,3 +98,56 @@ The home page has two views of the same HTML. Nothing is removed or moved; Story
 **Checks.** `tests/test_story.py` covers the D61 part: the default with and without JavaScript, storage inside try, the no-JavaScript fallback, that the full view keeps every sentence, the digits in new sentences, the blocks per view and one button per step.
 
 **Browser checks.** The D61 browser check (every page in both views at 1280 px, 360 px and 360 px with reduced motion; persistence, blocked storage, no JavaScript, print, links into hidden blocks) is recorded in `docs/deviations.md`, D61.
+
+# Motion with meaning (D63)
+
+Four pictures move, and each one shows stored values only. Every value drawn is a ledger row read through `site_build.Ledger`, the same rows the page already shows; the geometry is computed at build time in `src/site_motion.py`, so the SVG in the HTML is already the final picture. `app.js` (block "D63") only animates it.
+
+| Element | Page | Stored values | Motion | Without JavaScript |
+|---|---|---|---|---|
+| Pressure gauge `#gauge` | `index.html`, step 5 | `dashboard:score` (needle: score × 90 degrees from straight up), `dashboard:band/0`, `dashboard:band/1` (dark arc) | the needle swings once from −1 to the score when the gauge comes into view | needle at the stored score; the value and the band as text |
+| Probability ring `#ring` | `index.html`, step 5 | `forecast_log:<i>:p_decrease`, `p_hold`, `p_increase` of the latest log row for the next decision (`site_build.latest_log_entry`) | the ring draws in once; a tick turns in 60 s | full ring; the three values as text with their marks |
+| Partner orbit `#partner-orbit` | `corridor.html`, before the event tables | `partners:latest/nbk/rate` at the centre; circle area from `partners:events/<partner>/partner_changes_in_period`, tooltip and table with the rises and cuts | arms turn in 60, 80 and 100 s; hover or focus stops them | still orbit; the counts in the table under it |
+| Pipeline ring `#pipe-ring` | `methods.html`, after the ordered list | the stage names of `stages` in `site_build.methods_page` | the highlight moves one stage every 2.5 s | still ring; the ordered list and every panel stay visible |
+
+The zone words of the gauge (Cut, Hold, Hike) sit at −1, 0 and +1, the three points the site already names ("−1 cut, 0 hold, +1 hike"). No boundary between zones is drawn, because the project defines none.
+
+**Header button.**
+- `site_motion.MOTION_TOGGLE` is in every page header with `hidden`. `app.js` shows it only on a page that has an element with `data-motion`.
+- Under `prefers-reduced-motion` motion starts off; the button then reads "Play motion", and pressing it sets `html.motion-user` for that page.
+- The choice is stored under `monetarot-motion` inside try/catch; with storage blocked the button still works on the page.
+
+**Keyboard.**
+- The orbit circles and the pipeline nodes are SVG links (`role="group"` on those two SVGs, so the links stay in the accessibility tree). Tab reaches them, Enter follows them, and the focus ring is the site's.
+- A circle also picks its partner in the event picker; a pipeline node also opens its panel.
+
+**How to change things.**
+- Geometry and labels: `GAUGE`, `RING`, `ORBIT` and `PRING` in `src/site_motion.py`.
+- Speeds: the `--period` values come from `ORBIT["periods"]`; the ring tick speed and the 1.2 s swing are in the D63 block of `style.css`, and the 2.5 s step is in the D63 block of `app.js`.
+- Styles: the D63 block of `style.css` and the D63 block of `partners.css`.
+
+**Checks.** `tests/test_site_motion.py` checks:
+- the needle angle, the band arc, the ring segments and the circle areas against the ledger;
+- that the controls start hidden and the pictures are complete without JavaScript;
+- that every infinite animation needs `html.motion-on` and stops under `html.motion-paused` and under reduced motion;
+- a browser run at 1280 px and 360 px (pause, the kept choice, focus stopping the orbit, the tooltip, reduced motion, blocked storage, no JavaScript and no console message).
+
+# Scenario lab (D64)
+
+**What it is.**
+- A section in step 5 of the home page (`src/site_lab.py`), labelled "What-if on stated assumptions, not a forecast. The model is frozen."
+- Six sliders, one per factor. Each runs between the stored bounds of the step-5 scenario (`dashboard:slider/<i>/min` and `max`) and starts at the latest decision's input.
+- A table shows the live P(Decrease), P(Hold), P(Increase) and expected score next to the frozen forecast for the next decision.
+- A dashed needle on the gauge and an inner ring on the probability ring follow the lab, each with a text note.
+- A Reset button returns to the latest decision.
+
+**Rules.**
+- The probabilities come from `orderedProbabilities` in `app.js` with the stored slopes and cutpoints of `model-json`: the formula of `src/model.py`.
+- An untouched slider uses its stored start value exactly. At the starting point the cells show the stored, ledger-linked numbers.
+- The lab starts hidden and `app.js` shows it. It writes, stores and sends nothing.
+
+**Checks.** `tests/test_site_lab.py` checks:
+- the browser function against `src/model.py::_predict_probabilities` at ten fixed points, to 1e-9;
+- that the starting point equals the stored probabilities, to 1e-12, and the rounded forecast-log row when that row is based on the latest decision;
+- the label, the hidden start, the ledger links and that no storage or network call appears in the lab code;
+- a browser run at 1280 px and 360 px: moving, the readout, the what-if marks, Reset, no storage change, no request and no console message; and no lab without JavaScript.

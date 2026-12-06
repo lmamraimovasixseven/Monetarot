@@ -1,11 +1,25 @@
 {
   "generated_by": "python run.py forecast-score",
-  "n_logged": 1,
-  "n_scored": 0,
-  "scored": [],
+  "n_logged": 2,
+  "n_scored": 1,
+  "scored": [
+    {
+      "target_decision_date": "2026-12-04",
+      "logged_at_utc": "2026-11-12T17:36:12+00:00",
+      "effective_date": "2026-12-07",
+      "actual": "Hold",
+      "predicted_class": "Hold",
+      "hit": true,
+      "rps_model": 0.0781060254425,
+      "rps_always_hold": 0.0,
+      "squared_error_model": 0.093465941284,
+      "squared_error_always_hold": 0.0,
+      "artifact_sha256": "8993051c88e81e1d7c1d98822c7efec100853e72ffe24a9a6a0cdf932f011633"
+    }
+  ],
   "latest_logged": {
-    "logged_at_utc": "2026-11-12T17:36:12+00:00",
-    "target_decision_date": "2026-12-04",
+    "logged_at_utc": "2026-12-05T21:22:17+00:00",
+    "target_decision_date": "2027-01-22",
     "based_on_decision": "2026-10-27",
     "factor_month": "2026-08",
     "model": "M0: pre-specified ordered logit (frozen; model/artifact.json)",
@@ -13,10 +27,32 @@
     "p_hold": "0.532071",
     "p_increase": "0.081104",
     "expected_score": "-0.305722",
-    "git_commit": "5425a175284d10c7f19a8a555f0cf0bc19af82f0",
+    "git_commit": "0cb8794494c0aea838a1ae903edfec22717e5024",
     "git_worktree": "uncommitted changes",
-    "artifact_sha256": "8993051c88e81e1d7c1d98822c7efec100853e72ffe24a9a6a0cdf932f011633",
-    "data_sha256": "81abaae0d987b7fce74bd7eb6ad80c684775d014666643e3b18dd0a47436a1a2"
+    "artifact_sha256": "bc104236a831b20128ec982458dbea58441628b5992ba5452b7ff02f7f5ec06f",
+    "data_sha256": "6e575f68f8574d458e6e0b06d861357219438c3d9a8749269e9d8e0f1b3eac86"
   },
-  "reality_check_score": null
+  "rmse_model": 0.305722,
+  "rmse_always_hold": 0.0,
+  "mean_rps_model": 0.0781060254425,
+  "mean_rps_always_hold": 0.0,
+  "hit_rate": 1.0,
+  "reality_check_score": {
+    "actual_rate": 15.75,
+    "actual_class": "Hold",
+    "rps_model": 0.07810595842392688,
+    "rps_always_hold": 0.0,
+    "pinball": {
+      "0.1": 0.05,
+      "0.5": 0.0,
+      "0.9": 0.0
+    },
+    "pinball_always_hold": {
+      "0.1": 0.0,
+      "0.5": 0.0,
+      "0.9": 0.0
+    },
+    "inside_80": true,
+    "error_analysis": "[FILL IN: разбор ошибки пишет человек]"
+  }
 }

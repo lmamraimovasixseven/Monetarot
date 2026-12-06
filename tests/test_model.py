@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src import model
+from src import data_needs, model
 from src.hashing import normalized_sha256
 from src.ingest import build_model_panel
 
@@ -236,7 +236,12 @@ def test_estimation_rows_are_chronologically_disjoint_from_holdout(fitted_artifa
     estimation = set(sample["estimation_rows"])
     holdout = set(sample["holdout_rows"])
     calendar = pd.read_csv(Path(__file__).resolve().parents[1] / "config" / "nbk_decision_dates.csv")
-    assert sample["usable_n"] == len(calendar) - 2  # the first two decisions lack 12-month growth
+    # D66: usable = calendar dates whose reference months exist in every factor file (the first two lack 12-month
+    # growth; a decision appended before its factor months is dropped too)
+    table = data_needs.needs_table(pd.to_datetime(calendar["decision_date"]).tolist())
+    factors = table[table["series_file"] != data_needs.RATE_FILE[0]]
+    assert sample["usable_n"] == int(factors.groupby("decision_date")["present"].all().sum())
+    assert sample["dropped_n"] == len(calendar) - sample["usable_n"]
     assert sample["holdout_n"] == math.ceil(0.2 * sample["usable_n"])
     assert sample["estimation_n"] == sample["usable_n"] - sample["holdout_n"]
     assert estimation.isdisjoint(holdout)

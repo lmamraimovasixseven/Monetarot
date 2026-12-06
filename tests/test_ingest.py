@@ -12,6 +12,16 @@ ROOT = Path(__file__).resolve().parents[1]
 N_CALENDAR_DECISIONS = len(pd.read_csv(ROOT / "config" / "nbk_decision_dates.csv"))
 
 
+def _usable_calendar_dates() -> int:
+    """Calendar dates whose reference months (and 12-month base months) exist in every factor file (AGENTS.md rule 10)."""
+    from src import data_needs
+
+    dates = pd.to_datetime(pd.read_csv(ROOT / "config" / "nbk_decision_dates.csv")["decision_date"]).tolist()
+    table = data_needs.needs_table(dates)
+    factors = table[table["series_file"] != data_needs.RATE_FILE[0]]
+    return int(factors.groupby("decision_date")["present"].all().sum())
+
+
 def test_read_monthly_series_parses_values_and_rejects_non_numeric(tmp_path):
     source = tmp_path / "series.csv"
     source.write_text("year_month,value\n2020-01,2\n2020-02,4\n", encoding="utf-8")
@@ -87,7 +97,8 @@ def test_build_model_panel_uses_specified_transforms_and_excludes_rate_columns(t
     assert set(panel["y"]) == {-1, 0, 1}
     assert not {"base_rate_before", "base_rate_after"}.intersection(panel.columns)
     rows = panel.dropna(subset=ingest.FEATURE_RULES.keys())
-    assert len(rows) == N_CALENDAR_DECISIONS - 2  # the first two decisions lack 12-month growth
+    # D66: the first two decisions lack 12-month growth; a decision appended before its factor months is dropped too
+    assert len(rows) == _usable_calendar_dates()
     first = rows.iloc[0]
     assert first["decision_date"] == "2016-03-15"
     raw = ingest.read_monthly_series(ROOT / "data/raw/export_history.csv", "exports_thousand_usd")

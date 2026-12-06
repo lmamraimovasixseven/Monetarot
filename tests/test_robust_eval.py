@@ -77,7 +77,9 @@ def test_policy_rule_features_use_only_information_before_the_decision():
     assert panel.previous_decision.iloc[1:].to_numpy().tolist() == panel.y.iloc[:-1].to_numpy().tolist()
     # real rate uses the rate in force BEFORE the decision
     decisions = pd.read_csv(re_.DECISIONS_PATH)
-    assert np.allclose(panel.real_rate + panel.inflation, decisions.base_rate_before, equal_nan=True)
+    known = panel.inflation.notna()  # D66: a decision appended before its inflation month has no real rate
+    assert panel.real_rate[~known].isna().all()
+    assert np.allclose((panel.real_rate + panel.inflation)[known], decisions.base_rate_before[known])
 
 
 def test_evaluation_never_uses_the_target_row(monkeypatch):

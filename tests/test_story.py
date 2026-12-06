@@ -134,7 +134,7 @@ def test_step_seven_scores_the_forecast_without_claiming_it_will_be_confirmed():
     head = _text(re.match(r"<h2>(.*?)</h2>", _step(7), re.S).group(1))
     with (ROOT / "docs" / "forecast_log.csv").open(encoding="utf-8", newline="") as handle:
         rows = list(csv.DictReader(handle))
-    target = ARTIFACT["dashboard"]["rounds"]["default"][0]
+    target = site_build.pending_rounds()[0]
     entries = [r for r in rows if r["target_decision_date"] == target]
     if entries:
         assert site_build.plain_date(entries[-1]["logged_at_utc"][:10]) in head

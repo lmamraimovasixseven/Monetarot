@@ -7,7 +7,7 @@ Facts computed by `python run.py facts` from the raw files, the processed panel 
 
 | Raw file | Column | Rows | First month | Last month | Missing months | Frequency |
 |---|---|---|---|---|---|---|
-| `base_rate_history.csv` | `rate` | 134 | 2015-09 | 2026-10 | 0 | monthly, every calendar month present |
+| `base_rate_history.csv` | `rate` | 136 | 2015-09 | 2026-12 | 0 | monthly, every calendar month present |
 | `consumption_history_updated.csv` | `consumption_yoy` | 140 | 2015-01 | 2026-08 | 0 | monthly, every calendar month present |
 | `export_history.csv` | `exports_thousand_usd` | 140 | 2015-01 | 2026-08 | 0 | monthly, every calendar month present |
 | `import_history.csv` | `imports_thousand_usd` | 140 | 2015-01 | 2026-08 | 0 | monthly, every calendar month present |

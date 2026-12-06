@@ -386,13 +386,14 @@ def corridor_band(L, block: dict, hist: dict) -> str:
 
 # ----------------------------------------------------------------------------- F2 pipeline and F3 timeline
 
-def pipeline(stages: list[tuple[str, str, str]]) -> str:
-    """Stages: (key, name, existing text with ledger spans). Static: a list with every text visible; JS: click to expand."""
+def pipeline(stages: list[tuple[str, str, str]], ring: str = "") -> str:
+    """Stages: (key, name, existing text with ledger spans). Static: a list with every text visible; JS: click to expand.
+    `ring` (D63) is the pipeline ring of site_motion, placed between the ordered list and the panels."""
     nodes = "".join(f'<li><button type="button" class="pipe-node" aria-expanded="true" aria-controls="pipe-{k}">{esc(n)}</button></li>'
                     for k, n, _ in stages)
     panels = "".join(f'<div class="pipe-panel" id="pipe-{k}"><p><strong>{esc(n)}.</strong> {text}</p></div>' for k, n, text in stages)
     return (f'<h2 id="pipeline">From data to a scored forecast</h2><ol class="pipeline" aria-label="Pipeline stages">{nodes}</ol>'
-            f'<div class="pipe-panels">{panels}</div>')
+            f'{ring}<div class="pipe-panels">{panels}</div>')
 
 
 def timeline(events: list[tuple[str, str, str, str]]) -> str:

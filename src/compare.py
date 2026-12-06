@@ -27,7 +27,7 @@ from src.app import FEATURES, robustness_check_is_comparable, score_and_delta_ba
 
 
 ROOT = Path(__file__).resolve().parents[1]
-COMPARE_TAG = "before-data-update-2026-09-07"
+COMPARE_TAG = "before-data-update-2026-12-06"
 ARTIFACT_PATH = ROOT / "model" / "artifact.json"
 ROBUST_PATH = ROOT / "model" / "robust_eval.json"
 JSON_PATH = ROOT / "model" / "version_comparison.json"

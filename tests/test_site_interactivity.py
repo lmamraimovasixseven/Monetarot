@@ -72,8 +72,14 @@ def test_no_page_loads_an_external_resource():
 
 
 def test_no_cyrillic_in_pages_assets_or_source_indexes():
+    """D65: outside the language dictionaries and the language names of the switch (both removed by site_lang.strip)
+    no page, asset or source index holds Cyrillic or Chinese text."""
+    from src import site_lang
+
     for path in TEXT_FILES:
-        assert not re.search("[Ѐ-ӿ]", path.read_text(encoding="utf-8")), path.name
+        text = path.read_text(encoding="utf-8")
+        text = site_lang.strip(text) if path.suffix == ".html" else text
+        assert not re.search("[Ѐ-ӿ　-〿㐀-鿿豈-﫿＀-￯]", text), path.name
 
 
 def test_home_page_initial_load_grows_by_at_most_the_budget():
@@ -172,6 +178,16 @@ def test_browser_source_window_and_slider():
 
 # ----------------------------------------------------------------------------- D56: visual interactivity
 
+def _has_pending_forecast() -> bool:
+    """A logged forecast whose decision is not in data/processed/forecast_scores.json yet."""
+    import csv
+
+    with (ROOT / "docs" / "forecast_log.csv").open(encoding="utf-8", newline="") as handle:
+        logged = {(r["target_decision_date"], r["logged_at_utc"]) for r in csv.DictReader(handle)}
+    scored = json.loads((ROOT / "data" / "processed" / "forecast_scores.json").read_text(encoding="utf-8"))["scored"]
+    return bool(logged - {(s["target_decision_date"], s["logged_at_utc"]) for s in scored})
+
+
 def _page(name: str) -> str:
     return (SITE / name).read_text(encoding="utf-8")
 
@@ -189,7 +205,8 @@ def test_d56_every_feature_has_its_hook_in_the_built_html():
         assert hook in evidence, hook
     assert 'id="corridor-band"' in corridor and 'id="cb-json"' in corridor and corridor.count("(your assumption)") == 2  # D
     assert "credit constraint is not identified" in corridor
-    assert 'class="sortable"' in log and 'data-filter="log-table"' in log and 'class="countdown"' in log    # E
+    assert 'class="sortable"' in log and 'data-filter="log-table"' in log                                    # E
+    assert ('class="countdown"' in log) == _has_pending_forecast()  # D66: a countdown only while a forecast is pending
     assert 'class="read-card' in home and 'class="timeline"' in home                                    # F1, F3
     assert methods.count('class="pipe-node"') == 5 and 'class="limit-card limit-caution"' in methods     # F2, F4
     for page in ("index.html", "evidence.html", "methods.html"):
@@ -202,7 +219,8 @@ def test_d56_controls_are_hidden_without_javascript_and_the_static_content_stays
     assert '<div class="chart-tools" role="group" aria-label="Sort the factors" hidden>' in evidence
     assert 'id="holdout-toggle" aria-expanded="true" aria-controls="holdout-panel" hidden>' in evidence
     assert '<div id="holdout-panel" class="click-panel"><p>Holdout RMSE ratio' in evidence             # panel text visible without JS
-    assert '<div class="table-filter" hidden>' in log and "pending (decision on" in log                  # countdown fallback text
+    assert '<div class="table-filter" hidden>' in log
+    assert ("pending (decision on" in log) == _has_pending_forecast()                                  # countdown fallback text
     assert not re.search(r'class="pipe-panel"[^>]*hidden', methods) and not re.search(r'class="card-rest"[^>]*hidden', home)
     assert home.count('<figure id="track-record">') == 1 and home.count('class="tr-dot"') == 0            # the static chart is the fallback
 

@@ -148,3 +148,10 @@ The sentences below are new on the home page and appear under our names; they ar
 - **Step 6:** "Read every number on this page with the limits in mind."
 - **Step 7:** "For you, this means not extending duration now; the logged forecast will be compared with the next NBK decision." (When the rule says extend: "extending duration now"; with no log entry the second clause is dropped.)
 - **Controls:** "Story view" / "Full view"; "Show all details for this step" / "Hide the details of this step" ("section" in the opening section).
+
+## Data update of 2026-12-06 (D66 to D70)
+
+- **Factor months 2026-10 and 2026-11:** MISSING in all six factor files (`python run.py needs`). The decision of 2026-12-07 stays out of the estimation until 2026-10 is appended from the official files (`docs/RUNBOOK_data_update.md`, step 3). Not appended in this session: no official file was downloaded.
+- **2027 forecast rounds:** the NBK release of 23.11.2026 (https://nationalbank.kz/ru/news/press-relizy/20679 and its PDF https://nationalbank.kz/file/download/139734) lists eight announcement dates and says that 4 of them will be based on a forecast round, but not which. The flag is UNKNOWN for each 2027 date in `config/forecast_rounds.json`; fill it in from an NBK source when one names them.
+- **2027 effective dates:** UNKNOWN until the NBK schedule table lists them. The release says only that decisions take effect from the first working day of the following week.
+- **Reality Check error analysis:** `outputs/forecast_scores.md` and `data/processed/forecast_scores.json` keep the placeholder "[FILL IN]" for the written analysis of the 4 December 2026 outcome; a person writes it.

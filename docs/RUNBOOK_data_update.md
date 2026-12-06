@@ -12,6 +12,24 @@ append-only: add lines at the end, never change or delete an existing line
 2. Commit and push `docs/forecast_log.csv` (and `data/processed/forecast_scores.json`,
    `outputs/forecast_scores.md`) immediately. The GitHub commit is the external timestamp.
 
+### What is automatic and what stays manual (D69)
+
+**Automatic.** `python run.py auto` (and the daily workflow `.github/workflows/next-forecast.yml`) does three things:
+- it logs the forecast for the next verified round once, from 14 days before it;
+- it scores the logged forecasts and rebuilds the dashboard block, the model card, the ledger and the site;
+- it reports "outcome needed" for every announced decision that is not yet in `config/nbk_decision_dates.csv`, and the
+  factor months the next decision lacks.
+
+**Manual (a person):** everything from step 1 on.
+- Record the outcome from the official NBK pages; `python run.py auto --fetch` can append the effective date and the rate
+  after strict checks, or write nothing.
+- Download and append the factor months.
+- Run the model step and the rest of step 4.
+- Commit and push a locally logged forecast the same day.
+- Add the next year's round dates to `config/forecast_rounds.json` when the NBK publishes them.
+
+`docs/auto_forecast.md` lists what the automation cannot do.
+
 ## 1. Freeze the old version
 
 1. Commit everything that is current (`git status` must be clean).
@@ -64,6 +82,17 @@ python run.py check     # rebuilds everything in a temporary folder and compares
 python -m pytest -q -k "not check_01"
 python run.py forecast-score   # scores logged forecasts whose decision is now in the data
 ```
+
+**Untranslated wording (D70).** A data update can change a generated sentence on the site, for example a chart title.
+The new wording then stays English in the Russian, Kazakh and Chinese views:
+- `python run.py site` prints it as `WARN untranslated (page, <tag>): pattern`, and `site/build_report.json` lists it under
+  `untranslated`;
+- the tests give an `UntranslatedWarning` with the same list.
+
+Add each listed pattern with its three translations to `src/site_lang_text.py` (`docs/site_lang.md`). Mark AI
+translations as unreviewed in `docs/ai_use.md`. Then run `python run.py site` again until no WARN line is left. Pull
+requests fail on the list (`STRICT_I18N=1` in `.github/workflows/tests.yml`); to check locally, run
+`STRICT_I18N=1 python -m pytest -q tests/test_site_lang.py`.
 
 `python run.py all` runs data → facts and the tests in one go; `check` and `forecast-score` are separate.
 

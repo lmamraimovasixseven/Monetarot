@@ -224,7 +224,8 @@ PHRASES: dict[str, str] = {
 _PATTERNS: list[tuple[str, str]] = [
     (r"Казначей или портфельный менеджер, держащий тенговые госбумаги, до заседания НБ РК (\d{1,2}) (\w+) (\d{4}) решает, "
      r"удлинять или сокращать дюрацию\.",
-     "A treasurer or portfolio manager holding tenge government bonds decides, before the NBK meeting on {0} {1} {2}, "
+     # D68: the site names the next meeting elsewhere from the calendar; the memo's date is not repeated here
+     "A treasurer or portfolio manager holding tenge government bonds decides, before the next NBK meeting, "
      "whether to extend or shorten duration."),
     (r"итог заседания НБ РК (\S+) \(ставка после решения\)", "outcome of the NBK meeting on {0} (rate after the decision)"),
     (r"\*\*Решение \(ждёт подтверждения человека\):\*\* (.+)", "**Decision (awaiting confirmation by a person):** {0}"),
