@@ -311,118 +311,167 @@ def test_browser_hero_at_360px_is_one_column_without_horizontal_scroll():
         server.shutdown()
 
 
-# ----------------------------------------------------------------------------- D75: the guided story
+# ----------------------------------------------------------------------------- D75 and D78: opening words and card hub
 
-def _storyline() -> str:
-    return re.search(r'<div class="storyline" id="storyline">.*?</div>\n<section class="lead" id="top">', HOME, re.S).group(0)
+def _hub() -> str:
+    return re.search(r'<section class="hub" id="hub".*?</section>', HOME, re.S).group(0)
+
+
+CARD = re.compile(r'<li><a class="hub-card" href="([^"]+)"><span class="hub-h">([^<]+)</span><span class="hub-fig">'
+                  r'<span class="hub-unit">([^<]+)</span> <span class="hub-num">([^<]+)</span></span>'
+                  r'<span class="hub-text">([^<]+)</span><span class="hub-go" aria-hidden="true">→</span></a></li>')
 
 
 def test_hero_says_what_the_site_is_in_three_sentences_and_points_down():
     hero = _hero()
     lines = re.findall(r'<p class="hero-line">(.*?)</p>', hero)
     assert lines == list(site_hero.HERO_SENTENCES) and len(lines) <= 3
-    assert re.search(r'<a class="hero-cue" href="#storyline">' + re.escape(site_hero.SCROLL_CUE), hero)
+    assert re.search(r'<a class="hero-cue" href="#hub">' + re.escape(site_hero.SCROLL_CUE), hero)
 
 
-def test_story_sections_come_in_order_between_the_hero_and_the_detailed_steps():
-    story = _storyline()
-    found = re.findall(r'<section class="story-sec" id="([\w-]+)" aria-labelledby="[\w-]+"><div class="story-copy">'
-                       r'<h2 class="story-h" id="[\w-]+">([^<]+)</h2>', story)
-    assert found == [(key, title) for key, title, _ in site_hero.STORY]
-    assert HOME.index('id="hero"') < HOME.index('id="storyline"') < HOME.index('<section class="lead" id="top">') < HOME.index('id="step-1"')
-    # The detailed steps are not part of the story; the on-page list still names only them (D60).
+def test_hub_cards_come_in_order_between_the_hero_and_the_detailed_steps():
+    hub = _hub()
+    cards = CARD.findall(hub)
+    assert [(title, href) for href, title, *_ in cards] == site_hero.HUB
+    assert 6 <= len(cards) <= 8 and len(cards) == hub.count('class="hub-card"')
+    assert HOME.index('id="hero"') < HOME.index('id="hub"') < HOME.index('<section class="lead" id="top">') < HOME.index('id="step-1"')
+    # The long story sections are gone from the home page; the on-page list still names only the detailed steps (D60).
+    assert 'class="story-sec"' not in HOME and 'class="story-rail"' not in HOME and 'id="storyline"' not in HOME
     onpage = re.search(r'<nav class="onpage".*?</nav>', HOME, re.S).group(0)
-    assert not any(key in onpage for key, _, _ in site_hero.STORY)
-    for key, _, _ in site_hero.STORY:
-        part = story.split(f'id="{key}"', 1)[1].split('<section class="story-sec"', 1)[0]
-        text = re.search(r'<p class="story-text">(.*?)</p>', part, re.S).group(1)
-        plain = re.sub(r'<span class="gloss-tip"[^>]*>.*?</span>', "", text, flags=re.S)
-        ends = re.findall(r"[.!?](?=\s|$)", re.sub(r"<[^>]+>", "", plain).strip())
-        assert 1 <= len(ends) <= 3, (key, len(ends))  # two or three sentences (Explore has one)
-        visual = part.split('<div class="story-visual">', 1)[1]
-        assert re.match(r"\s*<(ul|p|div)[ >]", visual), key  # one visual in every section
+    assert 'href="#hub"' not in onpage
+    for *_, text in cards:
+        assert len(re.findall(r"[.!?](?=\s|$)", text.strip())) == 1, text  # one plain sentence per card
+    # A card is one link: nothing interactive inside it (no ledger button, link or glossary term).
+    for body in re.findall(r'<a class="hub-card"[^>]*>(.*?)</a>', hub, re.S):
+        assert not re.search(r"<a |<button|data-ledger|tabindex|gloss", body)
 
 
-def test_every_learn_more_link_goes_to_an_existing_anchor_or_page():
-    story = _storyline()
-    links = re.findall(r'<p class="story-more"><a href="([^"]+)" aria-describedby="([\w-]+)">Learn more</a></p>', story)
-    assert [href for href, _ in links] == [target for _, _, target in site_hero.STORY]
-    for href, described in links:
-        assert f'id="{described}"' in story
+def test_every_card_links_to_an_existing_anchor_or_page():
+    for href, *_ in CARD.findall(_hub()):
         page, _, anchor = href.partition("#")
         text = (SITE / page).read_text(encoding="utf-8") if page else HOME
         assert not anchor or f'id="{anchor}"' in text, href
-    for label, href in site_hero.EXPLORE:
-        page, _, anchor = href.partition("#")
-        assert (SITE / page).is_file() if page else f'id="{anchor}"' in HOME, label
+    for anchor in re.findall(r'<a class="hero-(?:btn[^"]*|cue)" href="#([\w-]+)"', _hero()):
+        assert f'id="{anchor}"' in HOME, anchor
 
 
-def test_story_types_no_date_and_reads_its_values_from_the_files():
-    story = _storyline()
+def test_hub_types_no_date_and_reads_its_numbers_from_the_files():
+    hub = _hub()
+    assert not PLAIN_DATE.search(hub) and not re.search(r"\d{4}-\d{2}-\d{2}", hub), "no decision date in the hub"
+    numbers = {title: number for _, title, _, number, _ in CARD.findall(hub)}
     target = site_build.pending_rounds()[0]
-    log = _log()
-    allowed = {site_build.plain_date(target)} | {site_build.plain_date(r["logged_at_utc"][:10]) for r in log}
-    outside = re.sub(r"<tr data-historical>.*?</tr>", "", story, flags=re.S)
-    assert set(PLAIN_DATE.findall(outside)) <= allowed
-    # The table holds the latest scored forecast and the forecast for the next decision, so the page does not grow with the
-    # log; the full track record is on forecasts.html.
-    rows = re.findall(r"<tr( data-historical)?><td>([^<]+)</td>", story)
-    scores = json.loads((ROOT / "data" / "processed" / "forecast_scores.json").read_text(encoding="utf-8"))["scored"]
-    keys = {(s["target_decision_date"], s["logged_at_utc"]) for s in scores}
-    scored = [r for r in log if (r["target_decision_date"], r["logged_at_utc"]) in keys]
     entry = site_build.latest_log_entry(target)
-    expected = [(" data-historical", site_build.plain_date(r["target_decision_date"])) for r in scored[-1:]]
-    if entry and (entry[1]["target_decision_date"], entry[1]["logged_at_utc"]) not in keys:
-        expected.append(("", site_build.plain_date(target)))
-    assert rows == expected
+    if entry:
+        p = {c: float(entry[1][f"p_{c.lower()}"]) for c in site_hero.CLASSES}
+        top = max(p, key=p.get)
+        assert numbers["The forecast"] == f"{site_build.sd.plain(100 * p[top], 1)}%"
+        assert f"Chance of a {site_hero.WORD[top]}" in hub
     features = json.loads((ROOT / "model" / "artifact.json").read_text(encoding="utf-8"))["dashboard"]["model"]["features"]
-    from src.ingest import ASSUMED_LAG_MONTHS
-
-    assert f"The model reads {len(features)} monthly factors" in story and f"the factor month {ASSUMED_LAG_MONTHS} months before" in story
-    assert story.count('class="st-month') == ASSUMED_LAG_MONTHS + 1
     ledger = site_build.Ledger()
-    for key in ("n:n_estimation", "n:n_holdout"):
-        assert f'data-ledger="{key}">{ledger.values[key]}<' in story
-    with (ROOT / "data" / "processed" / "nbk_decisions_clean.csv").open(encoding="utf-8", newline="") as handle:
-        latest = max(csv.DictReader(handle), key=lambda r: r["decision_date"])
-    assert f'<p class="st-figure">{float(latest["base_rate_after"]):.2f}%</p>' in story
-    assert site_build.FROZEN in story and "better" not in re.sub(r"<[^>]+>", "", story).lower()
+    assert numbers["The data"] == str(len(features))
+    assert numbers["The model"] == ledger.values["n:n_estimation"] and numbers["The limits"] == ledger.values["n:n_holdout"]
+    assert numbers["Track record"] == str(len(_log()))
+    assert float(numbers["Scenario lab"]) == round(float(ledger.values["dashboard:score"]), 3)
+    assert numbers["Evidence"] == ledger.values["n:n_usable"]
+    with (ROOT / "docs" / "facts_to_fill.csv").open(encoding="utf-8", newline="") as handle:
+        files = sum(1 for _ in csv.DictReader(handle))
+    sources = (SITE / "sources.html").read_text(encoding="utf-8")
+    assert numbers["Sources"] == str(files + len(json.loads((ROOT / "config" / "external_sources.json").read_text(encoding="utf-8"))["series"])
+                                     + len(json.loads((ROOT / "config" / "external_sources.json").read_text(encoding="utf-8")).get("context", {})))
+    assert int(numbers["Sources"]) == len(re.findall(r"<tbody>.*?</tbody>", sources, re.S)[0].split("<tr>")) - 1 + \
+        len(re.findall(r"<tbody>.*?</tbody>", sources, re.S)[1].split("<tr>")) - 1, "the number of files listed on sources.html"
+    assert "better" not in re.sub(r"<[^>]+>", "", hub).lower()
     source = (ROOT / "src" / "site_hero.py").read_text(encoding="utf-8")
     assert not re.search(r"\d{4}-\d{2}-\d{2}", source) and not PLAIN_DATE.search(source)
 
 
-def test_story_verdict_is_never_stronger_than_the_stored_one():
+def test_hub_verdict_is_never_stronger_than_the_stored_one():
     ledger = site_build.Ledger()
     low, high = float(ledger.raw("n:rmse_ratio_ci_low")), float(ledger.raw("n:rmse_ratio_ci_high"))
     separates = (not (low <= 1 <= high), float(ledger.raw("n:dm_squared_error_p")) < 0.05)
-    limits = _storyline().split('id="story-limits"', 1)[1].split('<section class="story-sec"', 1)[0]
+    limits = {title: text for _, title, _, _, text in CARD.findall(_hub())}["The limits"]
+    assert limits == site_hero.verdict(separates)
     assert ("cannot be told apart from always predicting a hold" in limits) == (not any(separates))
 
 
-def test_every_story_wording_has_all_four_languages_on_the_page():
+def test_every_hub_wording_has_all_four_languages_on_the_page():
     from src import site_lang
     from src.site_lang_text import TEXT
 
-    start, end = HOME.index('<div class="storyline"'), HOME.index('<section class="lead" id="top">')
+    start = HOME.index('<section class="hub"')
+    end = HOME.index("</section>", start)
     found = {pattern for element, _kind, pattern, offset in site_lang.candidates(HOME, "index.html")
              if start <= offset + element.start < end}
-    assert {title for _, title, _ in site_hero.STORY} <= found and "Learn more" in found
-    ru = json.loads(re.search(r'<script type="application/json" id="i18n-ru">(.*?)</script>', HOME, re.S).group(1))["keys"]
+    assert {title for title, _ in site_hero.HUB} | {"Overview"} <= found
+    dictionaries = {code: json.loads(re.search(rf'<script type="application/json" id="i18n-{code}">(.*?)</script>', HOME, re.S).group(1))
+                    for code in site_lang.CODES}
     for pattern in found:
         assert pattern in TEXT and all(v.strip() for v in TEXT[pattern]), pattern
-        assert site_lang.key_of(pattern) in ru, pattern
-    for sentence in site_hero.HERO_SENTENCES:
-        assert sentence in TEXT
+        assert all(site_lang.key_of(pattern) in dictionaries[code]["keys"] for code in site_lang.OTHER), pattern
+    for wording in (*site_hero.HERO_SENTENCES, *site_hero.VERDICT, *(f"Chance of a {w}" for w in site_hero.WORD.values())):
+        assert wording in TEXT, wording
+    assert "#hub" in dictionaries["en"]["scope"]
 
 
-def test_story_rail_needs_the_script_and_the_fade_follows_motion():
-    story = _storyline()
-    rail = re.search(r'<nav class="story-rail" aria-label="Story" hidden><ol>(.*?)</ol></nav>', story).group(1)
-    assert re.findall(r'href="#([\w-]+)"', rail) == [key for key, _, _ in site_hero.STORY]
+def test_hub_cards_lift_on_hover_and_focus_and_respect_motion_settings():
     css = _hero_css()
-    assert "html.motion-on .story-sec.st-prep { opacity: 0; transform: translateY(16px); }" in css
-    assert "html.motion-paused .story-sec.st-prep { opacity: 1; transform: none; }" in css
-    app = (ROOT / "src" / "site_assets" / "app.js").read_text(encoding="utf-8")
-    block = app.split("/* D75.", 1)[1].split("/* D64.", 1)[0]
-    assert "storyRail.hidden = false;" in block and 'classList.contains("motion-paused")' in block
-    assert not re.search(r"\bfetch\(|XMLHttpRequest|sendBeacon|localStorage|innerHTML|textContent", block)
+    block = css[css.index("/* D78:"):]
+    assert ".hub-card:hover, .hub-card:focus-visible { transform: translateY(-3px);" in block
+    assert ".hub-card:hover .hub-go, .hub-card:focus-visible .hub-go { opacity: 1;" in block
+    assert "@media (hover: none), (max-width: 56.25rem) { .hub-go { opacity: 1; } }" in block  # arrow always on touch and narrow screens
+    assert re.search(r"\.hub-card:focus-visible \{ outline: 3px solid", block)
+    assert "html.motion-paused :is(.hub-card, .hub-go) { transform: none !important; }" in block
+    assert "@media (prefers-reduced-motion: reduce) { html:not(.motion-user) :is(.hub-card, .hub-go)" in block
+
+
+def test_browser_hub_keyboard_order_enter_and_arrow():
+    """Tab reaches the cards in their order after the hero actions; Enter opens the card's target; the arrow shows on focus
+    and is always visible below 900 px."""
+    import functools
+    import http.server
+    import threading
+
+    import pytest
+
+    sync_api = pytest.importorskip("playwright.sync_api")
+    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(SITE))
+    handler.log_message = lambda *a, **k: None
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    url = f"http://127.0.0.1:{server.server_port}/index.html"
+    expected = [href for _, href in site_hero.HUB]
+    try:
+        with sync_api.sync_playwright() as playwright:
+            try:
+                browser = playwright.chromium.launch(channel="chrome")
+            except Exception as exc:  # noqa: BLE001
+                pytest.skip(f"no local Chrome for Playwright: {exc}")
+            page = browser.new_page(viewport={"width": 1280, "height": 800})
+            page.goto(url, wait_until="load")
+            seen = []
+            for _ in range(80):
+                page.keyboard.press("Tab")
+                info = page.evaluate("() => { const a = document.activeElement; return a.classList.contains('hub-card') ? "
+                                     "[a.getAttribute('href'), getComputedStyle(a).outlineStyle, "
+                                     "getComputedStyle(a.querySelector('.hub-go')).opacity] : null; }")
+                if info:
+                    seen.append(info)
+                    if len(seen) == len(expected):
+                        break
+            assert [href for href, _, _ in seen] == expected, "Tab visits the cards in order"
+            assert all(style == "solid" for _, style, _ in seen), "visible focus"
+            # The arrow fades in on keyboard focus (a short transition).
+            page.wait_for_function("() => getComputedStyle(document.activeElement.querySelector('.hub-go')).opacity === '1'", timeout=3000)
+            with page.expect_navigation():
+                page.keyboard.press("Enter")
+            page_name, _, anchor = expected[-1].partition("#")
+            assert page.url.split("#")[0].endswith(page_name or "index.html")
+            page.close()
+            page = browser.new_page(viewport={"width": 800, "height": 900})
+            page.goto(url, wait_until="load")
+            assert page.evaluate("() => getComputedStyle(document.querySelector('.hub-go')).opacity") == "1"
+            assert page.evaluate("() => document.documentElement.scrollWidth <= document.documentElement.clientWidth")
+            page.close()
+            browser.close()
+    finally:
+        server.shutdown()
