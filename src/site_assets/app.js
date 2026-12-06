@@ -683,7 +683,7 @@ function sourceRow(index, id) {
   }
 
   /* F7. "On this page": highlight the section in view (D56). */
-  var onLinks = all("nav.onpage a");
+  var onLinks = all("nav.onpage:not([data-side]) a");  /* D79: the side lists of the other pages follow the scroll below */
   if (onLinks.length && window.IntersectionObserver) {
     /* D60: on the home page the list is the story rail: "Step n of 7" follows the scroll (created here, so absent without JS). */
     var steps = all('section[id^="step-"]').length, railPos = steps ? el("p", "", "rail-pos") : null;
@@ -697,6 +697,39 @@ function sourceRow(index, id) {
       });
     }, {rootMargin: "0px 0px -70% 0px"});
     onLinks.forEach(function (a) { var t = byId(a.getAttribute("href").slice(1)); if (t) { spy.observe(t); } });
+  }
+  /* D79. The way back. The Top button shows after about one screen of scrolling and returns to the top: smooth, but at once
+     under reduced motion or while motion is paused; focus moves to the main content. The side "On this page" list is open
+     on wide screens and folded on narrow ones, and folds again after a link is chosen there. */
+  var toTop = document.querySelector(".to-top");
+  if (toTop) {
+    var showTop = function () { toTop.hidden = (window.pageYOffset || document.documentElement.scrollTop) < window.innerHeight; };
+    window.addEventListener("scroll", showTop, {passive: true});
+    showTop();
+    toTop.addEventListener("click", function () {
+      var calm = reduced || document.documentElement.classList.contains("motion-paused");
+      window.scrollTo({top: 0, behavior: calm ? "auto" : "smooth"});
+      var mainBox = byId("main");
+      if (mainBox) { mainBox.setAttribute("tabindex", "-1"); mainBox.focus({preventScroll: true}); }
+    });
+  }
+  var sideBox = document.querySelector(".onpage-box");
+  if (sideBox && window.matchMedia) {
+    var wideView = window.matchMedia("(min-width: 72rem)");
+    var foldSide = function () { sideBox.open = wideView.matches; };
+    foldSide();
+    if (wideView.addEventListener) { wideView.addEventListener("change", foldSide); }
+    all("a", sideBox).forEach(function (a) { a.addEventListener("click", function () { if (!wideView.matches) { sideBox.open = false; } }); });
+    /* The section in view: the last listed heading above 30% of the window, so a long jump also marks the right one. */
+    var sideLinks = all("a", sideBox), sideTicking = false;
+    var markSide = function () {
+      sideTicking = false;
+      var line = window.innerHeight * 0.3, on = null;
+      sideLinks.forEach(function (a) { var t = byId(a.getAttribute("href").slice(1)); if (t && t.getBoundingClientRect().top <= line) { on = a; } });
+      sideLinks.forEach(function (a) { if (a === on) { a.setAttribute("aria-current", "true"); } else { a.removeAttribute("aria-current"); } });
+    };
+    window.addEventListener("scroll", function () { if (!sideTicking) { sideTicking = true; window.requestAnimationFrame(markSide); } }, {passive: true});
+    markSide();
   }
   /* D63. Motion with meaning. One header button pauses or plays every animation; motion starts off under
      prefers-reduced-motion and the choice is kept in localStorage inside try/catch. The needle swings once and the ring

@@ -668,3 +668,40 @@ html:not([lang="en"]) .hr-class { font-size: clamp(1rem, 0.8vw + 0.85rem, 1.5rem
 html.motion-paused .hub-card, html.motion-paused .hub-card * { transition: none; }
 html.motion-paused :is(.hub-card, .hub-go) { transform: none !important; }
 @media (prefers-reduced-motion: reduce) { html:not(.motion-user) :is(.hub-card, .hub-go) { transition: none; transform: none !important; } }
+/* D79: the way back on every page but the home page: skip link, a sticky bar with the breadcrumb and the Top button, and the
+   "On this page" list as a sidebar on wide screens and a folded menu on narrow ones. */
+html { --bar-h: 2.75rem; }
+.skip-link { position: absolute; left: 16px; top: 8px; z-index: 20; padding: 8px 14px; background: var(--color-ink); color: var(--color-paper); font-family: var(--font-display); font-weight: 500; text-decoration: none; transform: translateY(-200%); }
+.skip-link:focus-visible { transform: none; outline: 3px solid var(--hold); outline-offset: 2px; }
+.page-bar { position: sticky; top: 0; z-index: 6; max-width: 1120px; min-height: var(--bar-h); margin: 0 auto; padding: 0 16px; display: flex; align-items: center; gap: 12px;
+  background: linear-gradient(var(--color-rule-2), var(--color-rule-2)) 16px 100% / calc(100% - 32px) 1px no-repeat, var(--color-paper); box-shadow: 0 0 0 100vmax var(--color-paper); clip-path: inset(0 -100vmax); }
+.crumbs { flex: 1 1 auto; min-width: 0; font-size: var(--text-sm); }
+.crumbs ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; }
+.crumbs li + li::before { content: "›" / ""; margin-right: 8px; color: var(--color-muted); }
+.crumbs [aria-current="page"] { color: var(--color-ink-2); }
+.back-link, .to-top { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-family: var(--font-display); font-weight: 500; color: var(--color-ink); text-decoration: none; }
+.back-link::before { content: "←" / ""; }
+.to-top { flex: 0 0 auto; margin-left: auto; padding: 0 12px; border: var(--rule-hair) solid var(--color-ink); background: var(--color-paper); font-size: var(--text-sm); cursor: pointer; }
+.to-top::before { content: "↑" / ""; }
+.to-top[hidden] { display: none; }
+.back-link:hover, .to-top:hover { color: var(--color-accent); }
+.back-link:focus-visible, .to-top:focus-visible, .onpage-box summary:focus-visible { outline: 3px solid var(--hold); outline-offset: 2px; }
+nav.onpage .to-top { min-height: 36px; margin: 4px 0 0; }
+@media (max-width: 47.99rem) { nav.onpage:not([data-side]) .to-top { position: absolute; top: 4px; right: 0; margin: 0; } }
+nav.onpage[data-side] { position: sticky; top: var(--bar-h); margin: 8px 0 16px; padding: 0; border-bottom: var(--rule-hair) solid var(--color-rule-2); }
+.onpage-box, .onpage-box[open] { margin: 0; padding: 0; border: 0; background: none; }
+.onpage-box summary { list-style: none; }
+.onpage-box summary::-webkit-details-marker { display: none; }
+.onpage-box summary::after { content: ""; width: 14px; height: 14px; margin-left: 8px; background: currentColor; -webkit-mask: var(--mask-down) center / contain no-repeat; mask: var(--mask-down) center / contain no-repeat; }
+.onpage-box[open] summary::after { transform: rotate(180deg); }
+.onpage-box summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; font-family: var(--font-display); font-weight: 500; font-size: var(--text-sm); color: var(--color-ink); }
+nav.onpage[data-side] ul { display: block; overflow: visible; white-space: normal; max-height: 60vh; overflow-y: auto; margin: 0 0 8px; padding: 0; }
+nav.onpage[data-side] li a { display: block; padding: 6px 0 6px 12px; border-left: var(--rule-mid) solid var(--color-rule); }
+nav.onpage[data-side] a[aria-current="true"] { border-bottom: 0; border-left-color: var(--color-ink); color: var(--color-ink); }
+@media (min-width: 72rem) {
+  .page-cols { display: grid; grid-template-columns: minmax(0, 13rem) minmax(0, 1fr); gap: 0 40px; align-items: start; }
+  nav.onpage[data-side] { top: calc(var(--bar-h) + 16px); margin: 24px 0 0; border: 0; background: none; }
+  nav.onpage[data-side] ul { max-height: calc(100vh - var(--bar-h) - 7rem); }
+  .page-main { min-width: 0; }
+}
+@media print { .page-bar, .skip-link, nav.onpage[data-side] { display: none !important; } }

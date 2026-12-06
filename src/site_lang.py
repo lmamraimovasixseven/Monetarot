@@ -63,7 +63,8 @@ SCOPE = SCOPE_ALL + ("h1", "h2", "h3", "h4", "summary", "figcaption", ".caption"
 # Written by app.js through its T() function (D63, D64), or labelled from data-labels (D61): not marked.
 SKIP_IDS = {"lab-state", "gauge-whatif", "ring-whatif"}
 # .th-sort: the sort buttons app.js makes from the column headers of data tables, which are not in scope.
-SKIP_CLASSES = {"lang-switch", "motion-toggle", "brand-name", "th-sort", "hero-title"}  # D74: the name in the opening screen
+SKIP_CLASSES = {"lang-switch", "motion-toggle", "brand-name", "th-sort", "hero-title",  # D74: the name in the opening screen
+                "onpage-en"}  # D79: the contents list of a page that stays English (BANNER_PAGES)
 SKIP_TAGS = {"script", "style", "code", "pre"}
 ATTRS = ("aria-label", "title", "data-tip", "data-labels")
 
