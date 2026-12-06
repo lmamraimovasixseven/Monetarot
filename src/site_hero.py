@@ -86,9 +86,8 @@ def hero(L, *, target: str | None, target_text: str, index: int | None, features
     text_block = f'<div class="hero-text">{text}</div>' if text else ""
     return (f'<section class="hero" id="hero" aria-labelledby="hero-title" data-motion{data_target}>'
             '<span class="hero-glow" aria-hidden="true"></span>'
-            '<div class="hero-head"><p class="hero-title" id="hero-title">Monetarot</p>'
-            f'<p class="hero-sub">{esc(SUBTITLE)}</p></div>'
-            f'<div class="hero-grid">{text_block}'
+            '<div class="hero-grid"><div class="hero-head"><p class="hero-title" id="hero-title">Monetarot</p>'
+            f'<p class="hero-sub">{esc(SUBTITLE)}</p></div>{text_block}'
             f'<figure class="hero-dial" id="hero-dial"><figcaption class="hero-next">{esc(next_text)}</figcaption>'
             f'{ring(L, index, features)}</figure>'
             f'<div class="hero-side"><ul class="hero-chips">{chips}</ul>'

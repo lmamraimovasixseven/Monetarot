@@ -559,11 +559,11 @@ body:has(#hero) > header .pill { background: transparent; border-color: var(--he
 body:has(#hero) > header .pill:hover { background: color-mix(in oklab, var(--hero-ink) 10%, transparent); border-color: var(--hero-muted); }
 body:has(#hero) > header .pill[aria-pressed="true"] { background: var(--hero-ink); border-color: var(--hero-ink); color: var(--hero-bg); }
 body:has(#hero) > header :focus-visible { outline-color: var(--hero-signal); }
-.hero-head { text-align: center; }
+.hero-head { grid-area: head; }
 .hero-title { margin: 0; font-family: var(--font-brand); font-weight: var(--display-weight); letter-spacing: var(--tracking-display); font-size: clamp(3.25rem, 6vw + 1.5rem, 7rem); line-height: 0.9; color: var(--hero-ink); overflow-wrap: break-word; min-width: 0; text-shadow: 0 0 48px color-mix(in oklab, var(--hero-glow) 22%, transparent); }
-.hero-sub { margin: 12px auto 0; max-width: 36ch; font-size: clamp(1.125rem, 0.6vw + 1rem, 1.375rem); line-height: 1.35; color: var(--hero-muted); text-wrap: balance; }
-.hero-grid { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "text" "dial" "side"; gap: 24px; margin: 24px 0 0; align-items: center; }
-.hero-text { grid-area: text; max-width: 34rem; margin: 0 auto; text-align: center; }
+.hero-sub { margin: 12px 0 0; max-width: 36ch; font-size: clamp(1.125rem, 0.6vw + 1rem, 1.375rem); line-height: 1.35; color: var(--hero-muted); text-wrap: balance; }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "text" "dial" "side"; gap: 24px; align-items: center; }
+.hero-text { grid-area: text; max-width: 56ch; }
 .hero-dial { grid-area: dial; margin: 0; padding: 0; border-top: 0; text-align: center; }
 .hero-side { grid-area: side; display: flex; flex-direction: column; align-items: center; }
 .hero-next { margin: 0 0 12px; font-family: var(--font-display); font-weight: 500; font-size: var(--text-md); color: var(--hero-ink); }
@@ -575,7 +575,7 @@ body:has(#hero) > header :focus-visible { outline-color: var(--hero-signal); }
 .hr-class { font-size: clamp(1.25rem, 1vw + 1rem, 1.75rem); max-width: 100%; overflow-wrap: anywhere; }
 .hr-value { font-size: clamp(2rem, 2.2vw + 1.25rem, 3rem); margin: 4px 0; font-variant-numeric: tabular-nums lining-nums; }
 .hr-note { font-family: var(--font-display); font-weight: 500; font-size: var(--text-xs); color: var(--hero-muted); }
-.hero-legend { list-style: none; padding: 0; margin: 16px 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 24px; font-family: var(--font-display); font-size: var(--text-sm); }
+.hero-legend { list-style: none; padding: 0; margin: 16px 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; font-family: var(--font-display); font-size: var(--text-sm); }
 .hero-legend li { white-space: nowrap; }
 .hero-legend li, .hero-legend .num, .hero-class, .hero-chips li { color: var(--hero-ink); }
 .hero-chips { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
@@ -589,17 +589,19 @@ body:has(#hero) > header :focus-visible { outline-color: var(--hero-signal); }
 .hero-btn:active { background: color-mix(in oklab, var(--hero-ink) 12%, transparent); }
 .hero-btn-main:active { background: var(--hero-muted); }
 .hero a:focus-visible { outline: 2px solid var(--hero-signal); outline-offset: 3px; transition: none; }
-@media (min-width: 60rem) {
-  .hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 26rem) minmax(0, 1fr); grid-template-areas: "text dial side"; gap: 40px; margin-top: 16px; }
-  .hero-text { max-width: 24rem; margin: 0; justify-self: end; text-align: right; }
-  .hero-side { justify-self: start; align-items: flex-start; }
-  .hero-chips { flex-direction: column; align-items: flex-start; }
-  .hero-actions { justify-content: flex-start; }
-  .hero-sub { max-width: 52ch; margin-top: 8px; }
+@media (min-width: 48rem) {
+  .hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 20rem); grid-template-areas: "head dial" "text dial" "side dial"; gap: 20px 32px; }
+  .hero-head { align-self: end; } .hero-text { align-self: start; }
+  .hero-side { align-items: flex-start; }
+  .hero-chips, .hero-actions { justify-content: flex-start; }
   .hero-title { font-size: clamp(3.25rem, 4vw + 2rem, 6rem); }
-  .hero-ring { width: min(100%, 26rem, max(16rem, calc(100svh - 30rem))); }
+  .hero-ring { width: min(100%, 20rem, max(16rem, calc(100svh - 26rem))); }
 }
-@media (min-width: 60rem) and (min-height: 40rem) { .hero { min-height: calc(100svh - 9.5rem); display: flex; flex-direction: column; justify-content: center; } }
+@media (min-width: 72rem) {
+  .hero-grid { grid-template-columns: minmax(0, 1.6fr) minmax(0, 20rem) minmax(0, 1fr); grid-template-areas: "head dial side" "text dial side"; column-gap: 28px; }
+  .hero-chips { flex-direction: column; align-items: flex-start; }
+}
+@media (min-width: 60rem) and (min-height: 40rem) { .hero { min-height: calc(100svh - 6.75rem); display: flex; flex-direction: column; justify-content: center; } }
 /* D72: the look: tick scale, concentric rings, one orbiting dot per model factor, a radar wedge, hairline gaps between the classes. */
 .hero-glow { position: absolute; z-index: -1; left: 0; top: 0; width: 28rem; height: 28rem; margin: -14rem 0 0 -14rem; border-radius: 50%; pointer-events: none; opacity: 0;
   background: radial-gradient(closest-side, color-mix(in oklab, var(--hero-glow) 16%, transparent), transparent); }
@@ -636,7 +638,7 @@ html:not(.motion-on) .hero-glow, html.motion-paused .hero-glow { opacity: 0 !imp
 /* D74: below 60rem one centred column of auto height; the name keeps the brand face in every language; long class words wrap. */
 html:not([lang="en"]) .hr-class { font-size: clamp(1rem, 0.8vw + 0.85rem, 1.5rem); }
 /* D75: the guided story: three sentences and a scroll cue in the opening screen, seven sections, a rail on wide screens (script only). */
-.hero-line { margin: 0 0 12px; font-size: var(--text-lg); line-height: 1.45; color: var(--hero-ink); }
+.hero-line { margin: 0 0 12px; font-size: var(--text-md); line-height: 1.45; color: var(--hero-ink); }
 .hero-line + .hero-line { color: var(--hero-muted); }
 .hero-cue-row { margin: 16px 0 0; text-align: center; }
 .hero-cue { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-family: var(--font-display); font-weight: 500; font-size: var(--text-sm); color: var(--hero-muted); text-decoration: none; }
@@ -699,3 +701,6 @@ html:not([lang="en"]) .hr-class { font-size: clamp(1rem, 0.8vw + 0.85rem, 1.5rem
 }
 html.motion-on .story-sec.st-prep { opacity: 0; transform: translateY(16px); }
 html.motion-paused .story-sec.st-prep { opacity: 1; transform: none; }
+/* D77: one row of top links on wide screens; an even grid of six columns where they do not fit (D77). */
+@media (min-width: 40rem) { header nav { display: grid; grid-template-columns: repeat(6, minmax(0, max-content)); justify-content: space-between; column-gap: 8px; } }
+@media (min-width: 72rem) { html:not([lang="kk"]) header nav { display: flex; } }
