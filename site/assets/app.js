@@ -570,7 +570,7 @@ function sourceRow(index, id) {
       th.setAttribute("aria-sort", "none");
       b.addEventListener("click", function () {
         var dir = th.getAttribute("aria-sort") === "ascending" ? -1 : 1, rows = all("tr", body);
-        var key = function (r) { var s = r.cells[col] ? r.cells[col].textContent.trim() : ""; var f = parseFloat(s); return isNaN(f) || !/^[-+]?\d/.test(s) ? s.toLowerCase() : f; };
+        var key = function (r) { var s = r.cells[col] ? r.cells[col].textContent.trim() : ""; var nf = langCur && langCur.ui.num; var f = parseFloat(nf ? s.split(nf[1]).join("").replace(nf[0], ".") : s); return isNaN(f) || !/^[-+]?\d/.test(s) ? s.toLowerCase() : f; };
         rows.sort(function (a, c) { var x = key(a), y = key(c); return (x < y ? -1 : x > y ? 1 : 0) * dir; });
         rows.forEach(function (r) { body.appendChild(r); });
         all("thead th", table).forEach(function (h) { h.setAttribute("aria-sort", "none"); });
@@ -878,17 +878,44 @@ function sourceRow(index, id) {
      in localStorage inside try/catch. Translations: AI-generated (Claude), not reviewed by a native speaker; the English
      text is authoritative (the footer says so in the chosen language). The two expressions below equal DATE_RX and
      NUM_RX in src/site_lang.py. */
-  var langCur = null;
+  var langCur = null, langNum = null;
   function T(en, vars) {
     var s = langCur && langCur.t[en] !== undefined ? langCur.t[en] : en, i;
     for (i = 0; vars && i < vars.length; i++) { s = s.split("{" + i + "}").join(vars[i]); }
-    return s;
+    return langCur && langNum ? langNum(s, langCur) : s;
   }
   var langBox = document.querySelector(".lang-switch");
   if (langBox && byId("i18n-en")) {
     var I18N_DATE = new RegExp("(^|[^A-Za-z0-9])(\\d{1,2}) (" + MONTHS.join("|") + ") (\\d{4})(?![A-Za-z0-9])", "g");
     var I18N_NUM = /(^|[^A-Za-z0-9])(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:[+-]\d{2}:\d{2}|Z)?|\d{4}-\d{2}(?:-\d{2})?|\d+(?:[.,]\d+)*)(?![A-Za-z0-9])/g;
-    var LANG_KEY = "monetarot-lang", langDicts = {}, langLive = [], langTerms = {}, langApplying = false;
+    var LANG_KEY = "monetarot-lang", langDicts = {}, langLive = [], langTerms = {}, langApplying = false, langNums = [];
+    /* D81: the number format of the language (UI "num": decimal mark, thousands separator, per-cent sign), applied to the
+       English digits: Russian 53,2 %, Kazakh 53,2%, Chinese as English. Only a number with a decimal point, thousands
+       commas or a per-cent sign changes; years, ISO dates, versions (1.2.3) and codes (HC0) stay as they are. */
+    langNum = function (s, lang) {
+      var f = lang && lang.ui && lang.ui.num;
+      if (!f || f.join("") === ".,%") { return s; }
+      return s.replace(/(^|[^A-Za-z0-9.,])(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)(?![A-Za-z0-9]|[.,]\d)(%?)/g, function (m, pre, num, pct) {
+        if (num.indexOf(".") < 0 && num.indexOf(",") < 0 && !pct) { return m; }
+        var parts = num.split(".");
+        return pre + parts[0].split(",").join(f[1]) + (parts.length > 1 ? f[0] + parts[1] : "") + (pct ? f[2] : "");
+      });
+    };
+    /* An element in scope whose own text is only numbers (a ledger figure, a table cell): its text nodes keep their
+       English value and show the formatted one; back in English, or when the page code writes a new value, the English
+       value is used again. */
+    var langNumNode = function (x, lang) {
+      Array.prototype.forEach.call(x.childNodes, function (c) {
+        if (c.nodeType !== 3) { return; }
+        if (c.__en === undefined || c.nodeValue !== c.__fmt) { c.__en = c.nodeValue; }
+        c.__fmt = lang ? langNum(c.__en, lang) : c.__en;
+        if (c.nodeValue !== c.__fmt) { c.nodeValue = c.__fmt; }
+      });
+    };
+    var langNumOnly = function (x) {
+      var own = Array.prototype.filter.call(x.childNodes, function (c) { return c.nodeType === 3; }).map(function (c) { return c.__en !== undefined && c.nodeValue === c.__fmt ? c.__en : c.nodeValue; }).join("");
+      return /\d/.test(own) && !/[A-Za-z\u0400-\u04FF\u4E00-\u9FFF]/.test(own);
+    };
     var langDict = function (code) {
       var node = byId("i18n-" + code);
       if (!langDicts[code] && node) { try { langDicts[code] = JSON.parse(node.textContent); } catch (e) { langDicts[code] = null; } }
@@ -918,10 +945,10 @@ function sourceRow(index, id) {
         if (v === undefined) { return null; }
         if (m[1] === "n") { txt += v; } else if (m[1] === "d") {
           txt += lang.ui.date.split("{d}").join(v[2]).split("{m}").join(lang.ui.months[v[1]]).split("{y}").join(v[0]);
-        } else { if (txt) { out.push(document.createTextNode(txt)); txt = ""; } out.push(v); }
+        } else { if (txt) { out.push(document.createTextNode(langNum(txt, lang))); txt = ""; } out.push(v); }
       }
       txt += tpl.slice(last);
-      if (txt) { out.push(document.createTextNode(txt)); }
+      if (txt) { out.push(document.createTextNode(langNum(txt, lang))); }
       return out;
     };
     /* The key of an English pattern: 32-bit FNV-1a over its UTF-16 code units and its length in base 36, as key_of in
@@ -964,13 +991,14 @@ function sourceRow(index, id) {
        An element whose pattern is not in the dictionary gets no key and stays English. */
     var langScan = function () {
       var en = langDict("en"), stamp = {}, list = [];
+      langNums = [];
       all(en.scope).forEach(function (r) {
         [r].concat(all("*", r)).forEach(function (x) { if (x.__i18nScan !== stamp) { x.__i18nScan = stamp; list.push(x); } });
       });
       list.forEach(function (x) {
         if (x.closest(en.skip)) { return; }
         var key = x.hasAttribute("data-labels") ? null : langKey(langNorm(langOwn(Array.prototype.slice.call(x.childNodes))).p), at = [];
-        if (key) { x.setAttribute("data-i18n", key); }
+        if (key) { x.setAttribute("data-i18n", key); } else if (langNumOnly(x)) { langNums.push(x); }
         en.attrs.forEach(function (name) {
           var v = x.getAttribute(name), k = v ? langKey(langNorm(v).p) : null;
           if (k) { at.push(name + "=" + k); }
@@ -996,6 +1024,7 @@ function sourceRow(index, id) {
         if (!lang) { node.__i18n = null; node.__i18nAt = null; }
       });
       if (!lang) { langLive = []; }
+      langNums.forEach(function (x) { langNumNode(x, lang); });
       all("[data-labels]").forEach(function (b) { b.textContent = b.getAttribute("data-labels").split("|")[b.getAttribute("aria-expanded") === "true" ? 1 : 0]; });
       document.documentElement.setAttribute("lang", meta.html);
       langBox.setAttribute("aria-label", meta.ui.language);
@@ -1024,7 +1053,10 @@ function sourceRow(index, id) {
       var nodes = Array.prototype.slice.call(node.childNodes), marked = node.hasAttribute("data-i18n") || node.__i18nKey, key;
       key = langKey(langNorm(langOwn(nodes)).p);
       if (marked) { node.__i18n = nodes; }  /* the page code wrote new English into a translated element */
-      if (!key) { return; }
+      if (!key) {
+        if (!marked && langNumOnly(node)) { if (langNums.indexOf(node) < 0) { langNums.push(node); } langNumNode(node, langCur); }
+        return;
+      }
       node.__i18n = nodes;
       if (!node.hasAttribute("data-i18n") && langLive.indexOf(node) < 0) { node.__i18nKey = key; langLive.push(node); }
       langText(node, key, langCur);

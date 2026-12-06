@@ -155,3 +155,33 @@ The sentences below are new on the home page and appear under our names; they ar
 - **2027 forecast rounds:** the NBK release of 23.11.2026 (https://nationalbank.kz/ru/news/press-relizy/20679 and its PDF https://nationalbank.kz/file/download/139734) lists eight announcement dates and says that 4 of them will be based on a forecast round, but not which. The flag is UNKNOWN for each 2027 date in `config/forecast_rounds.json`; fill it in from an NBK source when one names them.
 - **2027 effective dates:** UNKNOWN until the NBK schedule table lists them. The release says only that decisions take effect from the first working day of the following week.
 - **Reality Check error analysis:** `outputs/forecast_scores.md` and `data/processed/forecast_scores.json` keep the placeholder "[FILL IN]" for the written analysis of the 4 December 2026 outcome; a person writes it.
+
+## Native-speaker review needed (D81)
+
+The Russian, Kazakh and Chinese text of the site was written by an AI assistant (Claude) and was not reviewed by a native speaker. Only two Kazakh terms were seen in a Kazakh-language title of the National Bank of Kazakhstan (nationalbank.kz, checked 2026-12-07): «базалық мөлшерлеме» (base rate) and «төмендету» (cut). The NBK has no Chinese site, so no Chinese term could be checked against an official source. Please check these phrases first (English source, then the current wording, in `src/site_lang_text.py`):
+
+- **Kazakh**
+  - "Hold" (the class): «Өзгеріссіз»; "a hold" in sentences: «өзгеріссіз қалдыру». Does the NBK say «сақтау» instead?
+  - "Frozen model": «Бекітілген модель» («бекітілген» may read as "approved").
+  - "holdout": «кейінге қалдырылған іріктеме».
+  - "Track record": «Болжамдар тарихы».
+  - "pp" (percentage points): «п.т.».
+  - "What-if on stated assumptions, not a forecast": «мәлімделген жорамалдарға негізделген «егер» сценарийі, болжам емес».
+  - "bootstrap interval": «бутстрап аралығы».
+  - "Red-team response": «Сынға жауап (red team)».
+  - "As-of view": «Күнге сай көрініс».
+- **Chinese**
+  - "Hold": 维持; "a hold" in sentences: 维持利率不变.
+  - "Decrease" / "Increase": 降息 / 加息 (were 下调 / 上调 on some pages).
+  - "Frozen model": 冻结模型.
+  - "holdout": 保留样本.
+  - "Track record": 预测记录.
+  - "pp": 个百分点.
+  - "NBK": 哈国央行 (a press short form; 哈萨克斯坦国家银行 in full).
+  - "Pressure score": 压力分数.
+  - "What-if": 情景推演.
+  - "bootstrap interval": 自助法区间.
+- **Russian (for a quick read)**
+  - "Hold": «Без изменений», with "(Hold)" at its first use on a page.
+  - "Frozen model": «Модель заморожена» as the label, «замороженная модель» in sentences.
+  - "Last decision: Hold at <rate>%" now reads «Последнее решение: Без изменений, ставка <rate> %». The class name keeps its capital letter because the same word is the label in the ring.

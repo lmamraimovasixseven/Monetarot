@@ -77,6 +77,47 @@ def test_translations_keep_every_number_and_every_placeholder():
     assert all("Claude" in v for v in UI["disclosure"]) and UI["en"]["banner"] == "This page is available in English only."
 
 
+# D81: the accepted Latin text inside a Russian, Kazakh or Chinese value: model, test and estimator names, product and
+# institution names, statistical symbols and English source titles quoted as published (see the glossary at the top of
+# src/site_lang_text.py). Anything else in Latin letters is English left untranslated.
+ACCEPTED_LATIN = {
+    "Monetarot", "GitHub", "JavaScript", "Render", "Claude", "AI", "BIS", "ECB", "LPR", "CSV", "STL", "VIF", "OLS", "RMSE",
+    "RPS", "LR", "HC0", "HC1", "FAIL", "argmax", "logit", "Diebold", "Mariano", "Holm", "White", "red", "team",
+    "p", "P", "r", "z", "L", "Y", "D15", "WS_CBPOL", "D.CN", "FM",
+}
+
+
+def _latin_words(text: str) -> list[str]:
+    text = re.sub(r"\{[snd]\d+\}|\{\d+\}|\[\[[^\]]+\]\]|https?://\S+", " ", text)
+    text = re.sub(r'"[^"]*"', " ", text)  # an English source title quoted as published
+    text = re.sub(r"\b(?:Central bank policy rates|ECB Data Portal)\b", " ", text)  # dataset names as their publishers write them
+    text = re.sub(r"\S*[/_]\S*|\S+\.(?:csv|json|kz|ru)\b|\b(?:[A-Z0-9]+\.){2,}[A-Z0-9]+\b", " ", text)  # file, series and site names
+    return [w for w in re.findall(r"[A-Za-z][A-Za-z0-9.]*", text) if w.rstrip(".") not in ACCEPTED_LATIN]
+
+
+def test_no_english_left_inside_the_translations_but_accepted_names_and_terms():
+    for table in (TEXT, JS_TEXT):
+        for english, row in table.items():
+            for code, text in zip(site_lang.OTHER, row):
+                assert not _latin_words(text), (code, english, _latin_words(text))
+    # The English term shown in brackets at its first use is an English pattern word, never a stray translation.
+    for english, row in TEXT.items():
+        for text in row:
+            assert all(re.search(r"[A-Za-z]", t) for t in re.findall(r"\[\[([^\]]+)\]\]", text)), english
+
+
+def test_russian_uses_the_glossary_terms():
+    """D81: Hold is «без изменений» with the English word in brackets at its first use, track record «история прогнозов»,
+    holdout «отложенная выборка»; the Chinese class words are 降息, 维持 and 加息."""
+    ru = {english: row[0] for english, row in TEXT.items()}
+    assert ru["Hold"] == "Без изменений" and "[[Hold]]" in ru["{s0} Hold {s1}"] and ru["Track record"] == "История прогнозов"
+    assert not any(re.search(r"\b[Сс]охранени[ея]\b(?! без изменений)|Всегда сохранять|^Итоги", v) for v in ru.values())
+    assert all("отложенн" in ru[k].lower() for k in TEXT if re.search(r"\bholdout\b", k, re.I) and "{s0} Holdout" not in k)
+    zh = [row[2] for table in (TEXT, JS_TEXT) for row in table.values()]
+    assert not any(re.search("上调|下调", v) for v in zh)
+    assert [TEXT[c][2] for c in ("Decrease", "Hold", "Increase")] == ["降息", "维持", "加息"]
+
+
 def test_no_wording_in_scope_is_left_without_a_translation():
     """After a change of wording (or a data update that changes a generated sentence) the new pattern stays English and
     is listed here; add it to src/site_lang_text.py (docs/site_lang.md).
@@ -192,8 +233,11 @@ def _serve():
     return server
 
 
-DIGITS = r"""() => Array.from(document.querySelectorAll('[data-i18n], [data-i18n-at]')).map(e => [e.textContent,
-  e.getAttribute('aria-label'), e.getAttribute('title'), e.getAttribute('data-tip')].map(t => (t && t.match(/\d+/g) || []).sort().join(',')).join('|'))"""
+# D81: a Chinese date writes its month as a numeral (2027年1月22日), the name of the month; it is read as year and day.
+DIGITS = r"""(zh) => Array.from(document.querySelectorAll('[data-i18n], [data-i18n-at]')).map(e => [e.textContent,
+  e.getAttribute('aria-label'), e.getAttribute('title'), e.getAttribute('data-tip')].map(t => {
+    var u = t && zh ? t.replace(/(\d{4})年\d{1,2}月(\d{1,2})日/g, '$1年$2日') : t;
+    return (u && u.match(/\d+/g) || []).sort().join(','); }).join('|'))"""
 ENGLISH_LEFT = r"""() => { var en = JSON.parse(document.getElementById('i18n-en').textContent), out = [];
   document.querySelectorAll(en.scope).forEach(function (r) { [r].concat(Array.from(r.querySelectorAll('*'))).forEach(function (x) {
     if (x.closest(en.skip) || x.hasAttribute('data-labels') || x.offsetParent === null) { return; }
@@ -234,7 +278,9 @@ def test_browser_switch_language_numbers_storage_keyboard_and_no_javascript():
                         page.click(f'.lang-switch [data-lang="{code}"]')
                         assert page.evaluate("() => document.documentElement.lang") == tags[code]
                         assert page.locator(f'.lang-switch [data-lang="{code}"]').get_attribute("aria-pressed") == "true"
-                        assert page.evaluate(DIGITS) == english, (name, code)  # every digit unchanged
+                        assert page.evaluate(DIGITS, code == "zh") == english, (name, code)  # every digit unchanged
+                        if code == "zh":  # D81: Chinese dates as 2027年1月22日, never with a month name in words
+                            assert not page.evaluate(r"() => /\d{4}年[一二三四五六七八九十]+月/.test(document.body.innerText)"), name
                         assert not page.evaluate(r"() => /\{[snd]\d+\}|\[\[/.test(document.body.innerText)"), (name, code)
                         assert page.evaluate("() => document.documentElement.scrollWidth - document.documentElement.clientWidth") <= 0
                         assert page.locator("#lang-note").inner_text() == d[code]["ui"]["disclosure"]

@@ -498,12 +498,13 @@ def test_browser_menu_chips_and_ring_label_fit_in_every_language_at_1280_and_360
     handler.log_message = lambda *a, **k: None
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    measure = """() => {
+    measure = r"""() => {
       const links = [...document.querySelectorAll('header nav a')].map(a => a.getBoundingClientRect());
       const gaps = links.slice(1).map((b, i) => Math.abs(b.top - links[i].top) < 2 ? b.left - links[i].right : null).filter(g => g !== null);
       const chips = [...document.querySelectorAll('.hero-chips li')].map(li => li.getBoundingClientRect().height);
       const c = document.querySelector('.hr-class');
-      return {gaps, chips, label: [c.getBoundingClientRect().height, parseFloat(getComputedStyle(c).lineHeight) || parseFloat(getComputedStyle(c).fontSize)]};
+      return {gaps, chips, label: [c.getBoundingClientRect().height, parseFloat(getComputedStyle(c).lineHeight) || parseFloat(getComputedStyle(c).fontSize),
+               c.textContent.trim().split(/\s+/).length, c.scrollWidth <= c.parentElement.clientWidth]};
     }"""
     try:
         with sync_api.sync_playwright() as playwright:
@@ -519,8 +520,9 @@ def test_browser_menu_chips_and_ring_label_fit_in_every_language_at_1280_and_360
                     page.locator(f'.lang-switch [data-lang="{lang}"]').click()
                     m = page.evaluate(measure)
                     assert min(m["gaps"]) >= english_gap, (width, lang, "no tighter than the English menu")
-                    height, line = m["label"]
-                    assert height <= 1.5 * line, (width, lang, "the class in the ring stays on one line")
+                    height, line, words, fits = m["label"]
+                    # D81: no word of the class in the ring is broken (a two-word class such as «Без изменений» takes two lines)
+                    assert fits and round(height / line) <= words, (width, lang, "no word broken in the ring")
                     if width == 1280:
                         assert max(m["chips"]) - min(m["chips"]) < 1, (lang, "every chip on one line")
                 page.close()
