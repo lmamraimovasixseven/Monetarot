@@ -108,3 +108,16 @@ def test_hero_actions_lead_to_sections_of_the_page():
     assert [label for _, label in links] == ["See the forecast", "How it works"]
     for anchor, _ in links:
         assert f'id="{anchor}"' in HOME, anchor
+
+
+def test_hero_styles_use_tokens_only_and_two_accent_colours():
+    """D72: past the hero token block, the hero rules name colours only through tokens; two new accent colours at most."""
+    css = (SITE / "assets" / "style.css").read_text(encoding="utf-8")
+    hero_css = css[css.index("/* D71:"):]
+    tokens = re.findall(r":root \{(.*?)\}", hero_css, re.S)
+    assert len(tokens) == 1
+    literals = re.findall(r"oklch\(|#[0-9A-Fa-f]{3,8}\b|rgba?\(|hsla?\(", tokens[0])
+    assert len(literals) <= 2, literals  # the glow and the signal accents
+    rules = re.sub(r":root \{.*?\}", "", hero_css, count=1, flags=re.S)
+    assert not re.search(r"oklch\(|#[0-9A-Fa-f]{3,8}\b|rgba?\(|hsla?\(|font-family:(?!\s*var\()", rules)
+    assert "transition: all" not in rules and not re.search(r"transition:[^;]*\b(width|height|top|left)\b", rules)

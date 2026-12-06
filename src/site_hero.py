@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DECISIONS = ROOT / "data" / "processed" / "nbk_decisions_clean.csv"
 FORECAST_LOG = ROOT / "docs" / "forecast_log.csv"
 CLASSES = ["Decrease", "Hold", "Increase"]  # order of p_decrease, p_hold, p_increase in docs/forecast_log.csv
-TONE = {"Increase": "tone-increase", "Hold": "tone-hold-grey", "Decrease": "tone-decrease"}
+TONE = {"Increase": "tone-increase", "Hold": "tone-hold", "Decrease": "tone-decrease"}  # the hues of the ring (--class-*)
 SUBTITLE = "A pressure monitor for the National Bank of Kazakhstan base rate"
 
 
