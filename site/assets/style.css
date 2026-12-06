@@ -534,7 +534,7 @@ html.motion-on.motion-paused .ring-tick, html.motion-on.motion-paused .mo-orbit,
 .lang-switch .pill { min-height: 36px; min-width: 40px; padding: 2px 8px; font-size: var(--text-xs); }
 .lang-banner[hidden] { display: none; }
 .lang-note { margin: 8px 0 0; font-size: var(--text-xs); color: var(--color-muted); }
-html[lang="ru"] { --font-display: "Arial Narrow", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; --font-body: Georgia, "Times New Roman", "PT Serif", serif; }
+html[lang="ru"] { --font-display: "Segoe UI", Roboto, "Noto Sans", "PT Sans", Arial, sans-serif; --font-body: Georgia, "Times New Roman", "PT Serif", serif; }  /* D80: one sans for header, buttons and headings (was Arial Narrow) */
 /* The Kazakh-only Cyrillic letters are missing from Arial Narrow and Georgia: fonts that carry them. */
 html[lang="kk"] { --font-display: "Segoe UI", Roboto, "Noto Sans", "PT Sans", Arial, sans-serif; --font-body: "Times New Roman", "PT Serif", "Noto Serif", serif; }
 html[lang="zh-Hans"] { --font-display: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif; --font-body: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif; --tracking-display: 0; }
@@ -646,7 +646,7 @@ html:not([lang="en"]) .hr-class { font-size: clamp(1rem, 0.8vw + 0.85rem, 1.5rem
 .hero-cue-mark { width: 18px; height: 18px; background: currentColor; -webkit-mask: var(--mask-down) center / contain no-repeat; mask: var(--mask-down) center / contain no-repeat; }
 /* D77: one row of top links on wide screens; an even grid of six columns where they do not fit (D77). */
 @media (min-width: 40rem) { header nav { display: grid; grid-template-columns: repeat(6, minmax(0, max-content)); justify-content: space-between; column-gap: 8px; } }
-@media (min-width: 72rem) { html:not([lang="kk"]) header nav { display: flex; } }
+@media (min-width: 72rem) { html:not([lang="kk"]):not([lang="ru"]) header nav { display: flex; } }
 /* D78: the card hub of the home page; each card is one link. The arrow shows on hover and focus, always on touch screens and below 900 px. */
 .hub { margin: 0 0 48px; }
 .hub-title { margin: 0 0 16px; }
@@ -705,3 +705,10 @@ nav.onpage[data-side] a[aria-current="true"] { border-bottom: 0; border-left-col
   .page-main { min-width: 0; }
 }
 @media print { .page-bar, .skip-link, nav.onpage[data-side] { display: none !important; } }
+/* D80: Russian and Kazakh top links in an even grid of two rows with room between them; the chips of the opening screen on one line
+   where there is room (the side column takes the width of its longest chip), balanced lines on phones. */
+@media (min-width: 40rem) { html:is([lang="ru"], [lang="kk"]) header nav { column-gap: 24px; row-gap: 2px; } }
+.hero-chips li { text-wrap: balance; }
+@media (min-width: 48rem) { .hero-chips li { white-space: nowrap; } }
+@media (min-width: 72rem) { .hero-grid { grid-template-columns: minmax(0, 1.6fr) minmax(0, 20rem) minmax(max-content, 1fr); } }
+html:is([lang="ru"], [lang="kk"]) .hr-class { font-size: clamp(0.95rem, 0.5vw + 0.8rem, 1.2rem); overflow-wrap: normal; }

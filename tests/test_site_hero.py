@@ -475,3 +475,55 @@ def test_browser_hub_keyboard_order_enter_and_arrow():
             browser.close()
     finally:
         server.shutdown()
+
+
+# ----------------------------------------------------------------------------- D80: header, chips and fonts in every language
+
+def test_russian_uses_the_kazakh_sans_for_header_and_buttons_and_both_get_the_two_row_menu():
+    css = (SITE / "assets" / "style.css").read_text(encoding="utf-8")
+    display = {lang: re.search(rf'html\[lang="{lang}"\] \{{ --font-display: ([^;]+);', css).group(1) for lang in ("ru", "kk")}
+    assert display["ru"] == display["kk"], "one sans for Russian and Kazakh headings, menu and buttons"
+    assert 'html:not([lang="kk"]):not([lang="ru"]) header nav { display: flex; }' in css
+
+
+def test_browser_menu_chips_and_ring_label_fit_in_every_language_at_1280_and_360_px():
+    import functools
+    import http.server
+    import threading
+
+    import pytest
+
+    sync_api = pytest.importorskip("playwright.sync_api")
+    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(SITE))
+    handler.log_message = lambda *a, **k: None
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    measure = """() => {
+      const links = [...document.querySelectorAll('header nav a')].map(a => a.getBoundingClientRect());
+      const gaps = links.slice(1).map((b, i) => Math.abs(b.top - links[i].top) < 2 ? b.left - links[i].right : null).filter(g => g !== null);
+      const chips = [...document.querySelectorAll('.hero-chips li')].map(li => li.getBoundingClientRect().height);
+      const c = document.querySelector('.hr-class');
+      return {gaps, chips, label: [c.getBoundingClientRect().height, parseFloat(getComputedStyle(c).lineHeight) || parseFloat(getComputedStyle(c).fontSize)]};
+    }"""
+    try:
+        with sync_api.sync_playwright() as playwright:
+            try:
+                browser = playwright.chromium.launch(channel="chrome")
+            except Exception as exc:  # noqa: BLE001
+                pytest.skip(f"no local Chrome for Playwright: {exc}")
+            for width in (1280, 360):
+                page = browser.new_page(viewport={"width": width, "height": 800})
+                page.goto(f"http://127.0.0.1:{server.server_port}/index.html", wait_until="load")
+                english_gap = min(page.evaluate(measure)["gaps"])
+                for lang in ("ru", "kk", "zh"):
+                    page.locator(f'.lang-switch [data-lang="{lang}"]').click()
+                    m = page.evaluate(measure)
+                    assert min(m["gaps"]) >= english_gap, (width, lang, "no tighter than the English menu")
+                    height, line = m["label"]
+                    assert height <= 1.5 * line, (width, lang, "the class in the ring stays on one line")
+                    if width == 1280:
+                        assert max(m["chips"]) - min(m["chips"]) < 1, (lang, "every chip on one line")
+                page.close()
+            browser.close()
+    finally:
+        server.shutdown()
