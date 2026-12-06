@@ -121,3 +121,90 @@ def test_hero_styles_use_tokens_only_and_two_accent_colours():
     rules = re.sub(r":root \{.*?\}", "", hero_css, count=1, flags=re.S)
     assert not re.search(r"oklch\(|#[0-9A-Fa-f]{3,8}\b|rgba?\(|hsla?\(|font-family:(?!\s*var\()", rules)
     assert "transition: all" not in rules and not re.search(r"transition:[^;]*\b(width|height|top|left)\b", rules)
+
+
+# ----------------------------------------------------------------------------- D73: motion
+
+def _hero_css() -> str:
+    css = (SITE / "assets" / "style.css").read_text(encoding="utf-8")
+    return css[css.index("/* D71:"):]
+
+
+def test_hero_motion_is_slow_pausable_and_off_under_reduced_motion():
+    css = _hero_css()
+    turning = re.findall(r"(html\.motion-on (\.hr-[\w-]+)) \{ animation: mo-turn (\d+)s linear infinite; \}", css)
+    assert {name for _, name, _ in turning} == {".hr-ticks", ".hr-orbit", ".hr-sweep"}
+    assert all(60 <= int(seconds) <= 100 for *_, seconds in turning)
+    paused = " ".join(sel for sel, body in re.findall(r"([^{}]+)\{([^{}]*)\}", css) if "animation-play-state: paused" in body)
+    assert all(f"html.motion-on.motion-paused {name}" in paused for _, name, _ in turning)
+    # The entrance runs once (about 800 ms) only when the reader has not asked for reduced motion, and a paused scene drops it.
+    entrance = css.split("@media (prefers-reduced-motion: no-preference) {", 1)[1].split("\n}", 1)[0]
+    assert "hero-rise 0.8s" in entrance and "infinite" not in entrance
+    assert "html.motion-paused :is(.hero-head, .hero-dial, .hero-side, .hero-text, .hr-prob) { animation: none; }" in css
+    assert re.search(r"@media \(prefers-reduced-motion: reduce\) \{ html:not\(\.motion-user\) \.hero-glow \{ display: none; \} \}", css)
+    app = (ROOT / "src" / "site_assets" / "app.js").read_text(encoding="utf-8")
+    block = app.split("/* D73.", 1)[1].split("/* D64.", 1)[0]
+    assert '"(hover: hover) and (pointer: fine)"' in block and 'classList.contains("motion-paused")' in block
+    assert not re.search(r"\bfetch\(|XMLHttpRequest|sendBeacon|localStorage|innerHTML|textContent", block)
+
+
+def test_browser_hero_motion_pause_reduced_motion_and_pointer_glow():
+    """Playwright with a local Chrome (skipped where none is installed)."""
+    import functools
+    import http.server
+    import threading
+
+    import pytest
+
+    sync_api = pytest.importorskip("playwright.sync_api")
+    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(SITE))
+    handler.log_message = lambda *a, **k: None
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    url = f"http://127.0.0.1:{server.server_port}/index.html"
+    style = "([s, p]) => getComputedStyle(document.querySelector(s))[p]"
+    try:
+        with sync_api.sync_playwright() as playwright:
+            try:
+                browser = playwright.chromium.launch(channel="chrome")
+            except Exception as exc:  # noqa: BLE001
+                pytest.skip(f"no local Chrome for Playwright: {exc}")
+            page = browser.new_page(viewport={"width": 1280, "height": 800})
+            errors = []
+            page.on("pageerror", lambda e: errors.append(str(e)))
+            page.goto(url, wait_until="load")
+            page.wait_for_timeout(1400)
+            assert page.evaluate(style, [".hr-ticks", "animationName"]) == "mo-turn"
+            assert page.evaluate(style, [".hr-ticks", "animationPlayState"]) == "running"
+            assert page.evaluate(style, [".hero-head", "opacity"]) == "1"  # the entrance has ended visible
+            # The headline, the subtitle and the first action are on the first screen at 1280 x 800.
+            for selector in (".hero-title", ".hero-sub", ".hero-btn-main", ".hero-ring"):
+                box = page.locator(selector).bounding_box()
+                assert box and box["y"] + box["height"] <= 800, selector
+            page.mouse.move(400, 500)
+            page.mouse.move(420, 520)
+            page.wait_for_timeout(600)
+            assert page.evaluate(style, [".hero-glow", "opacity"]) == "1"
+            page.locator(".motion-toggle").click()
+            assert page.evaluate(style, [".hr-ticks", "animationPlayState"]) == "paused"
+            page.mouse.move(420, 520)
+            page.wait_for_timeout(600)  # the glow fades out (0.4 s) and stays out while paused
+            assert page.evaluate(style, [".hero-glow", "opacity"]) == "0"
+            for _ in range(60):  # keyboard focus, as a reader moves with Tab
+                page.keyboard.press("Tab")
+                if page.evaluate("() => document.activeElement.classList.contains('hero-btn-main')"):
+                    break
+            assert page.evaluate(style, [".hero-btn-main", "outlineStyle"]) == "solid"
+            assert not errors, errors
+            page.close()
+            page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
+            page.goto(url, wait_until="load")
+            page.wait_for_timeout(300)
+            assert page.evaluate(style, [".hr-ticks", "animationName"]) == "none"
+            assert page.evaluate(style, [".hero-head", "animationName"]) == "none"
+            assert page.evaluate(style, [".hero-head", "opacity"]) == "1"
+            assert page.evaluate(style, [".hero-glow", "display"]) == "none"
+            page.close()
+            browser.close()
+    finally:
+        server.shutdown()

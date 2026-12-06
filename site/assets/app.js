@@ -758,6 +758,28 @@ function sourceRow(index, id) {
     });
   }
 
+  /* D73. Opening screen: a soft glow follows the pointer over the hero, on desktop only (a fine pointer that can hover) and
+     only while motion plays (html.motion-on without html.motion-paused). It moves one decorative element with a transform;
+     it reads and writes no number, stores and sends nothing. */
+  var heroBox = byId("hero"), heroGlow = heroBox ? heroBox.querySelector(".hero-glow") : null;
+  if (heroGlow && window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    var glowFrame = 0, glowX = 0, glowY = 0;
+    var glowLive = function () { return docEl.classList.contains("motion-on") && !docEl.classList.contains("motion-paused"); };
+    heroBox.addEventListener("pointermove", function (e) {
+      if (!glowLive()) { heroGlow.style.opacity = ""; return; }
+      var box = heroBox.getBoundingClientRect();
+      glowX = e.clientX - box.left; glowY = e.clientY - box.top;
+      if (!glowFrame) {
+        glowFrame = window.requestAnimationFrame(function () {
+          glowFrame = 0;
+          heroGlow.style.transform = "translate(" + glowX.toFixed(0) + "px, " + glowY.toFixed(0) + "px)";
+          heroGlow.style.opacity = "1";
+        });
+      }
+    });
+    heroBox.addEventListener("pointerleave", function () { heroGlow.style.opacity = ""; });
+  }
+
   /* D64. Scenario lab (home page, step 5): six sliders; the probabilities come from orderedProbabilities above, the formula
      of src/model.py, with the stored slopes and cutpoints of model-json. A what-if on stated assumptions, not a forecast:
      this block writes no number anywhere but its own readout, the dashed needle and the inner ring, and it stores and sends

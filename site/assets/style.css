@@ -645,3 +645,24 @@ body:has(#hero) > header :focus-visible { outline-color: var(--hero-signal); }
 @media (min-width: 60rem) and (min-height: 40rem) {
   .hero { min-height: calc(100svh - 9.5rem); display: flex; flex-direction: column; justify-content: center; }
 }
+/* D73: motion of the opening screen. The scene rises in once (about 800 ms, CSS only, so it needs no script and the content
+   ends visible); under prefers-reduced-motion it does not move at all, and a paused scene drops it. The tick scale, the
+   orbit and the radar wedge turn slowly (100 s, 80 s, 60 s) only under html.motion-on, set by app.js, and freeze under the
+   header Pause button. The glow follows the pointer on desktop only while motion plays (app.js, D73). */
+@keyframes hero-rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes hero-ring-in { from { opacity: 0; transform: rotate(-30deg) scale(0.94); } }
+@media (prefers-reduced-motion: no-preference) {
+  .hero-head, .hero-dial, .hero-side, .hero-text { animation: hero-rise 0.8s var(--ease-out) both; }
+  .hero-dial { animation-delay: 0.12s; }
+  .hero-side, .hero-text { animation-delay: 0.24s; }
+  .hr-prob { animation: hero-ring-in 1.1s var(--ease-out) 0.2s both; }
+}
+html.motion-paused :is(.hero-head, .hero-dial, .hero-side, .hero-text, .hr-prob) { animation: none; }
+.hero-glow { transition: opacity 0.4s var(--ease-out), transform 0.3s var(--ease-out); will-change: transform; }
+html.motion-on .hr-ticks { animation: mo-turn 100s linear infinite; }
+html.motion-on .hr-orbit { animation: mo-turn 80s linear infinite; }
+html.motion-on .hr-sweep { animation: mo-turn 60s linear infinite; }
+html.motion-on.motion-paused .hr-ticks, html.motion-on.motion-paused .hr-orbit, html.motion-on.motion-paused .hr-sweep { animation-play-state: paused; }
+html:not(.motion-on) .hero-glow, html.motion-paused .hero-glow { opacity: 0 !important; }
+@media (prefers-reduced-motion: reduce) { html:not(.motion-user) .hero-glow { display: none; } }
+@media print { .hero-glow { display: none; } .hero, .hero * { animation: none !important; } }
