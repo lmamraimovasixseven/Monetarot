@@ -664,6 +664,42 @@ DYNAMIC_BY_PAGE = {"corridor.html": {
         ("ожидается (решение {d0}); остался день: {n0} (по часам вашего браузера)", "күтілуде ({d0} шешімі); {n0} күн қалды (браузеріңіз бойынша есептелген)"),
     "pending (decision on {d0}); the date has passed and the outcome is not in the data yet":
         ("ожидается (решение {d0}); дата прошла, а исхода в данных ещё нет", "күтілуде ({d0} шешімі); күні өтті, бірақ нәтиже деректерде әлі жоқ"),
+}, "index.html": {
+    # D85: what app.js writes on the home page after load (cost-ratio sentence, date-slider readout, tooltips of the
+    # probability rows, the overlay caption, the what-if band); the whole home page is now translated.
+    "Threshold p* = {n0}; P(cut) = {n1} → do not extend duration.":
+        ("Порог p* = {n0}; P(снижение) = {n1} → не увеличивать дюрацию.", "Шек p* = {n0}; P(төмендету) = {n1} → дюрацияны ұзартпау."),
+    "Threshold p* = {n0}; P(cut) = {n1} → extend duration.":
+        ("Порог p* = {n0}; P(снижение) = {n1} → увеличить дюрацию.", "Шек p* = {n0}; P(төмендету) = {n1} → дюрацияны ұзарту."),
+    "Decision:": ("Решение:", "Шешім:"),
+    "{s0}{d0}": ("{s0}{d0}", "{s0}{d0}"),
+    "Score:": ("Индекс:", "Индекс:"),
+    "The NBK decided:": ("Решение НБК:", "ҚРҰБ шешімі:"),
+    "Sample:": ("Выборка:", "Іріктеме:"),
+    "Model probabilities:": ("Вероятности модели:", "Модель ықтималдықтары:"),
+    "{s0}cut": ("{s0}снижение", "{s0}төмендету"),
+    "{s0}hold": ("{s0}без изменений", "{s0}өзгеріссіз"),
+    "{s0}hike": ("{s0}повышение", "{s0}көтеру"),
+    "{s0}holdout (out of sample)": ("{s0}отложенная выборка (вне выборки)", "{s0}кейінге қалдырылған іріктеме (іріктемеден тыс)"),
+    "{s0}in-sample fit": ("{s0}подгонка на обучающей выборке", "{s0}іріктеме ішіндегі бағалау"),
+    "{s0}cut {s1}, hold {s2}, hike {s3}":
+        ("{s0}снижение {s1}, без изменений {s2}, повышение {s3}", "{s0}төмендету {s1}, өзгеріссіз {s2}, көтеру {s3}"),
+    "{s0}{s1} to {s2}": ("{s0}от {s1} до {s2}", "{s0}{s1} бастап {s2} дейін"),
+    "{n0}% band of the score:": ("{n0}% диапазон индекса:", "Индекстің {n0}% диапазоны:"),
+    "Model probabilities and {n0}% band:": ("Вероятности модели и {n0}% диапазон:", "Модель ықтималдықтары және {n0}% диапазон:"),
+    "{s0}not stored for this date": ("{s0}для этой даты не сохранены", "{s0}бұл күн үшін сақталмаған"),
+    "The date slider could not read its data; the chart above shows every decision.":
+        ("Ползунок дат не смог прочитать данные; на графике выше показаны все решения.",
+         "Күн жүгірткісі деректерін оқи алмады; жоғарыдағы графикте барлық шешімдер көрсетілген."),
+    "Overlay: filled bars are round {n0}, outlined bars are round {n1}.":
+        ("Наложение: закрашенные столбцы — раунд {n0}, контурные — раунд {n1}.",
+         "Үстіне салу: толтырылған бағандар — {n0}-раунд, контурлы бағандар — {n1}-раунд."),
+    "Increase: {n0}% ({n1}% CI {n2}%–{n3}%)": ("Повышение: {n0}% ({n1}% ДИ {n2}%–{n3}%)", "Көтеру: {n0}% ({n1}% СА {n2}%–{n3}%)"),
+    "Hold: {n0}% ({n1}% CI {n2}%–{n3}%)": ("Без изменений: {n0}% ({n1}% ДИ {n2}%–{n3}%)", "Өзгеріссіз: {n0}% ({n1}% СА {n2}%–{n3}%)"),
+    "Decrease: {n0}% ({n1}% CI {n2}%–{n3}%)": ("Снижение: {n0}% ({n1}% ДИ {n2}%–{n3}%)", "Төмендету: {n0}% ({n1}% СА {n2}%–{n3}%)"),
+    **{f"{{n0}}% delta-method band: [{a}{{n1}}, {b}{{n2}}]":
+       (f"{{n0}}% диапазон по дельта-методу: [{a}{{n1}}, {b}{{n2}}]", f"Дельта-әдіс бойынша {{n0}}% диапазон: [{a}{{n1}}, {b}{{n2}}]")
+       for a in ("-", "+", "") for b in ("-", "+", "")},
 }}
 TEXT.update(DYNAMIC)
 for _rows in DYNAMIC_BY_PAGE.values():
@@ -861,3 +897,9 @@ from src.site_lang_text_pages import PAGES_TEXT  # noqa: E402
 
 assert not set(PAGES_TEXT) & set(TEXT), sorted(set(PAGES_TEXT) & set(TEXT))
 TEXT.update(PAGES_TEXT)
+
+# D85: shown at the top of the page, in the chosen language, when its language file cannot be loaded; the page stays
+# English. Carried in the English dictionary, because the language file itself is what is missing.
+LOAD_FAILED = {"en": "The translation could not be loaded; the page stays in English.",
+               "ru": "Не удалось загрузить перевод; страница остаётся на английском.",
+               "kk": "Аударма жүктелмеді; бет ағылшын тілінде қалады."}

@@ -222,8 +222,7 @@ def test_every_hero_wording_has_every_language_on_the_page():
     found = {pattern for element, _kind, pattern, offset in site_lang.candidates(page, "index.html")
              if start <= offset + element.start < end}
     assert {"Next decision: {d0}", "See the forecast", "How it works", site_hero.SUBTITLE} <= found
-    dictionaries = {code: json.loads(re.search(rf'<script type="application/json" id="i18n-{code}">(.*?)</script>', page, re.S).group(1))
-                    for code in site_lang.CODES}
+    dictionaries = site_lang.read_dictionaries(ROOT / "site", "index.html")  # D85: English inline, the others in lang/
     for pattern in found:
         assert pattern in TEXT and all(v.strip() for v in TEXT[pattern]), pattern  # Russian, Kazakh
         assert all(site_lang.key_of(pattern) in dictionaries[code]["keys"] for code in site_lang.OTHER), pattern
@@ -300,6 +299,7 @@ def test_browser_hero_at_360px_is_one_column_without_horizontal_scroll():
                 page.goto(f"http://127.0.0.1:{server.server_port}/index.html", wait_until="load")
                 if lang != "en":
                     page.locator(f'.lang-switch [data-lang="{lang}"]').click()
+                    page.wait_for_function("(t) => document.documentElement.lang === t", arg={c: t for c, *_, t in site_lang.LANGS}[lang])  # D85: the file loads after the click
                 assert page.evaluate("() => document.documentElement.scrollWidth <= document.documentElement.clientWidth"), lang
                 assert page.evaluate("() => getComputedStyle(document.querySelector('#hero')).minHeight") in ("auto", "0px")
                 boxes = [page.locator(s).bounding_box() for s in (".hero-head", ".hero-dial", ".hero-side")]
@@ -403,8 +403,7 @@ def test_every_hub_wording_has_every_language_on_the_page():
     found = {pattern for element, _kind, pattern, offset in site_lang.candidates(HOME, "index.html")
              if start <= offset + element.start < end}
     assert {title for title, _ in site_hero.HUB} | {"Overview"} <= found
-    dictionaries = {code: json.loads(re.search(rf'<script type="application/json" id="i18n-{code}">(.*?)</script>', HOME, re.S).group(1))
-                    for code in site_lang.CODES}
+    dictionaries = site_lang.read_dictionaries(ROOT / "site", "index.html")  # D85: English inline, the others in lang/
     for pattern in found:
         assert pattern in TEXT and all(v.strip() for v in TEXT[pattern]), pattern
         assert all(site_lang.key_of(pattern) in dictionaries[code]["keys"] for code in site_lang.OTHER), pattern
@@ -518,6 +517,7 @@ def test_browser_menu_chips_and_ring_label_fit_in_every_language_at_1280_and_360
                 english_gap = min(page.evaluate(measure)["gaps"])
                 for lang in site_lang.OTHER:  # D84: Russian, Kazakh
                     page.locator(f'.lang-switch [data-lang="{lang}"]').click()
+                    page.wait_for_function("(t) => document.documentElement.lang === t", arg={c: t for c, *_, t in site_lang.LANGS}[lang])  # D85: the file loads after the click
                     m = page.evaluate(measure)
                     assert min(m["gaps"]) >= english_gap, (width, lang, "no tighter than the English menu")
                     height, line, words, fits = m["label"]

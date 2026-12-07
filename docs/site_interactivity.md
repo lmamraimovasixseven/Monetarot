@@ -10,7 +10,7 @@ Two features of the static site in `site/`. Both use plain JavaScript and SVG, l
 | Styles | `src/site_assets/style.css` | The section "Clickable numbers and the source window (D54)" and "Date slider under the track-record chart (D54)". The colours are the existing palette variables. |
 | Source index | `src/site_build.py`: `Ledger.page_used`, `write_source_index`, `source_index_name`, `build` | For each page, the ledger ids that the page uses are written to `site/data/sources-<page>.json`. Each file has `fields`, a table of `strings` (each repeated text stored once) and `ids` (id → indexes into `strings`, in the order of `fields`). `build` also adds `assets/app.js` to every page that has a `data-ledger` number. |
 | Slider markup | `src/site_dashboard.py`: `svg_track_record`, `track_slider` | `svg_track_record` adds a hidden cursor line to the chart. `track_slider` writes the hidden slider block and a JSON block (`id="track-json"`) with the dates, scores, actual decisions, the holdout start, and the probabilities and 95% band stored for the latest decision. |
-| Budget | `config/site_budget.json` | The home-page size before D54 and the allowed growth (15 KB). |
+| Budget | `config/site_budget.json` | The home-page size before D54 and the allowed growth (15 KB), for the English view; `language_view_limit_bytes` for each language view, the page plus its language file (D85). |
 | Tests | `tests/test_site_interactivity.py` | Index coverage, values equal to the ledger, no external resources, no Cyrillic, size budget, slider logic (JS), and a browser test (Playwright, skipped without a local Chrome). |
 
 ## How it works

@@ -17,10 +17,12 @@ banner any more (`BANNER_PAGES` is empty). Russian data titles and navigation pa
 their original Russian wording (docs/facts_to_fill.csv); English quotations of sources stay in English after a lead-in
 («Цитата:», «Дәйексөз:»), and English source titles stay quoted.
 
-**Home page:** the earlier translated blocks (`SCOPE_HOME`): navigation and headers, the opening screen and the card hub,
-the answer panel, figure captions and chart labels, the motion elements (D63), the Scenario lab (D64), buttons, labels,
-the glossary tips and the step-6 limits. The rest of its body stays English, because translating the whole home page
-does not fit its size budget (config/site_budget.json); `outputs/i18n_audit.md` measures the overflow and lists that text.
+**Home page (D85):** the whole body, like every other page, including the text app.js writes after load (the
+cost-ratio sentence, the date-slider readout, the tooltips of the probability rows, the overlay caption and the what-if
+band). This fits because the Russian and Kazakh dictionaries left the page (see "Delivery" below): the English view stays
+within the budget of config/site_budget.json, and each language view (page, style.css, app.js and its language file)
+within `language_view_limit_bytes`, the hard limit of the home page. `site/build_report.json` reports both
+(`index_bytes_with_assets`, `index_bytes_by_language`); `outputs/i18n_audit.md` repeats the largest language view.
 
 The selectors are `SCOPE_BODY`, `SCOPE_HOME`, `SCOPE_BY_PAGE`, `SKIP_IDS`, `SKIP_CLASSES` and `SKIP_TAGS` in
 `src/site_lang.py`; an element with `translate="no"` is kept verbatim.
@@ -45,8 +47,11 @@ Every digit on screen is the same in every language.
 1. **Build.** `python run.py site` writes each page as before, then `site_lang.localize` adds two things.
    - **The switch.** Three buttons in the header: `EN`, `RU`, `KK`. Each has its own name as `aria-label` and `title`
      (English, Русский, Қазақша) and a `lang` attribute. The switch starts hidden.
-   - **Three dictionaries.** One JSON dictionary per language, in `<script type="application/json" id="i18n-en|ru|kk">`
-     blocks at the start of `<body>`.
+   - **The English dictionary** (selectors, attribute names, the names of the language files and the notice for a
+     failed load) in `<script type="application/json" id="i18n-en">` at the start of `<body>`.
+   - **One language file per page and language** (D85): `site/lang/<page>.ru.js` and `site/lang/<page>.kk.js`. Each holds
+     only `window.MONETAROT_I18N["ru"] = {…};` with that page's dictionary (`site_lang.lang_script`;
+     `site_lang.read_lang_script` refuses anything else).
 
    No existing tag changes, and the English text is not copied into the dictionaries.
 2. **Patterns.** The English pattern of an element is its own text with:
@@ -67,9 +72,18 @@ Every digit on screen is the same in every language.
    - Text that older page code writes later, such as "Read more", "Step 3 of 7" or the corridor what-if sentence, is
      translated when it appears if its pattern is in the dictionary (`DYNAMIC`, `DYNAMIC_BY_PAGE`).
    - The D63 and D64 blocks write their own strings through `T()` (`JS_TEXT`).
-5. **The choice** is kept in `localStorage` (`monetarot-lang`) inside try/catch; with storage blocked, the switch works on
-   the page. `<html lang>` becomes `en`, `ru` or `kk`.
-6. **Fonts.** No font files are added.
+5. **Delivery (D85).** When the reader picks RU or KK (button or the kept choice), app.js adds a `<script src>` tag for
+   that page's language file; a script tag, not `fetch`, so it works from `file://` and from GitHub Pages alike. The page
+   stays English until the file has loaded, and then switches only if that language is still the one asked for. If the
+   file cannot be loaded, the page stays English, the EN button stays pressed and a short notice in the chosen language
+   (`LOAD_FAILED` in `src/site_lang_text.py`) appears at the top. Per-page files were chosen over one shared file per
+   language: a shared file holds every page's strings and, measured at D85, pushed the home page's language view past
+   `language_view_limit_bytes`, while per-page files keep it within; per-page files are larger in total over all pages
+   (strings shared by several pages are repeated), but a reader only loads the file of the page they open. The site
+   has no language in its URL or hash; the "keys" are the pattern keys of step 3, unchanged.
+6. **The choice** is kept in `localStorage` (`monetarot-lang`) inside try/catch; with storage blocked, the switch works on
+   the page. `<html lang>` becomes `en`, `ru` or `kk`. A kept choice the site does not offer opens English.
+7. **Fonts.** No font files are added.
    - Russian uses system fonts with Cyrillic.
    - Kazakh uses Segoe UI or Roboto for headings and Times New Roman or PT Serif for text, because Arial Narrow and Georgia
      lack the Kazakh letters.
@@ -120,9 +134,11 @@ and also on any Chinese text (D84: none is offered), outside the dictionaries an
 - **Older page code.** Text written by the older page code that is not in the dictionary stays English. This covers:
   - the source window of the ledger numbers;
   - the round-date messages and the countdown;
-  - the track-record readout;
   - chart tooltips built from page text (they mix languages);
   - the sort buttons of data tables.
+- **Screen-reader value of the date slider.** Its `aria-valuetext` ("<date>: score …, NBK decision …, …") is
+  written by app.js in English and is not among the translated attributes, so a screen reader reads it in English in
+  every language; the visible readout is translated.
 - **Pipeline ring.** Its two-line node labels are translated one line at a time in the English word order, so the Russian
   "Evidence ledger" node reads "Доказательства (реестр)".
 - **Kazakh dates** are written "2026 жылғы 4 желтоқсан" without a case ending; in running text a locative or genitive

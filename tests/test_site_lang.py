@@ -28,9 +28,8 @@ FOREIGN = "[Ѐ-ӿ　-〿㐀-鿿豈-﫿＀-￯]"
 
 
 def _dicts(page: str) -> dict[str, dict]:
-    text = (SITE / page).read_text(encoding="utf-8")
-    return {code: json.loads(re.search(rf'<script type="application/json" id="i18n-{code}">(.*?)</script>', text, re.S).group(1))
-            for code in site_lang.CODES}
+    # D85: English is inline in the page, every other language in its file lang/<page>.<code>.js.
+    return site_lang.read_dictionaries(SITE, page)
 
 
 def test_every_key_exists_in_every_language_and_none_is_empty():
@@ -222,6 +221,12 @@ def test_cyrillic_or_chinese_outside_the_dictionaries_still_fails():
     site_lang.assert_english_outside_dictionaries("index.html", text)
 
 
+def _pick(page, code: str) -> None:
+    """Click a language button and wait until the language is applied (D85: its file is added after the click)."""
+    page.click(f'.lang-switch [data-lang="{code}"]')
+    page.wait_for_function("(t) => document.documentElement.lang === t", arg={c: t for c, *_, t in site_lang.LANGS}[code])
+
+
 def _serve():
     handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(SITE))
     handler.log_message = lambda *a, **k: None
@@ -265,12 +270,12 @@ def test_browser_switch_language_numbers_storage_keyboard_and_no_javascript():
                     switch = page.locator(".lang-switch")
                     assert switch.is_visible() and page.evaluate("() => document.documentElement.lang") == "en"
                     d = _dicts(name)
-                    page.click('.lang-switch [data-lang="ru"]')
-                    page.click('.lang-switch [data-lang="en"]')
+                    _pick(page, "ru")
+                    _pick(page, "en")
                     english = page.evaluate(DIGITS)
                     assert english, name
                     for code in ("ru", "kk", "en"):
-                        page.click(f'.lang-switch [data-lang="{code}"]')
+                        _pick(page, code)
                         assert page.evaluate("() => document.documentElement.lang") == tags[code]
                         assert page.locator(f'.lang-switch [data-lang="{code}"]').get_attribute("aria-pressed") == "true"
                         assert page.evaluate(DIGITS) == english, (name, code)  # every digit unchanged
@@ -291,7 +296,7 @@ def test_browser_switch_language_numbers_storage_keyboard_and_no_javascript():
                             assert banner.count() == 0
                 # The choice is kept, the statistical term is shown once, and the what-if text follows the language.
                 page.goto(f"{base}/index.html", wait_until="load")
-                page.click('.lang-switch [data-lang="ru"]')
+                _pick(page, "ru")
                 page.goto(f"{base}/index.html", wait_until="load")
                 assert page.evaluate("() => document.documentElement.lang") == "ru"
                 body = page.evaluate("() => document.body.innerText")
@@ -301,14 +306,15 @@ def test_browser_switch_language_numbers_storage_keyboard_and_no_javascript():
                 page.evaluate("() => { var n = document.querySelector('input[data-lab=\"0\"]'); n.value = n.max; n.dispatchEvent(new Event('input')); }")
                 moved = JS_TEXT["Moved from the latest decision: {0}."][0].split("{0}")[0]
                 assert page.locator("#lab-state").inner_text().startswith(moved)
-                page.click('.lang-switch [data-lang="en"]')
+                _pick(page, "en")
                 assert page.locator("#lab-state").inner_text().startswith("Moved from the latest decision: ")
                 # Keyboard: Tab from EN to RU and Enter.
                 page.locator('.lang-switch [data-lang="en"]').focus()
                 page.keyboard.press("Tab")
                 page.keyboard.press("Enter")
+                page.wait_for_function("() => document.documentElement.lang === 'ru'")  # D85: the file loads
                 assert page.evaluate("() => document.documentElement.lang") == "ru"
-                page.click('.lang-switch [data-lang="en"]')
+                _pick(page, "en")
                 assert messages == [], messages
                 page.close()
             # D84: a choice of Chinese stored by an earlier visit opens the page in English; no Chinese button is left.
@@ -322,7 +328,7 @@ def test_browser_switch_language_numbers_storage_keyboard_and_no_javascript():
             blocked = browser.new_page()
             blocked.add_init_script("Object.defineProperty(window, 'localStorage', {get: function () { throw new Error('blocked'); }});")
             blocked.goto(f"{base}/index.html", wait_until="load")
-            blocked.click('.lang-switch [data-lang="kk"]')
+            _pick(blocked, "kk")
             assert blocked.evaluate("() => document.documentElement.lang") == "kk"
             blocked.close()
             # Without JavaScript: English only, no switch.

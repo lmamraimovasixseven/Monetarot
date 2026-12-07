@@ -25,7 +25,7 @@ import os
 import re
 import warnings
 
-from src.site_lang_text import DYNAMIC, DYNAMIC_BY_PAGE, JS_TEXT, TEXT, UI
+from src.site_lang_text import DYNAMIC, DYNAMIC_BY_PAGE, JS_TEXT, LOAD_FAILED, TEXT, UI
 
 
 class UntranslatedWarning(UserWarning):
@@ -57,14 +57,14 @@ OTHER = CODES[1:]
 BANNER_PAGES: set[str] = set()
 SCOPE_ALL = ("header", "nav")
 # D82: on every page the whole body is in scope, so no visible text can stay English without the build listing it.
-# The home page keeps the earlier selectors plus the blocks that fit its size budget (config/site_budget.json); the rest
-# of its text stays English, listed with the reason in outputs/i18n_audit.md.
+# D85: the home page too has its whole body in scope, since its translations moved to the language files and fit the
+# size budget (config/site_budget.json). Its earlier named blocks stay in the list; they are inside the body.
 SCOPE_BODY = ("body",)
 SCOPE = SCOPE_ALL + ("h1", "h2", "h3", "h4", "summary", "figcaption", ".caption", ".panel-label", ".m-label", ".m-cap",
                      ".legend", ".legend-group", "svg", "button", "label", "option", ".gloss-tip", ".kicker", ".story-answer",
                      ".story-scene", "#desk", "#dials", "#partner-orbit", "#pipe-ring", "#scenario-lab", ".step-tag",
                      "#look-ahead", "#staleness", "#anomaly-warning", "#limits", "#hero", "#hub")  # D74: the opening screen; D78: the card hub
-SCOPE_HOME = SCOPE + ("footer", ".page-bar")
+SCOPE_HOME = SCOPE + ("footer", ".page-bar") + SCOPE_BODY
 SCOPE_BY_PAGE = {"index.html": SCOPE_HOME}
 
 
@@ -265,23 +265,68 @@ def translation(pattern: str) -> dict[str, str] | None:
     return dict(zip(OTHER, row)) if row else None
 
 
-def dictionaries(keys: dict[str, str], page: str) -> str:
-    """One JSON dictionary per language: the page's keys and the patterns app.js may write later (DYNAMIC, DYNAMIC_BY_PAGE), the strings of
-    T() (JS_TEXT) and the page furniture (UI; the English-only banner on BANNER_PAGES only)."""
+# D85: English stays inline in every page (the default and the only language without JavaScript); every other language
+# is a static script per page and language, lang/<page>.<code>.js, that app.js adds when the reader picks the language.
+# One file per page, not one per language for the whole site: a shared file holds the keys of every page, and the home
+# page in a language would then exceed the size limit of config/site_budget.json (docs/site_lang.md, D85).
+LANG_DIR = "lang"
+LANG_GLOBAL = "MONETAROT_I18N"
+LANG_FILE = re.compile(r'window\.MONETAROT_I18N = window\.MONETAROT_I18N \|\| \{\};\nwindow\.MONETAROT_I18N\["([a-z]+)"\] = (\{.*\});\n\Z', re.S)
+
+
+def lang_file(page: str, code: str) -> str:
+    """The served path of the dictionary of `page` in language `code`, relative to the page."""
+    return f"{LANG_DIR}/{page.removesuffix('.html')}.{code}.js"
+
+
+def lang_script(code: str, entry: dict) -> str:
+    """The text of a language file: it only stores the dictionary under its code; app.js applies it."""
+    payload = json.dumps(entry, ensure_ascii=False, sort_keys=True)
+    return f'window.{LANG_GLOBAL} = window.{LANG_GLOBAL} || {{}};\nwindow.{LANG_GLOBAL}["{code}"] = {payload};\n'
+
+
+def read_lang_script(text: str) -> tuple[str, dict]:
+    """(code, dictionary) of a language file; a file that holds anything else fails here."""
+    match = LANG_FILE.match(text)
+    assert match, "a language file holds only its dictionary"
+    return match.group(1), json.loads(match.group(2))
+
+
+def read_dictionaries(site, page: str) -> dict[str, dict]:
+    """Every language's dictionary of a built page: English from the page, the others from their language files."""
+    text = (site / page).read_text(encoding="utf-8")
+    english = re.search(r'<script type="application/json" id="i18n-en">(.*?)</script>', text, re.S).group(1)
+    out = {"en": json.loads(english.replace("<" + "\\" + "/", "</"))}
+    for code in OTHER:
+        found, entry = read_lang_script((site / lang_file(page, code)).read_text(encoding="utf-8"))
+        assert found == code, (page, code)
+        out[code] = entry
+    return out
+
+
+def dictionaries(keys: dict[str, str], page: str) -> tuple[str, dict[str, str]]:
+    """The English dictionary inline (scope, attributes, the strings of T() and the page furniture, the paths of the
+    language files and the notice shown when one cannot be loaded) and one language file per other language: the page's
+    keys and the patterns app.js may write later (DYNAMIC, DYNAMIC_BY_PAGE), the strings of T() (JS_TEXT) and the page
+    furniture (UI; the English-only banner on BANNER_PAGES only)."""
     keys = {**{key_of(p): p for p in [*DYNAMIC, *DYNAMIC_BY_PAGE.get(page, {})]}, **keys}
     furniture = [f for f in UI["en"] if f != "banner" or page in BANNER_PAGES]
-    out = []
+    inline, files = "", {}
     for index, (code, _label, name, tag) in enumerate(LANGS):
         def pick(english, row):
             return english if index == 0 else row[index - 1]
-        entry = {"code": code, "html": tag, "name": name, **({"scope": css_scope(page)[0], "skip": css_scope(page)[1],
-                                                              "attrs": list(ATTRS)} if index == 0 else {}),
+        entry = {"code": code, "html": tag, "name": name,
+                 **({"scope": css_scope(page)[0], "skip": css_scope(page)[1], "attrs": list(ATTRS),
+                     "files": {c: lang_file(page, c) for c in OTHER}, "failed": LOAD_FAILED} if index == 0 else {}),
                  "keys": {} if index == 0 else {k: TEXT[p][index - 1] for k, p in sorted(keys.items())},
                  "t": {en: pick(en, row) for en, row in JS_TEXT.items()},
                  "ui": {f: pick(UI["en"][f], UI[f]) for f in furniture}}
-        payload = json.dumps(entry, ensure_ascii=False, sort_keys=True).replace("</", "<" + "\\" + "/")
-        out.append(f'<script type="application/json" id="i18n-{code}">{payload}</script>')
-    return "".join(out)
+        if index == 0:
+            payload = json.dumps(entry, ensure_ascii=False, sort_keys=True).replace("</", "<" + "\\" + "/")
+            inline = f'<script type="application/json" id="i18n-{code}">{payload}</script>'
+        else:
+            files[lang_file(page, code)] = lang_script(code, entry)
+    return inline, files
 
 
 def css_scope(page: str) -> tuple[str, str]:
@@ -293,8 +338,9 @@ def css_scope(page: str) -> tuple[str, str]:
     return scope, skip
 
 
-def localize(page: str, text: str, missing: list | None = None) -> str:
-    """Add the switch and the three dictionaries; every existing tag and all English text stay exactly as they are.
+def localize(page: str, text: str, missing: list | None = None, files: dict | None = None) -> str:
+    """Add the switch and the English dictionary; every existing tag and all English text stay exactly as they are. The
+    language files of the page are put in `files` (served path -> text) for the build to write (D85).
 
     The keys are not written into the static HTML: app.js finds the elements in scope with the same selectors, matches
     their English pattern against the dictionary and sets `data-i18n` (`data-i18n-at` for attributes) on the live page.
@@ -310,8 +356,11 @@ def localize(page: str, text: str, missing: list | None = None) -> str:
         keys[key] = pattern
     text = text.replace('<span class="hdr-tools">', '<span class="hdr-tools">' + SWITCH, 1)
     loader = "" if 'src="assets/app.js"' in text else LOADER
-    # The dictionaries open the body, so they exist when app.js runs wherever its tag is.
-    text = text.replace("<body>", "<body>" + dictionaries(keys, page), 1)
+    # The English dictionary opens the body, so it exists when app.js runs wherever its tag is.
+    inline, lang_files = dictionaries(keys, page)
+    if files is not None:
+        files.update(lang_files)
+    text = text.replace("<body>", "<body>" + inline, 1)
     return text.replace("</body>", loader + "</body>", 1)
 
 

@@ -5,7 +5,7 @@ audit reads every text node, the text attributes (aria-label, title, alt, placeh
 aria-roledescription) and the document title. In Russian and Kazakh (D84: no Chinese) a node is a finding when it still holds
 Latin words outside the one allowlist of the site, site_lang.latin_residue. English is the source language and is not
 audited. A finding on the home page outside its translated blocks is listed with its reason: translating the whole home
-page does not fit config/site_budget.json; the overflow is measured by building the site once more, to a temporary
+page does not fit config/site_budget.json (D85: a language view of the home page); the overflow is measured by building the site once more, to a temporary
 folder, with the whole home page in scope. Counts, dates and sizes in the report are computed, never typed."""
 
 from __future__ import annotations
@@ -115,19 +115,21 @@ def excused(row: dict) -> bool:
 
 
 def budget() -> int:
+    """D85: the limit that translating the home page uses up: a language view of the home page (config/site_budget.json)."""
     data = json.loads((ROOT / "config" / "site_budget.json").read_text(encoding="utf-8"))
-    return int(data["baseline_index_bytes_with_assets"]) + int(data["max_growth_bytes"])
+    return int(data["language_view_limit_bytes"])
 
 
 def home_size_with_whole_page_in_scope() -> int:
-    """Bytes of index.html + style.css + app.js when the whole home page is translated (built to a temporary folder)."""
+    """Bytes of the largest language view of the home page (index.html + style.css + app.js + that language's file)
+    when the whole home page is translated (built to a temporary folder)."""
     from src import site_build
 
     saved = dict(site_lang.SCOPE_BY_PAGE)
     site_lang.SCOPE_BY_PAGE.pop(HOME, None)
     try:
         with tempfile.TemporaryDirectory() as tmp:
-            return int(site_build.build(Path(tmp))["index_bytes_with_assets"])
+            return max(site_build.build(Path(tmp))["index_bytes_by_language"].values())
     finally:
         site_lang.SCOPE_BY_PAGE.clear()
         site_lang.SCOPE_BY_PAGE.update(saved)
@@ -192,9 +194,9 @@ def report(rows: list[dict], home_full: int | None) -> str:
         lines += ["## Accepted findings and their reason", "",
                   f"The home page keeps its earlier translated blocks (site_lang.SCOPE_HOME); its other text stays English "
                   f"because translating the whole home page does not fit its size budget (config/site_budget.json: "
-                  f"{limit} bytes for index.html + style.css + app.js)."]
+                  f"{limit} bytes for a language view, index.html + style.css + app.js + the language file)."]
         if home_full is not None:
-            lines.append(f"Built with the whole home page in scope, the three files take {home_full} bytes, "
+            lines.append(f"Built with the whole home page in scope, the largest language view takes {home_full} bytes, "
                          f"{home_full - limit} bytes over the budget. The limit was not raised (D82).")
         lines.append("")
     for p in pages:

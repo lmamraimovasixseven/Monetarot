@@ -1297,19 +1297,27 @@ def build(site: Path = SITE, translate: bool = True) -> dict[str, Any]:
             write_source_index(site, name, L, ids)
     titles = dict(PAGES)
     untranslated: list = []
+    lang_files: dict[str, str] = {}  # D85: lang/<page>.<code>.js, served path -> text
     for name, body in contents.items():
         text = page(titles[name], body, name)
         assert_no_cyrillic(name, text)
-        if translate:  # D65: keys and the four dictionaries; the English text itself is not changed
-            text = sl.localize(name, text, untranslated)
+        if translate:  # D65, D85: keys, the English dictionary and the language files; the English text is not changed
+            text = sl.localize(name, text, untranslated, lang_files)
             sl.assert_english_outside_dictionaries(name, text)
         (site / name).write_text(text, encoding="utf-8", newline="\n")
     for asset in sorted((site / "assets").iterdir()):
         assert_no_cyrillic(f"assets/{asset.name}", asset.read_text(encoding="utf-8"))
+    if lang_files:
+        (site / sl.LANG_DIR).mkdir()
+    for served, text in sorted(lang_files.items()):
+        (site / served).write_text(text, encoding="utf-8", newline="\n")
     (site / ".nojekyll").write_text("", encoding="utf-8")
     report = {"pages": sorted(contents), "ledger_ids_used": sorted(L.used),
               "untranslated": [list(row) for row in untranslated],
               "index_bytes_with_assets": sum((site / p).stat().st_size for p in ("index.html", "assets/style.css", "assets/app.js"))}
+    # D85: what a visitor downloads for the home page in each other language: the English view plus that language's file.
+    report["index_bytes_by_language"] = {code: report["index_bytes_with_assets"] + (site / sl.lang_file("index.html", code)).stat().st_size
+                                         for code in sl.OTHER if translate}
     (site / "build_report.json").write_text(json.dumps(report, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     report["seconds"] = round(time.perf_counter() - started, 2)
     return report

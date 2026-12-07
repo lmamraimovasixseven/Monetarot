@@ -103,7 +103,7 @@ def test_site_is_english_without_cyrillic():
     for path in files:
         text = path.read_text(encoding="utf-8")
         if path.suffix == ".html":
-            assert site_lang.SWITCH in text and 'id="i18n-ru"' in text, path.name  # what strip removes is really there
+            assert site_lang.SWITCH in text and 'id="i18n-en"' in text, path.name  # what strip removes is really there (D85: English inline)
             text = site_lang.strip(text)
         words = set(re.findall("[Ѐ-ӿ]+", text)) - ALLOWED_CYRILLIC
         assert not words, (path.name, sorted(words)[:10])

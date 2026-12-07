@@ -920,7 +920,10 @@ function sourceRow(index, id) {
       var own = Array.prototype.filter.call(x.childNodes, function (c) { return c.nodeType === 3; }).map(function (c) { return c.__en !== undefined && c.nodeValue === c.__fmt ? c.__en : c.nodeValue; }).join("");
       return /\d/.test(own) && !/[A-Za-z]{2}|[\u0400-\u04FF]/.test(own);  /* D82: p = 0.013 is a number with its symbol */
     };
+    /* D85: English is inline (#i18n-en); another language is the script lang/<page>.<code>.js, added when the reader
+       picks it, which stores its dictionary in window.MONETAROT_I18N. */
     var langDict = function (code) {
+      if (code !== "en") { var g = window.MONETAROT_I18N; return (g && g[code]) || null; }
       var node = byId("i18n-" + code);
       if (!langDicts[code] && node) { try { langDicts[code] = JSON.parse(node.textContent); } catch (e) { langDicts[code] = null; } }
       return langDicts[code] || null;
@@ -964,9 +967,10 @@ function sourceRow(index, id) {
       for (i = 0; i < s.length; i++) { h = Math.imul(h ^ s.charCodeAt(i), 0x01000193) >>> 0; }
       return "k" + ("0000000" + h.toString(16)).slice(-8) + s.length.toString(36);
     };
+    var langKeys = null;  /* D85: the keys of the language being applied (every language file holds the same keys) */
     var langKey = function (pattern) {
       var k = langHash(pattern);
-      return langDict("ru").keys[k] !== undefined ? k : undefined;
+      return langKeys && langKeys.keys[k] !== undefined ? k : undefined;
     };
     var langPut = function (node, nodes) {
       while (node.firstChild) { node.removeChild(node.firstChild); }
@@ -1010,7 +1014,38 @@ function sourceRow(index, id) {
         if (at.length) { x.setAttribute("data-i18n-at", at.join(";")); }
       });
     };
-    var langCode = "en", langTitle = null;
+    var langCode = "en", langTitle = null, langWant = "en", langLoading = {};
+    /* D85: add the language file once; when it has run, apply the language if it is still the one asked for (a later
+       click wins). If the file cannot be loaded the page stays English and a short notice in that language says so. */
+    var langFailed = function (code) {
+      var en = langDict("en"), main = byId("main") || document.body, note = byId("lang-fail");
+      if (!note) { note = el("p", "", "lang-note lang-fail"); note.id = "lang-fail"; note.setAttribute("role", "status"); main.insertBefore(note, main.firstChild); }
+      note.textContent = (en.failed && en.failed[code]) || (en.failed && en.failed.en) || "";
+      note.setAttribute("lang", code);
+      note.hidden = false;
+    };
+    var langLoad = function (code, keep) {
+      var en = langDict("en"), file = en.files && en.files[code], s;
+      if (!file) { return; }
+      if (langLoading[code]) { return; }
+      langBox.setAttribute("aria-busy", "true");
+      s = document.createElement("script");
+      s.src = file;
+      langLoading[code] = s;
+      s.onload = function () {
+        langLoading[code] = null;
+        langBox.removeAttribute("aria-busy");
+        if (!langDict(code)) { if (langWant === code) { langFailed(code); } return; }
+        if (langWant === code) { setLang(code, keep); }
+      };
+      s.onerror = function () {
+        langLoading[code] = null;
+        langBox.removeAttribute("aria-busy");
+        if (s.parentNode) { s.parentNode.removeChild(s); }
+        if (langWant === code) { langFailed(code); }
+      };
+      document.head.appendChild(s);
+    };
     /* D82: the document title, a key of the page dictionary like any other pattern. */
     var langTitleSet = function (lang) {
       if (langTitle === null) { langTitle = document.title; }
@@ -1020,7 +1055,11 @@ function sourceRow(index, id) {
     };
     var setLang = function (code, keep) {
       var lang = code === "en" ? null : langDict(code), en = langDict("en"), meta = lang || en;
-      if (code !== "en" && !lang) { return; }
+      langWant = code;
+      if (code !== "en" && !lang) { langLoad(code, keep); return; }  /* D85: English stays until the file is in */
+      if (lang) { langKeys = lang; }
+      var fail = byId("lang-fail");
+      if (fail) { fail.hidden = true; }
       langApplying = true;
       if (langCode === "en" && lang) { langScan(); }
       langCur = lang;
@@ -1108,7 +1147,8 @@ function sourceRow(index, id) {
     var savedLang = null;
     try { savedLang = localStorage.getItem(LANG_KEY); } catch (e) { savedLang = null; }
     /* app.js runs before the footer is parsed: the first switch waits for the whole page. */
-    var langStart = function () { setLang(savedLang && langDict(savedLang) ? savedLang : "en", false); };
+    /* D85: a stored language without a file on this site (Chinese before D84) opens the page in English. */
+    var langStart = function () { var f = langDict("en").files || {}; setLang(savedLang && f[savedLang] ? savedLang : "en", false); };
     if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", langStart); } else { langStart(); }
   }
 })();
