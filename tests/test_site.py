@@ -94,7 +94,7 @@ ALLOWED_CYRILLIC: set[str] = set()
 
 def test_site_is_english_without_cyrillic():
     """D41: every page, script and stylesheet of the site is English; Russian sources go through src/site_i18n.py.
-    D65: the only Cyrillic or Chinese text allowed is inside the four language dictionaries and the language names of
+    D65: the only Cyrillic or Chinese text allowed is inside the language dictionaries and the language names of
     the header switch, which `site_lang.strip` removes; anything else, Cyrillic or Chinese, still fails here."""
     from src import site_lang
 

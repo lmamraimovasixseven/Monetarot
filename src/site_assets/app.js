@@ -872,13 +872,13 @@ function sourceRow(index, id) {
     labBox.hidden = false;
     labRun();
   }
-  /* D65. Language switch: English (default, and the only language without JavaScript), Russian, Kazakh and Simplified
-     Chinese. src/site_lang.py marks the elements in scope (data-i18n, data-i18n-at) and writes one JSON dictionary per
+  /* D65. Language switch: English (default, and the only language without JavaScript), Russian and Kazakh (D84: no
+     Chinese; a stored choice without a dictionary falls back to English). src/site_lang.py marks the elements in scope (data-i18n, data-i18n-at) and writes one JSON dictionary per
      language; app.js finds the elements in scope and sets their data-i18n key from their English pattern (the static
      HTML holds no key, so its tags are those of the English build); a key stands for an English pattern in which {s0}...
      are the element's children (kept as they are: ledger
      numbers, links, terms), {n0}... its numbers and {d0}... its dates, read back from the English text here, so every
-     digit on screen is the same in all four languages. English is restored from the original nodes. The choice is kept
+     digit on screen is the same in every language. English is restored from the original nodes. The choice is kept
      in localStorage inside try/catch. Translations: AI-generated (Claude), not reviewed by a native speaker; the English
      text is authoritative (the footer says so in the chosen language). The two expressions below equal DATE_RX and
      NUM_RX in src/site_lang.py. */
@@ -894,7 +894,7 @@ function sourceRow(index, id) {
     var I18N_NUM = /(^|[^A-Za-z0-9])(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:[+-]\d{2}:\d{2}|Z)?|\d{4}-\d{2}(?:-\d{2})?|\d+(?:[.,]\d+)*)(?![A-Za-z0-9])/g;
     var LANG_KEY = "monetarot-lang", langDicts = {}, langLive = [], langTerms = {}, langApplying = false, langNums = [];
     /* D81: the number format of the language (UI "num": decimal mark, thousands separator, per-cent sign), applied to the
-       English digits: Russian 53,2 %, Kazakh 53,2%, Chinese as English. Only a number with a decimal point, thousands
+       English digits: Russian 53,2 %, Kazakh 53,2%. Only a number with a decimal point, thousands
        commas or a per-cent sign changes; years, ISO dates, versions (1.2.3) and codes (HC0) stay as they are. */
     langNum = function (s, lang) {
       var f = lang && lang.ui && lang.ui.num;
@@ -918,7 +918,7 @@ function sourceRow(index, id) {
     };
     var langNumOnly = function (x) {
       var own = Array.prototype.filter.call(x.childNodes, function (c) { return c.nodeType === 3; }).map(function (c) { return c.__en !== undefined && c.nodeValue === c.__fmt ? c.__en : c.nodeValue; }).join("");
-      return /\d/.test(own) && !/[A-Za-z]{2}|[\u0400-\u04FF\u4E00-\u9FFF]/.test(own);  /* D82: p = 0.013 is a number with its symbol */
+      return /\d/.test(own) && !/[A-Za-z]{2}|[\u0400-\u04FF]/.test(own);  /* D82: p = 0.013 is a number with its symbol */
     };
     var langDict = function (code) {
       var node = byId("i18n-" + code);
@@ -957,7 +957,7 @@ function sourceRow(index, id) {
     };
     /* The key of an English pattern: 32-bit FNV-1a over its UTF-16 code units and its length in base 36, as key_of in
        src/site_lang.py. The dictionaries hold no copy of the English text; a pattern has a translation when its key is
-       in them (all three hold the same keys). The key is always taken from the text as it is now, so an element whose
+       in them (both hold the same keys). The key is always taken from the text as it is now, so an element whose
        English the page code has changed is looked up again. */
     var langHash = function (s) {
       var h = 0x811c9dc5, i;

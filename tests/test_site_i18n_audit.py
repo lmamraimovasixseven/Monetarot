@@ -1,4 +1,4 @@
-"""D83: the translation audit as a test. In Russian, Kazakh and Chinese no visible text, text attribute or document title
+"""D83: the translation audit as a test. In Russian and Kazakh (D84: Chinese removed) no visible text, text attribute or document title
 of a built page may keep Latin words outside one small, explicit allowlist. The allowlist is written out below, so any
 change to it shows up in review; src/site_lang.py holds the same lists (latin_residue) and the build, the dictionary
 test (tests/test_site_lang.py) and outputs/i18n_audit.md use them.

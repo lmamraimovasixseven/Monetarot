@@ -158,7 +158,7 @@ The sentences below are new on the home page and appear under our names; they ar
 
 ## Native-speaker review needed (D81)
 
-The Russian, Kazakh and Chinese text of the site was written by an AI assistant (Claude) and was not reviewed by a native speaker. Only two Kazakh terms were seen in a Kazakh-language title of the National Bank of Kazakhstan (nationalbank.kz, checked 2026-12-07): «базалық мөлшерлеме» (base rate) and «төмендету» (cut). The NBK has no Chinese site, so no Chinese term could be checked against an official source. Please check these phrases first (English source, then the current wording, in `src/site_lang_text.py`):
+The Russian and Kazakh text of the site was written by an AI assistant (Claude) and was not reviewed by a native speaker. Only two Kazakh terms were seen in a Kazakh-language title of the National Bank of Kazakhstan (nationalbank.kz, checked 2026-12-07): «базалық мөлшерлеме» (base rate) and «төмендету» (cut). (D84: Chinese was removed from the site, so its items are gone from this list.) Please check these phrases first (English source, then the current wording, in `src/site_lang_text.py`):
 
 - **Kazakh**
   - "Hold" (the class): «Өзгеріссіз»; "a hold" in sentences: «өзгеріссіз қалдыру». Does the NBK say «сақтау» instead?
@@ -170,17 +170,6 @@ The Russian, Kazakh and Chinese text of the site was written by an AI assistant 
   - "bootstrap interval": «бутстреп аралығы» (D82: one spelling, was also «бутстрап»).
   - "Red-team response": «Сынға жауап (red team)».
   - "As-of view": «Күнге сай көрініс».
-- **Chinese**
-  - "Hold": 维持; "a hold" in sentences: 维持利率不变.
-  - "Decrease" / "Increase": 降息 / 加息 (were 下调 / 上调 on some pages).
-  - "Frozen model": 冻结模型.
-  - "holdout": 保留样本.
-  - "Track record": 预测记录.
-  - "pp": 个百分点.
-  - "NBK": 哈国央行 (a press short form; 哈萨克斯坦国家银行 in full).
-  - "Pressure score": 压力分数.
-  - "What-if": 情景推演.
-  - "bootstrap interval": 自助法区间.
 - **Russian (for a quick read)**
   - "Hold": «Без изменений», with "(Hold)" at its first use on a page.
   - "Frozen model": «Модель заморожена» as the label, «замороженная модель» in sentences.
@@ -202,17 +191,7 @@ D82 translated the body of every page but the home page; this text too was writt
   - "Merton measure": «Мертон өлшемі»; "Romer and Romer": «Ромер».
   - "Update Drill" (the name of the course event) is kept in quotes, untranslated.
   - Titles of English sources and datasets stay in English in quotes (for example “Central bank policy rates”); please check that the sentences around them read naturally.
-- **Chinese**
-  - "delta method": 德尔塔方法 (statistics texts also write delta 方法).
-  - "ridge": 岭回归.
-  - "RPS skill": 技巧分 (as in forecast verification; also 技巧评分).
-  - "carry trade": 套息交易.
-  - "look-ahead": 前视偏差.
-  - "BIS": 国际清算银行.
-  - "Merton measure": 默顿指标; "Romer": 罗默.
-  - "CPI": 消费者价格指数.
-  - Quotations of English sources follow 原文： and stay in English.
 - **Russian (for a quick read)**
   - Data titles and navigation paths of the NBK files are copied in their original Russian wording from docs/facts_to_fill.csv, not translated back from English.
   - English quotations of sources follow «Цитата:» and stay in English.
-- **Word order kept for the number checks (D83):** where a Kazakh or Chinese sentence would put "N" before "k" in "k of N", the translation keeps the English order ("k …, барлығы N"; "k 次，共 N 次") so that every number keeps its place and its source link. Please check that these sentences read naturally (the omitted-variable finding on the corridor and Evidence pages, the holdout sentence on Methods, the look-ahead warning, the argmax sentence on Evidence).
+- **Word order kept for the number checks (D83):** where a Kazakh sentence would put "N" before "k" in "k of N", the translation keeps the English order ("k …, барлығы N") so that every number keeps its place and its source link. Please check that these sentences read naturally (the omitted-variable finding on the corridor and Evidence pages, the holdout sentence on Methods, the look-ahead warning, the argmax sentence on Evidence).

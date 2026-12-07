@@ -174,6 +174,6 @@ The rules:
 
 ## Languages (D65)
 
-- The header holds a hidden language switch (`EN`, `RU`, `KK`, `ZH`, buttons in the pill style). It sits next to the motion button and wraps at 360 px.
-- No new colour and no font files. Under `html[lang="ru"]` the display and text fonts fall back to system fonts with Cyrillic, under `html[lang="kk"]` to fonts that carry the Kazakh letters, and under `html[lang="zh-Hans"]` to a system CJK stack with no letter-spacing. Headings, labels and buttons may break long words.
+- The header holds a hidden language switch (`EN`, `RU`, `KK`, buttons in the pill style; D84: no Chinese). It sits next to the motion button and wraps at 360 px.
+- No new colour and no font files. Under `html[lang="ru"]` the display and text fonts fall back to system fonts with Cyrillic and under `html[lang="kk"]` to fonts that carry the Kazakh letters. Headings, labels and buttons may break long words.
 - The English-only banner uses the existing `box info` style; the AI-translation note is a small muted line in the footer. See `docs/site_lang.md`.

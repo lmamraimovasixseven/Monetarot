@@ -1,4 +1,4 @@
-"""Four-language switch on the static site (D65): English, Russian, Kazakh and Simplified Chinese.
+"""Language switch on the static site (D65): English, Russian and Kazakh (D84: Simplified Chinese was removed).
 
 One build, English by default and the only language without JavaScript. After a page is written, `localize` adds the
 switch to the header and one JSON dictionary per language (`<script type="application/json" id="i18n-<code>">`) holding
@@ -49,8 +49,7 @@ def check_untranslated(untranslated: list, strict: bool) -> None:
     warnings.warn(message, UntranslatedWarning, stacklevel=2)
 
 # (code, button text, own name, html lang)
-LANGS = (("en", "EN", "English", "en"), ("ru", "RU", "Русский", "ru"), ("kk", "KK", "Қазақша", "kk"),
-         ("zh", "ZH", "中文", "zh-Hans"))
+LANGS = (("en", "EN", "English", "en"), ("ru", "RU", "Русский", "ru"), ("kk", "KK", "Қазақша", "kk"))  # D84: no Chinese
 CODES = [code for code, *_ in LANGS]
 OTHER = CODES[1:]
 # Pages that stay English apart from the header; they show a banner in the chosen language. D82: none any more, every
@@ -295,7 +294,7 @@ def css_scope(page: str) -> tuple[str, str]:
 
 
 def localize(page: str, text: str, missing: list | None = None) -> str:
-    """Add the switch and the four dictionaries; every existing tag and all English text stay exactly as they are.
+    """Add the switch and the three dictionaries; every existing tag and all English text stay exactly as they are.
 
     The keys are not written into the static HTML: app.js finds the elements in scope with the same selectors, matches
     their English pattern against the dictionary and sets `data-i18n` (`data-i18n-at` for attributes) on the live page.
@@ -331,8 +330,8 @@ def placeholders(template: str) -> list[str]:
     return sorted(PLACEHOLDER.findall(template))
 
 
-# Cyrillic (Russian and Kazakh) and Chinese characters. Outside the dictionaries and the language names of the switch, a
-# page must hold none of them: the D41 rule that the site's own text is English still holds for every written byte.
+# Cyrillic (Russian and Kazakh) and Chinese characters (D84: no Chinese is offered; the guard still refuses it). Outside
+# the dictionaries and the language names of the switch, a page must hold none of them: the D41 rule that the site's own text is English still holds for every written byte.
 FOREIGN = re.compile("[\u0400-\u04ff\u3000-\u303f\u3400-\u9fff\uf900-\ufaff\uff00-\uffef]")
 
 
@@ -346,11 +345,11 @@ def assert_english_outside_dictionaries(name: str, text: str) -> None:
 
 
 # ------------------------------------------------------------------ D82: Latin text kept as written in every language
-# On a Russian, Kazakh or Chinese page these stay in Latin letters; every other Latin word is English that needs a
+# On a Russian or Kazakh page these stay in Latin letters; every other Latin word is English that needs a
 # translation (has_words above, tests/test_site_i18n_audit.py and outputs/i18n_audit.md use the same rule).
 KEEP_PHRASES = ("ordered logit", "Ordered logit", "Diebold–Mariano", "Diebold-Mariano", "Claude Code", "GitHub Copilot")
 KEEP_WORDS = frozenset({
-    "Monetarot",                                             # the product name (D83: NBK is translated, НБК / ҚРҰБ / 哈国央行)
+    "Monetarot",                                             # the product name (D83: NBK is translated, НБК / ҚРҰБ)
     "logit", "HC0", "HC1", "Holm", "RPS", "ADF", "KPSS", "DM", "HLN", "RMSE", "OLS", "LR", "VIF", "STL", "AIC", "BIC",
     "White", "argmax",                                     # model and statistical names that stay in Latin on purpose
     "Claude", "GitHub", "JavaScript", "Python", "Windows", "Linux", "Excel", "Render", "Codex", "Copilot",  # software
@@ -362,7 +361,7 @@ KEEP_WORDS = frozenset({
     "Kim", "Mizen", "Thanaset", "Zholdas", "Sharif", "Romer",  # cited authors, as in the citations
     "USD", "KZT", "RUB", "CNY", "EUR",                       # ISO currency codes
 })
-# ASCII classes on purpose: Chinese has no spaces, and \w or \S would run on into the Chinese text around a code.
+# ASCII classes on purpose: \w or \S would run on into the Cyrillic text glued to a code (as in a Kazakh case ending).
 _KEEP_RX = [
     re.compile(r'"[^"]*"|“[^”]*”'),                                                          # quoted source titles
     re.compile(r"https?://[!-~]+|\bwww\.[!-~]+"),                                              # web addresses
@@ -407,7 +406,7 @@ def latin_residue(text: str) -> list[str]:
     file and site names, code identifiers, series codes, quoted titles and citations."""
     s = text
     for term in sorted(BRACKET_TERMS, key=len, reverse=True):  # after a translation, not a one-letter symbol: P(Hold) stays
-        s = re.sub(r"(?<![^A-Za-z0-9][A-Za-z])(?<!^[A-Za-z])[(（]" + re.escape(term) + r"[)）]", " ", s)
+        s = re.sub(r"(?<![^A-Za-z0-9][A-Za-z])(?<!^[A-Za-z])\(" + re.escape(term) + r"\)", " ", s)
     for phrase in KEEP_PHRASES:
         s = s.replace(phrase, " ")
     for rx in _KEEP_RX:

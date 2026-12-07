@@ -527,8 +527,8 @@ html.motion-on.motion-paused .ring-tick, html.motion-on.motion-paused .mo-orbit,
 .lab-whatif th, .lab-whatif td { font-weight: 600; }
 .lab-note { margin: 4px 0 0; }
 .lab-note[hidden] { display: none; }
-/* D65: language switch (EN, RU, KK, ZH). Starts hidden; app.js shows it and sets <html lang>. No font files: Russian and
-   Kazakh use system fonts with Cyrillic, Chinese a system CJK stack. Tokens only, no new colour. */
+/* D65: language switch (EN, RU, KK; D84: no Chinese). Starts hidden; app.js shows it and sets <html lang>. No font files:
+   Russian and Kazakh use system fonts with Cyrillic. Tokens only, no new colour. */
 .lang-switch { display: inline-flex; flex-wrap: wrap; gap: 4px; }
 .lang-switch[hidden] { display: none; }
 .lang-switch .pill { min-height: 36px; min-width: 40px; padding: 2px 8px; font-size: var(--text-xs); }
@@ -537,7 +537,6 @@ html.motion-on.motion-paused .ring-tick, html.motion-on.motion-paused .mo-orbit,
 html[lang="ru"] { --font-display: "Segoe UI", Roboto, "Noto Sans", "PT Sans", Arial, sans-serif; --font-body: Georgia, "Times New Roman", "PT Serif", serif; }  /* D80: one sans for header, buttons and headings (was Arial Narrow) */
 /* The Kazakh-only Cyrillic letters are missing from Arial Narrow and Georgia: fonts that carry them. */
 html[lang="kk"] { --font-display: "Segoe UI", Roboto, "Noto Sans", "PT Sans", Arial, sans-serif; --font-body: "Times New Roman", "PT Serif", "Noto Serif", serif; }
-html[lang="zh-Hans"] { --font-display: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif; --font-body: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif; --tracking-display: 0; }
 html:not([lang="en"]) :is(h1, h2, h3, h4, .panel-label, .m-label, button, label) { overflow-wrap: anywhere; hyphens: auto; }
 /* D71: home page opening screen, a dark monitor scene (src/site_hero.py); the ring is a conic gradient of the logged probabilities. Two accents: glow and signal. */
 :root {

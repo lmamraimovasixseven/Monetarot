@@ -1,4 +1,4 @@
-"""D65: the four-language switch (English, Russian, Kazakh, Simplified Chinese). Translations change only words: the keys
+"""D65: the language switch (English, Russian, Kazakh; D84: Simplified Chinese removed). Translations change only words: the keys
 are the same in every language, no translation is empty, the numbers of a translation are those of the English text,
 the English page is the English build plus the switch and the dictionaries, and Cyrillic or Chinese text outside the
 dictionaries still fails the build and the tests. Relations only (AGENTS.md rule 10)."""
@@ -33,21 +33,30 @@ def _dicts(page: str) -> dict[str, dict]:
             for code in site_lang.CODES}
 
 
-def test_every_key_exists_in_all_four_languages_and_none_is_empty():
+def test_every_key_exists_in_every_language_and_none_is_empty():
     by_key = {site_lang.key_of(p): p for p in TEXT}
     for page in PAGES:
         d = _dicts(page)
         keys = set(d["ru"]["keys"])
-        assert keys and keys == set(d["kk"]["keys"]) == set(d["zh"]["keys"]), page
+        assert keys and all(set(d[code]["keys"]) == keys for code in site_lang.OTHER), page
         # English: the page itself. Its dictionary carries no copy of the text, only the scope; each key is the hash of
         # an English pattern of the table, so the English of every key exists.
         assert d["en"]["keys"] == {} and d["en"]["scope"] and d["en"]["skip"] and keys <= set(by_key), page
         for code in site_lang.OTHER:
             assert all(v.strip() for v in d[code]["keys"].values()), (page, code)
         for part in ("t", "ui"):
-            assert set(d["en"][part]) == set(d["ru"][part]) == set(d["kk"][part]) == set(d["zh"][part]), (page, part)
+            assert all(set(d[code][part]) == set(d["en"][part]) for code in site_lang.OTHER), (page, part)
             assert all(v for code in site_lang.CODES for v in d[code][part].values()), (page, part)
         assert [d[c]["html"] for c in site_lang.CODES] == [tag for *_, tag in site_lang.LANGS]
+
+
+def test_no_page_offers_chinese():
+    """D84: the site has three languages; no page holds a Chinese button, dictionary or font rule."""
+    css = (ROOT / "src" / "site_assets" / "style.css").read_text(encoding="utf-8")
+    assert "zh" not in site_lang.CODES and 'lang="zh' not in css
+    for page in PAGES:
+        text = (SITE / page).read_text(encoding="utf-8")
+        assert 'id="i18n-zh"' not in text and 'data-lang="zh"' not in text, page
 
 
 def test_translations_keep_every_number_and_every_placeholder():
@@ -77,7 +86,7 @@ def test_translations_keep_every_number_and_every_placeholder():
     assert all("Claude" in v for v in UI["disclosure"]) and UI["en"]["banner"] == "This page is available in English only."
 
 
-# D81, D82: the accepted Latin text inside a Russian, Kazakh or Chinese value is the one allowlist of the site,
+# D81, D82: the accepted Latin text inside a Russian or Kazakh value is the one allowlist of the site,
 # site_lang.latin_residue (KEEP_PHRASES, KEEP_WORDS, the team's names, symbols, web addresses, paths, file, site and code
 # names, series codes, quoted source titles and citations, an English term in brackets after its translation). The same
 # rule runs on the built pages in tests/test_site_i18n_audit.py. Anything else in Latin letters is English left over.
@@ -99,14 +108,11 @@ def test_no_english_left_inside_the_translations_but_accepted_names_and_terms():
 
 def test_russian_uses_the_glossary_terms():
     """D81: Hold is «без изменений» with the English word in brackets at its first use, track record «история прогнозов»,
-    holdout «отложенная выборка»; the Chinese class words are 降息, 维持 and 加息."""
+    holdout «отложенная выборка»."""
     ru = {english: row[0] for english, row in TEXT.items()}
     assert ru["Hold"] == "Без изменений" and "[[Hold]]" in ru["{s0} Hold {s1}"] and ru["Track record"] == "История прогнозов"
     assert not any(re.search(r"\b[Сс]охранени[ея]\b(?! без изменений)|Всегда сохранять|^Итоги", v) for v in ru.values())
     assert all("отложенн" in ru[k].lower() for k in TEXT if re.search(r"\bholdout\b", k, re.I) and "{s0} Holdout" not in k)
-    zh = [row[2] for table in (TEXT, JS_TEXT) for row in table.values()]
-    assert not any(re.search("上调|下调", v) for v in zh)
-    assert [TEXT[c][2] for c in ("Decrease", "Hold", "Increase")] == ["降息", "维持", "加息"]
 
 
 def test_no_wording_in_scope_is_left_without_a_translation():
@@ -197,8 +203,8 @@ def test_switch_starts_hidden_names_each_language_in_itself_and_english_is_the_d
     for code, label, name, tag in site_lang.LANGS:
         assert (f'data-lang="{code}" lang="{tag}" aria-label="{name}" title="{name}" '
                 f'aria-pressed="{"true" if code == "en" else "false"}">{label}</button>') in site_lang.SWITCH
-    assert [label for _, label, _, _ in site_lang.LANGS] == ["EN", "RU", "KK", "ZH"]
-    assert [tag for *_, tag in site_lang.LANGS] == ["en", "ru", "kk", "zh-Hans"]
+    assert [label for _, label, _, _ in site_lang.LANGS] == ["EN", "RU", "KK"]  # D84: Chinese removed
+    assert [tag for *_, tag in site_lang.LANGS] == ["en", "ru", "kk"]
     block = APP.split("/* D65.", 1)[1]
     stored = "try { localStorage.setItem(LANG_KEY, code); }"
     assert stored in block and block.count("localStorage.setItem") == 1
@@ -224,16 +230,14 @@ def _serve():
     return server
 
 
-# D81: a Chinese date writes its month as a numeral (2027年1月22日), the name of the month; it is read as year and day.
-DIGITS = r"""(zh) => Array.from(document.querySelectorAll('[data-i18n], [data-i18n-at]')).map(e => [e.textContent,
+DIGITS = r"""() => Array.from(document.querySelectorAll('[data-i18n], [data-i18n-at]')).map(e => [e.textContent,
   e.getAttribute('aria-label'), e.getAttribute('title'), e.getAttribute('data-tip')].map(t => {
-    var u = t && zh ? t.replace(/(\d{4})年\d{1,2}月(\d{1,2})日/g, '$1年$2日') : t;
-    return (u && u.match(/\d+/g) || []).sort().join(','); }).join('|'))"""
+    return (t && t.match(/\d+/g) || []).sort().join(','); }).join('|'))"""
 ENGLISH_LEFT = r"""() => { var en = JSON.parse(document.getElementById('i18n-en').textContent), out = [];
   document.querySelectorAll(en.scope).forEach(function (r) { [r].concat(Array.from(r.querySelectorAll('*'))).forEach(function (x) {
     if (x.closest(en.skip) || x.hasAttribute('data-labels') || x.offsetParent === null) { return; }
     var own = Array.from(x.childNodes).filter(c => c.nodeType === 3).map(c => c.nodeValue).join('');
-    if (/[A-Za-z]{3,}/.test(own.replace(/https?:\S+/g, '')) && !/[Ѐ-ӿ一-鿿]/.test(x.textContent)) { out.push(own.trim()); } }); });
+    if (/[A-Za-z]{3,}/.test(own.replace(/https?:\S+/g, '')) && !/[Ѐ-ӿ]/.test(x.textContent)) { out.push(own.trim()); } }); });
   return out; }"""
 
 
@@ -265,13 +269,11 @@ def test_browser_switch_language_numbers_storage_keyboard_and_no_javascript():
                     page.click('.lang-switch [data-lang="en"]')
                     english = page.evaluate(DIGITS)
                     assert english, name
-                    for code in ("ru", "kk", "zh", "en"):
+                    for code in ("ru", "kk", "en"):
                         page.click(f'.lang-switch [data-lang="{code}"]')
                         assert page.evaluate("() => document.documentElement.lang") == tags[code]
                         assert page.locator(f'.lang-switch [data-lang="{code}"]').get_attribute("aria-pressed") == "true"
-                        assert page.evaluate(DIGITS, code == "zh") == english, (name, code)  # every digit unchanged
-                        if code == "zh":  # D81: Chinese dates as 2027年1月22日, never with a month name in words
-                            assert not page.evaluate(r"() => /\d{4}年[一二三四五六七八九十]+月/.test(document.body.innerText)"), name
+                        assert page.evaluate(DIGITS) == english, (name, code)  # every digit unchanged
                         assert not page.evaluate(r"() => /\{[snd]\d+\}|\[\[/.test(document.body.innerText)"), (name, code)
                         assert page.evaluate("() => document.documentElement.scrollWidth - document.documentElement.clientWidth") <= 0
                         assert page.locator("#lang-note").inner_text() == d[code]["ui"]["disclosure"]
@@ -309,6 +311,13 @@ def test_browser_switch_language_numbers_storage_keyboard_and_no_javascript():
                 page.click('.lang-switch [data-lang="en"]')
                 assert messages == [], messages
                 page.close()
+            # D84: a choice of Chinese stored by an earlier visit opens the page in English; no Chinese button is left.
+            old = browser.new_page()
+            old.add_init_script("try { localStorage.setItem('monetarot-lang', 'zh'); } catch (e) {}")
+            old.goto(f"{base}/index.html", wait_until="load")
+            assert old.evaluate("() => document.documentElement.lang") == "en"
+            assert old.locator('.lang-switch [data-lang="zh"]').count() == 0 and old.locator("#i18n-zh").count() == 0
+            old.close()
             # Storage blocked: the switch still works on the page.
             blocked = browser.new_page()
             blocked.add_init_script("Object.defineProperty(window, 'localStorage', {get: function () { throw new Error('blocked'); }});")

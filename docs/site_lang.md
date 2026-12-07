@@ -1,6 +1,7 @@
-# Four-language switch (D65)
+# Language switch (D65)
 
-The static site can be read in English, Russian, Kazakh (Cyrillic) and Simplified Chinese. English is the default and the
+The static site can be read in English, Russian and Kazakh (Cyrillic). Simplified Chinese was removed on the owner's
+decision of 2026-12-07 (D84); a Chinese choice stored by an earlier visit opens the page in English. English is the default and the
 only language without JavaScript; it is the authoritative text. D65 supersedes the English-only rule of D41 for the
 reader's screen. The written files are still English outside the language dictionaries, and the D41 checks still fail on
 any other Cyrillic or Chinese text (see Checks).
@@ -14,7 +15,7 @@ is authoritative.** The footer of every page says so in the chosen language, and
 `aria-label`, `title`, `alt`, `placeholder` and tooltip text, and the document title. No page carries the English-only
 banner any more (`BANNER_PAGES` is empty). Russian data titles and navigation paths of the NBK sources are given in
 their original Russian wording (docs/facts_to_fill.csv); English quotations of sources stay in English after a lead-in
-(«Цитата:», «Дәйексөз:», 原文：), and English source titles stay quoted.
+(«Цитата:», «Дәйексөз:»), and English source titles stay quoted.
 
 **Home page:** the earlier translated blocks (`SCOPE_HOME`): navigation and headers, the opening screen and the card hub,
 the answer panel, figure captions and chart labels, the motion elements (D63), the Scenario lab (D64), buttons, labels,
@@ -34,7 +35,7 @@ source titles and citations. `python run.py i18n-audit` opens every page in ever
 - numbers, ISO dates and units such as `%` and `pp`;
 - file names, series identifiers, model names such as RMSE, HC0 and RPS, and the quoted titles of sources.
 
-Every digit on screen is the same in all four languages.
+Every digit on screen is the same in every language.
 
 **Statistical terms** keep the English term in brackets at its first use on a page, for example
 "отложенная выборка (holdout)". The term is marked `[[holdout]]` in the translation.
@@ -42,9 +43,9 @@ Every digit on screen is the same in all four languages.
 ## How it works
 
 1. **Build.** `python run.py site` writes each page as before, then `site_lang.localize` adds two things.
-   - **The switch.** Four buttons in the header: `EN`, `RU`, `KK`, `ZH`. Each has its own name as `aria-label` and `title`
-     (English, Русский, Қазақша, 中文) and a `lang` attribute. The switch starts hidden.
-   - **Four dictionaries.** One JSON dictionary per language, in `<script type="application/json" id="i18n-en|ru|kk|zh">`
+   - **The switch.** Three buttons in the header: `EN`, `RU`, `KK`. Each has its own name as `aria-label` and `title`
+     (English, Русский, Қазақша) and a `lang` attribute. The switch starts hidden.
+   - **Three dictionaries.** One JSON dictionary per language, in `<script type="application/json" id="i18n-en|ru|kk">`
      blocks at the start of `<body>`.
 
    No existing tag changes, and the English text is not copied into the dictionaries.
@@ -67,17 +68,16 @@ Every digit on screen is the same in all four languages.
      translated when it appears if its pattern is in the dictionary (`DYNAMIC`, `DYNAMIC_BY_PAGE`).
    - The D63 and D64 blocks write their own strings through `T()` (`JS_TEXT`).
 5. **The choice** is kept in `localStorage` (`monetarot-lang`) inside try/catch; with storage blocked, the switch works on
-   the page. `<html lang>` becomes `en`, `ru`, `kk` or `zh-Hans`.
+   the page. `<html lang>` becomes `en`, `ru` or `kk`.
 6. **Fonts.** No font files are added.
    - Russian uses system fonts with Cyrillic.
    - Kazakh uses Segoe UI or Roboto for headings and Times New Roman or PT Serif for text, because Arial Narrow and Georgia
      lack the Kazakh letters.
-   - Chinese uses Microsoft YaHei, PingFang SC or Noto Sans CJK SC.
    - Long words wrap, so nothing overflows at 360 px.
 
 ## How to change a translation
 
-- **Wording.** Edit `src/site_lang_text.py`: `TEXT` holds the English pattern and its Russian, Kazakh and Chinese
+- **Wording.** Edit `src/site_lang_text.py`: `TEXT` holds the English pattern and its Russian and Kazakh
   versions, `JS_TEXT` the strings of `T()`, and `UI` the banner, the disclosure, the date format and the month names.
 - **A new or changed English sentence in scope** (a code change, or a data update that changes a generated sentence such as
   a chart title) stays English until it is translated.
@@ -91,14 +91,15 @@ Every digit on screen is the same in all four languages.
 ## Checks
 
 `tests/test_site_lang.py` checks:
-- **Keys:** every key is in all four languages; no translation is empty; the digits and placeholders of every translation
+- **Keys:** every key is in every language; no translation is empty; the digits and placeholders of every translation
   equal those of its English pattern.
 - **Coverage:** nothing in scope is left untranslated.
 - **Hash and expressions:** the browser hash equals the Python one; the number and date expressions of `app.js` equal
   those of `src/site_lang.py`.
 - **English page:** each page with the switch and the dictionaries removed (`site_lang.strip`) is byte-identical to a build
   without translations (`site_build.build(..., translate=False)`).
-- **Switch:** the switch starts hidden and names each language in itself.
+- **Switch:** the switch starts hidden, names each language in itself and offers no Chinese (D84); a stored Chinese
+  choice opens the page in English.
 - **The D41 guard:** a page with Cyrillic or Chinese text outside the dictionaries fails `assert_english_outside_dictionaries`,
   which `python run.py site` runs on every page.
 - **Browser run (1280 px and 360 px):**
@@ -112,7 +113,7 @@ Every digit on screen is the same in all four languages.
 
 `tests/test_site.py::test_site_is_english_without_cyrillic` and
 `tests/test_site_interactivity.py::test_no_cyrillic_in_pages_assets_or_source_indexes` still fail on any Cyrillic text,
-and now also on any Chinese text, outside the dictionaries and the language names of the switch.
+and also on any Chinese text (D84: none is offered), outside the dictionaries and the language names of the switch.
 
 ## Known limits
 
@@ -124,7 +125,5 @@ and now also on any Chinese text, outside the dictionaries and the language name
   - the sort buttons of data tables.
 - **Pipeline ring.** Its two-line node labels are translated one line at a time in the English word order, so the Russian
   "Evidence ledger" node reads "Доказательства (реестр)".
-- **Chinese dates** are written with the month in Chinese numerals (2026年十二月4日). This keeps the digits identical to the
-  English date (4 December 2026); the usual form 2026年12月4日 would add the digits of the month.
 - **Kazakh dates** are written "2026 жылғы 4 желтоқсан" without a case ending; in running text a locative or genitive
   ending would be more natural.

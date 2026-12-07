@@ -9,7 +9,7 @@ import json
 import re
 from pathlib import Path
 
-from src import site_build, site_hero
+from src import site_build, site_hero, site_lang
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "site"
@@ -212,7 +212,7 @@ def test_browser_hero_motion_pause_reduced_motion_and_pointer_glow():
 
 # ----------------------------------------------------------------------------- D74: languages, contrast, small screens
 
-def test_every_hero_wording_has_all_four_languages_on_the_page():
+def test_every_hero_wording_has_every_language_on_the_page():
     from src import site_lang
     from src.site_lang_text import TEXT
 
@@ -225,7 +225,7 @@ def test_every_hero_wording_has_all_four_languages_on_the_page():
     dictionaries = {code: json.loads(re.search(rf'<script type="application/json" id="i18n-{code}">(.*?)</script>', page, re.S).group(1))
                     for code in site_lang.CODES}
     for pattern in found:
-        assert pattern in TEXT and all(v.strip() for v in TEXT[pattern]), pattern  # Russian, Kazakh, Chinese
+        assert pattern in TEXT and all(v.strip() for v in TEXT[pattern]), pattern  # Russian, Kazakh
         assert all(site_lang.key_of(pattern) in dictionaries[code]["keys"] for code in site_lang.OTHER), pattern
     assert "Monetarot" not in found, "the name is not translated"
     assert "#hero" in dictionaries["en"]["scope"]
@@ -295,7 +295,7 @@ def test_browser_hero_at_360px_is_one_column_without_horizontal_scroll():
                 browser = playwright.chromium.launch(channel="chrome")
             except Exception as exc:  # noqa: BLE001
                 pytest.skip(f"no local Chrome for Playwright: {exc}")
-            for lang in ("en", "ru", "kk", "zh"):
+            for lang in site_lang.CODES:  # D84: English, Russian, Kazakh
                 page = browser.new_page(viewport={"width": 360, "height": 780})
                 page.goto(f"http://127.0.0.1:{server.server_port}/index.html", wait_until="load")
                 if lang != "en":
@@ -394,7 +394,7 @@ def test_hub_verdict_is_never_stronger_than_the_stored_one():
     assert ("cannot be told apart from always predicting a hold" in limits) == (not any(separates))
 
 
-def test_every_hub_wording_has_all_four_languages_on_the_page():
+def test_every_hub_wording_has_every_language_on_the_page():
     from src import site_lang
     from src.site_lang_text import TEXT
 
@@ -516,7 +516,7 @@ def test_browser_menu_chips_and_ring_label_fit_in_every_language_at_1280_and_360
                 page = browser.new_page(viewport={"width": width, "height": 800})
                 page.goto(f"http://127.0.0.1:{server.server_port}/index.html", wait_until="load")
                 english_gap = min(page.evaluate(measure)["gaps"])
-                for lang in ("ru", "kk", "zh"):
+                for lang in site_lang.OTHER:  # D84: Russian, Kazakh
                     page.locator(f'.lang-switch [data-lang="{lang}"]').click()
                     m = page.evaluate(measure)
                     assert min(m["gaps"]) >= english_gap, (width, lang, "no tighter than the English menu")
