@@ -278,7 +278,11 @@ def test_browser_switch_language_numbers_storage_keyboard_and_no_javascript():
                         _pick(page, code)
                         assert page.evaluate("() => document.documentElement.lang") == tags[code]
                         assert page.locator(f'.lang-switch [data-lang="{code}"]').get_attribute("aria-pressed") == "true"
-                        assert page.evaluate(DIGITS) == english, (name, code)  # every digit unchanged
+                        # Every digit unchanged (D86): each translated element shows the same digits as its English one;
+                        # elements may come in another order when a translation puts its child elements in its own word
+                        # order, so the per-element lists are compared as a multiset; English must come back in order.
+                        now = page.evaluate(DIGITS)
+                        assert (now == english) if code == "en" else (sorted(now) == sorted(english)), (name, code)
                         assert not page.evaluate(r"() => /\{[snd]\d+\}|\[\[/.test(document.body.innerText)"), (name, code)
                         assert page.evaluate("() => document.documentElement.scrollWidth - document.documentElement.clientWidth") <= 0
                         assert page.locator("#lang-note").inner_text() == d[code]["ui"]["disclosure"]

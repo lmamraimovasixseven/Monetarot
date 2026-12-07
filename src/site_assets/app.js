@@ -830,7 +830,11 @@ function sourceRow(index, id) {
     var labStored = {}, labPut = function (id, text, live) {
       var node = byId(id);
       if (!(id in labStored)) { labStored[id] = node.innerHTML; }
-      if (live) { node.textContent = text; } else { node.innerHTML = labStored[id]; }
+      /* D86: T() writes the number in the chosen language's format (53,2 %); in English it returns it unchanged. */
+      if (live) { node.textContent = T(text); } else {
+        node.innerHTML = labStored[id];
+        all(".num", node).forEach(function (s) { s.textContent = T(s.textContent); });
+      }
     };
     var labRun = function () {
       /* A range input keeps about 15 significant digits, so an untouched slider uses its stored start value exactly. */
@@ -894,7 +898,7 @@ function sourceRow(index, id) {
     var I18N_NUM = /(^|[^A-Za-z0-9])(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:[+-]\d{2}:\d{2}|Z)?|\d{4}-\d{2}(?:-\d{2})?|\d+(?:[.,]\d+)*)(?![A-Za-z0-9])/g;
     var LANG_KEY = "monetarot-lang", langDicts = {}, langLive = [], langTerms = {}, langApplying = false, langNums = [];
     /* D81: the number format of the language (UI "num": decimal mark, thousands separator, per-cent sign), applied to the
-       English digits: Russian 53,2 %, Kazakh 53,2%. Only a number with a decimal point, thousands
+       English digits: Russian and Kazakh 53,2 % (D86). Only a number with a decimal point, thousands
        commas or a per-cent sign changes; years, ISO dates, versions (1.2.3) and codes (HC0) stay as they are. */
     langNum = function (s, lang) {
       var f = lang && lang.ui && lang.ui.num;
@@ -1094,8 +1098,15 @@ function sourceRow(index, id) {
       if (keep) { try { localStorage.setItem(LANG_KEY, code); } catch (e) { /* storage blocked: this page only */ } }
       document.dispatchEvent(new CustomEvent("monetarot:lang"));
       /* The text written here is already in the new language; only the attributes of nodes added here need their keys. */
-      if (langObs) { langObs.takeRecords().forEach(function (r) { Array.prototype.forEach.call(r.addedNodes, function (a) {
-        if (a.nodeType === 1) { [a].concat(all("*", a)).forEach(langAttrNew); } }); }); }
+      /* D86: a number the page code writes again here (a slider readout) gets the language's number format. */
+      if (langObs) { langObs.takeRecords().forEach(function (r) {
+        var t = r.target.nodeType === 1 ? r.target : r.target.parentNode, en = langDict("en");
+        if (langCur && t && t.nodeType === 1 && !t.hasAttribute("data-i18n") && t.closest(en.scope) && !t.closest(en.skip) && langNumOnly(t)) {
+          if (langNums.indexOf(t) < 0) { langNums.push(t); }
+          langNumNode(t, langCur);
+        }
+        Array.prototype.forEach.call(r.addedNodes, function (a) {
+          if (a.nodeType === 1) { [a].concat(all("*", a)).forEach(langAttrNew); } }); }); }
       langApplying = false;
     };
     /* Text that the older page code writes after load ("Read more", "Step 3 of 7", "0.012 vs latest") is translated

@@ -39,6 +39,11 @@ source titles and citations. `python run.py i18n-audit` opens every page in ever
 
 Every digit on screen is the same in every language.
 
+**Number and date formats (D86):** Russian and Kazakh write "53,2 %" (decimal comma, no-break space before %) and
+group thousands with a no-break space; dates are "22 января 2027" and "2027 жылғы 22 қаңтар". app.js formats the
+English digits (UI "num", "date", "months"), including the numbers that the page code writes again when the language
+changes (the Scenario lab, the slider readouts).
+
 **Statistical terms** keep the English term in brackets at its first use on a page, for example
 "отложенная выборка (holdout)". The term is marked `[[holdout]]` in the translation.
 
@@ -119,7 +124,9 @@ Every digit on screen is the same in every language.
 - **Browser run (1280 px and 360 px):**
   - every language on five pages;
   - `html lang`;
-  - every digit unchanged and no placeholder left;
+  - every digit unchanged and no placeholder left (D86: each translated element shows the same digits as its English
+    one; the elements are compared as a multiset, because a translation may put its child elements in its own word
+    order; back in English they must come back in order);
   - no English left (outside the allowlist) and no overflow;
   - the disclosure, and no banner;
   - the kept choice, the term shown once and the lab text following the language;

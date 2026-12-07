@@ -194,4 +194,24 @@ D82 translated the body of every page but the home page; this text too was writt
 - **Russian (for a quick read)**
   - Data titles and navigation paths of the NBK files are copied in their original Russian wording from docs/facts_to_fill.csv, not translated back from English.
   - English quotations of sources follow «Цитата:» and stay in English.
-- **Word order kept for the number checks (D83):** where a Kazakh sentence would put "N" before "k" in "k of N", the translation keeps the English order ("k …, барлығы N") so that every number keeps its place and its source link. Please check that these sentences read naturally (the omitted-variable finding on the corridor and Evidence pages, the holdout sentence on Methods, the look-ahead warning, the argmax sentence on Evidence).
+- **Word order (D83, undone by D86):** D83 had put "k" before "N" in Kazakh "k of N" sentences ("k …, барлығы N") to pass an order-sensitive number check; D86 made that check order-independent and restored the natural order ("N шешімнің k"). Please check these sentences: the omitted-variable finding on the corridor and Evidence pages, the holdout sentence on Methods («кейінге қалдырылған іріктеме — N жарамды шешімнің соңғы k»), the look-ahead note («экспорт: N шешімнің k; …») and the argmax line.
+
+## Native-speaker review needed (D85 and D86: the whole home page, one set of terms)
+
+D85 translated the rest of the home page, including the text the page script writes after load, and D86 went over the
+Russian and Kazakh wording once more. All of it was written by an AI assistant (Claude); no native speaker has reviewed it,
+and the English text stays authoritative. English source first, then the translation:
+
+- **Kazakh**
+  - "Threshold p* = …; P(cut) = … → do not extend duration." / "→ extend duration.": «Шек p* = …; P(төмендету) = … → дюрацияны ұзартпау.» / «→ дюрацияны ұзарту.»
+  - "holdout (out of sample)": «кейінге қалдырылған іріктеме (іріктемеден тыс)»; "in-sample fit": «іріктеме ішіндегі бағалау».
+  - "The date slider could not read its data; the chart above shows every decision.": «Күн жүгірткісі деректерін оқи алмады; жоғарыдағы графикте барлық шешімдер көрсетілген.» («жүгірткі» for a slider control is unverified).
+  - "Overlay: filled bars are round 1, outlined bars are round 2.": «Үстіне салу: толтырылған бағандар — 1-раунд, контурлы бағандар — 2-раунд.»
+  - "95% CI" in the tooltips: «95 % СА» (СА = сенімділік аралығы, unverified abbreviation).
+  - "95% delta-method band": «Дельта-әдіс бойынша 95 % диапазон».
+  - "The translation could not be loaded; the page stays in English.": «Аударма жүктелмеді; бет ағылшын тілінде қалады.»
+  - "Increase / hike": «көтеру» and "Hold": «өзгеріссіз» were not seen in an NBK Kazakh text in this session (only «төмендету» and «базалық мөлшерлеме» were); please confirm against an NBK press release.
+  - Percentages are written "53,2 %" with a no-break space, by the owner's instruction (D86); the NBK's Kazakh texts write "15,75%". Please say which the site should use.
+- **Russian (for a quick read)**
+  - "extend duration" is now «увеличить дюрацию» everywhere (D86; «удлинить дюрацию» and «ложное удлинение» were also used).
+  - "95% band / interval" is now «95-процентный диапазон / интервал» everywhere (D86; «95 % диапазон» was also used); "95% CI" stays «95 % ДИ».
