@@ -19,11 +19,16 @@ their original Russian wording (docs/facts_to_fill.csv); English quotations of s
 **Home page:** the earlier translated blocks (`SCOPE_HOME`): navigation and headers, the opening screen and the card hub,
 the answer panel, figure captions and chart labels, the motion elements (D63), the Scenario lab (D64), buttons, labels,
 the glossary tips and the step-6 limits. The rest of its body stays English, because translating the whole home page
-does not fit its size budget (config/site_budget.json).
+does not fit its size budget (config/site_budget.json); `outputs/i18n_audit.md` measures the overflow and lists that text.
 
 The selectors are `SCOPE_BODY`, `SCOPE_HOME`, `SCOPE_BY_PAGE`, `SKIP_IDS`, `SKIP_CLASSES` and `SKIP_TAGS` in
 `src/site_lang.py`; an element with `translate="no"` is kept verbatim.
 
+**Latin words allowed in a translation (D83):** one allowlist, `site_lang.latin_residue`: the product name, the English
+term in brackets after its translation, model, test and estimator names, software and command names, ISO currency codes,
+the team's names, cited authors, symbols, web addresses, paths, file, site and code names, series codes, hashes, quoted
+source titles and citations. `python run.py i18n-audit` opens every page in every language in a local Chrome and writes
+`outputs/i18n_audit.md`; `tests/test_site_i18n_audit.py` repeats that audit and writes the allowlist out.
 
 **Never translated:**
 - numbers, ISO dates and units such as `%` and `pp`;

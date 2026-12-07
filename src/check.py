@@ -46,6 +46,9 @@ COMMITTED_ARTIFACT = ROOT / "model" / "artifact.json"
 COMMITTED_OUTPUTS = ROOT / "outputs"
 COMMITTED_DECISIONS = ROOT / "data" / "processed" / "nbk_decisions_clean.csv"
 COMMITTED_MODEL_PANEL = ROOT / "data" / "processed" / "model_panel.csv"
+# D83: checks of the built site, not results. They need a local Chrome, so this rebuild cannot produce them; each is
+# reported as WARN with the command and the test that re-run it. Every other file of outputs/ is still compared.
+SITE_AUDITS = {"i18n_audit.md": "python run.py i18n-audit; re-run by tests/test_site_i18n_audit.py"}
 
 # Run-specific values that legitimately differ between runs.
 _VOLATILE = [
@@ -383,6 +386,10 @@ def run(workdir: Path, verbose: bool = False) -> Report:
     for path in sorted(COMMITTED_OUTPUTS.glob("*.md")):
         if f"outputs/{path.name}" in facts.GENERATED_PATHS:
             continue  # produced from the fact forms; compared in compare_facts below
+        if path.name in SITE_AUDITS:
+            report.add("WARN", f"outputs/{path.name}", "a check of the built site in a local Chrome, not a result; "
+                       f"not rebuilt here ({SITE_AUDITS[path.name]})")
+            continue
         compare_markdown(report, path.name, path, outputs / path.name, number_tol, verbose)
     compare_numbers(report, COMMITTED_OUTPUTS / "numbers_for_note.json", outputs / "numbers_for_note.json",
                     number_tol, headline_tol, HEADLINE_NUMBER_KEYS)
