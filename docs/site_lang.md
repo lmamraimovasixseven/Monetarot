@@ -10,23 +10,20 @@ is authoritative.** The footer of every page says so in the chosen language, and
 
 ## What is translated
 
-**Pages with translated interface wording:** Home, Forecast log, Russia, China, ECB (corridor), Evidence, Methods and limits,
-Data, Patterns and As-of view. On these pages the following are translated:
-- navigation and headers;
-- the hero and the answer panel;
-- figure captions and chart labels, including `aria-label`, `title` and tooltip text;
-- the motion elements (D63) and the Scenario lab (D64);
-- buttons and labels;
-- the glossary tips;
-- the step-6 limits list and its warning boxes.
+**Every page but the home page (D82):** the whole `<body>` is translated: text, tables, captions, chart labels, the
+`aria-label`, `title`, `alt`, `placeholder` and tooltip text, and the document title. No page carries the English-only
+banner any more (`BANNER_PAGES` is empty). Russian data titles and navigation paths of the NBK sources are given in
+their original Russian wording (docs/facts_to_fill.csv); English quotations of sources stay in English after a lead-in
+(«Цитата:», «Дәйексөз:», 原文：), and English source titles stay quoted.
 
-Body paragraphs and data tables stay English.
+**Home page:** the earlier translated blocks (`SCOPE_HOME`): navigation and headers, the opening screen and the card hub,
+the answer panel, figure captions and chart labels, the motion elements (D63), the Scenario lab (D64), buttons, labels,
+the glossary tips and the step-6 limits. The rest of its body stays English, because translating the whole home page
+does not fit its size budget (config/site_budget.json).
 
-**English-only pages:** Sources, Red-team response, Run it yourself and Team. Only their header and navigation change, and
-a banner says "This page is available in English only." in the chosen language.
+The selectors are `SCOPE_BODY`, `SCOPE_HOME`, `SCOPE_BY_PAGE`, `SKIP_IDS`, `SKIP_CLASSES` and `SKIP_TAGS` in
+`src/site_lang.py`; an element with `translate="no"` is kept verbatim.
 
-The selectors are `SCOPE`, `SKIP_IDS`, `SKIP_CLASSES` and `SKIP_TAGS` in `src/site_lang.py`. A `.caption` counts as a
-figure caption only inside a `<figure>`.
 
 **Never translated:**
 - numbers, ISO dates and units such as `%` and `pp`;
@@ -103,8 +100,8 @@ Every digit on screen is the same in all four languages.
   - every language on five pages;
   - `html lang`;
   - every digit unchanged and no placeholder left;
-  - no English left in scope and no overflow;
-  - the disclosure and the banner;
+  - no English left (outside the allowlist) and no overflow;
+  - the disclosure, and no banner;
   - the kept choice, the term shown once and the lab text following the language;
   - the keyboard, blocked storage, no JavaScript, and no console message.
 

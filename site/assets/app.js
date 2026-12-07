@@ -151,15 +151,17 @@ function sourceRow(index, id) {
       var credit = JSON.parse(form.getAttribute("data-credit"));
       var res = corridor(v.rate, v.infl === undefined ? parseFloat(form.getAttribute("data-inflation")) : v.infl, {"Russia": v.ru, "China": v.cn}, v.prem, v.cap, credit);
       /* D59: how far the rate is from the bound it crosses (or from the lower bound when inside). */
-      var gap = res.code === 1 ? "; " + fixed(res.lower - v.rate, 2) + " pp below the lower bound" : res.code === 2 ? "; " +
-        fixed(v.rate - res.upper, 2) + " pp above the upper bound" : res.code === 3 ? "; " + fixed(v.rate - res.lower, 2) + " pp above the lower bound" : "";
-      var bounds = "Corridor: " + fixed(res.lower, 2) + "–" + fixed(res.upper, 2) + "%";
+      /* D82: every fragment goes through T(), and the sentence is written again when the language changes. */
+      var gap = res.code === 1 ? T("; {0} pp below the lower bound", [fixed(res.lower - v.rate, 2)]) : res.code === 2 ?
+        T("; {0} pp above the upper bound", [fixed(v.rate - res.upper, 2)]) : res.code === 3 ? T("; {0} pp above the lower bound", [fixed(v.rate - res.lower, 2)]) : "";
+      var bounds = T("Corridor: {0}–{1}%", [fixed(res.lower, 2), fixed(res.upper, 2)]);
       /* Without partner data the verdict would rest on assumed partner rates: only the bounds are shown (D42). */
-      byId("corridor-out").textContent = !partnerData ? bounds + ". Illustration with your assumptions; no partner data" +
-        (missingPartners ? " for " + missingPartners : "") + "." :
-        bounds + "; real differential to Russia " + fixed(res.differentials["Russia"], 2) + " pp, to China " +
-        fixed(res.differentials["China"], 2) + " pp; " + res.label + gap + ".";
+      byId("corridor-out").textContent = !partnerData ? bounds + T(". Illustration with your assumptions; no partner data") +
+        (missingPartners ? T(" for {0}", [missingPartners]) : "") + "." :
+        bounds + T("; real differential to Russia {0} pp, to China {1} pp; ", [fixed(res.differentials["Russia"], 2),
+        fixed(res.differentials["China"], 2)]) + T(res.label) + gap + ".";
     };
+    if (document.addEventListener) { document.addEventListener("monetarot:lang", function () { redrawCorridor(); }); }
     for (var n = 0; n < ids.length; n++) {
       var input = byId("c-" + ids[n]);
       input.value = input.defaultValue;  /* start from the values in the page (current NBK rate), not a value the browser restored */
@@ -736,6 +738,8 @@ function sourceRow(index, id) {
      draws in once when they come into view; the orbits and the ring tick turn in CSS; the pipeline highlight steps here.
      Nothing in this block reads or changes a number: the SVGs already hold their final, stored state. */
   var movers = all("[data-motion]"), motionBtn = document.querySelector(".motion-toggle"), docEl = document.documentElement;
+  /* D82: on a page without motion the button stays hidden, but its label still follows the language. */
+  if (motionBtn && !movers.length) { document.addEventListener("monetarot:lang", function () { motionBtn.textContent = T("Pause motion"); }); }
   if (movers.length && motionBtn) {
     var MOTION_KEY = "monetarot-motion", savedMotion = null;
     try { savedMotion = localStorage.getItem(MOTION_KEY); } catch (e) { savedMotion = null; }
@@ -914,7 +918,7 @@ function sourceRow(index, id) {
     };
     var langNumOnly = function (x) {
       var own = Array.prototype.filter.call(x.childNodes, function (c) { return c.nodeType === 3; }).map(function (c) { return c.__en !== undefined && c.nodeValue === c.__fmt ? c.__en : c.nodeValue; }).join("");
-      return /\d/.test(own) && !/[A-Za-z\u0400-\u04FF\u4E00-\u9FFF]/.test(own);
+      return /\d/.test(own) && !/[A-Za-z]{2}|[\u0400-\u04FF\u4E00-\u9FFF]/.test(own);  /* D82: p = 0.013 is a number with its symbol */
     };
     var langDict = function (code) {
       var node = byId("i18n-" + code);
@@ -1006,7 +1010,14 @@ function sourceRow(index, id) {
         if (at.length) { x.setAttribute("data-i18n-at", at.join(";")); }
       });
     };
-    var langCode = "en";
+    var langCode = "en", langTitle = null;
+    /* D82: the document title, a key of the page dictionary like any other pattern. */
+    var langTitleSet = function (lang) {
+      if (langTitle === null) { langTitle = document.title; }
+      var info = langNorm(langTitle), found = lang ? langKey(info.p) : undefined, nodes = null;
+      if (found && lang.keys[found] !== undefined) { nodes = langFill(lang.keys[found], info, [], lang); }
+      document.title = nodes ? nodes.map(function (c) { return c.nodeValue; }).join("") : langTitle;
+    };
     var setLang = function (code, keep) {
       var lang = code === "en" ? null : langDict(code), en = langDict("en"), meta = lang || en;
       if (code !== "en" && !lang) { return; }
@@ -1028,6 +1039,7 @@ function sourceRow(index, id) {
       all("[data-labels]").forEach(function (b) { b.textContent = b.getAttribute("data-labels").split("|")[b.getAttribute("aria-expanded") === "true" ? 1 : 0]; });
       document.documentElement.setAttribute("lang", meta.html);
       langBox.setAttribute("aria-label", meta.ui.language);
+      langTitleSet(lang);
       all("button", langBox).forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-lang") === code ? "true" : "false"); });
       var banner = byId("lang-banner"), note = byId("lang-note"), main = byId("main");
       if (en.ui.banner && main) {
@@ -1042,17 +1054,28 @@ function sourceRow(index, id) {
       }
       if (keep) { try { localStorage.setItem(LANG_KEY, code); } catch (e) { /* storage blocked: this page only */ } }
       document.dispatchEvent(new CustomEvent("monetarot:lang"));
-      if (langObs) { langObs.takeRecords(); }  /* the changes made here are not page-code changes */
+      /* The text written here is already in the new language; only the attributes of nodes added here need their keys. */
+      if (langObs) { langObs.takeRecords().forEach(function (r) { Array.prototype.forEach.call(r.addedNodes, function (a) {
+        if (a.nodeType === 1) { [a].concat(all("*", a)).forEach(langAttrNew); } }); }); }
       langApplying = false;
     };
     /* Text that the older page code writes after load ("Read more", "Step 3 of 7", "0.012 vs latest") is translated
        when it appears, if its English pattern is in the dictionary. */
+    /* D82: the text attributes of a node the page code adds later (the source window's close button, the "Show source"
+       tooltip of a number the Scenario lab writes again when the language changes). */
+    var langAttrNew = function (node) {
+      var en = langDict("en"), at = [];
+      if (node.nodeType !== 1 || node.hasAttribute("data-i18n-at") || !node.closest(en.scope) || node.closest(en.skip)) { return; }
+      en.attrs.forEach(function (name) { var v = node.getAttribute(name), k = v ? langKey(langNorm(v).p) : null; if (k) { at.push(name + "=" + k); } });
+      if (at.length) { node.setAttribute("data-i18n-at", at.join(";")); langAttrs(node, langCur); }
+    };
     var langWatch = function (node) {
       var en = langDict("en");
       if (!node || node.nodeType !== 1 || !node.closest || !node.closest(en.scope) || node.closest(en.skip + ", [data-labels]")) { return; }
       var nodes = Array.prototype.slice.call(node.childNodes), marked = node.hasAttribute("data-i18n") || node.__i18nKey, key;
       key = langKey(langNorm(langOwn(nodes)).p);
       if (marked) { node.__i18n = nodes; }  /* the page code wrote new English into a translated element */
+      langAttrNew(node);
       if (!key) {
         if (!marked && langNumOnly(node)) { if (langNums.indexOf(node) < 0) { langNums.push(node); } langNumNode(node, langCur); }
         return;

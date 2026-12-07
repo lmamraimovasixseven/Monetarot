@@ -167,7 +167,7 @@ The Russian, Kazakh and Chinese text of the site was written by an AI assistant 
   - "Track record": «Болжамдар тарихы».
   - "pp" (percentage points): «п.т.».
   - "What-if on stated assumptions, not a forecast": «мәлімделген жорамалдарға негізделген «егер» сценарийі, болжам емес».
-  - "bootstrap interval": «бутстрап аралығы».
+  - "bootstrap interval": «бутстреп аралығы» (D82: one spelling, was also «бутстрап»).
   - "Red-team response": «Сынға жауап (red team)».
   - "As-of view": «Күнге сай көрініс».
 - **Chinese**
@@ -185,3 +185,34 @@ The Russian, Kazakh and Chinese text of the site was written by an AI assistant 
   - "Hold": «Без изменений», with "(Hold)" at its first use on a page.
   - "Frozen model": «Модель заморожена» as the label, «замороженная модель» in sentences.
   - "Last decision: Hold at <rate>%" now reads «Последнее решение: Без изменений, ставка <rate> %». The class name keeps its capital letter because the same word is the label in the ring.
+
+## Native-speaker review needed (D82, the whole site translated)
+
+D82 translated the body of every page but the home page; this text too was written by an AI assistant (Claude) and was not reviewed by a native speaker. The English text stays authoritative. Please check these phrases first (English source, then the current wording, in `src/site_lang_text.py` and `src/site_lang_text_pages.py`):
+
+- **Kazakh**
+  - "omitted-variable check": «өткізіп алынған айнымалыларды тексеру» (D82: one wording, «жіберілген айнымалылар» and «өткізіп алған» were also used).
+  - "look-ahead": «алдын ала қарау» (D82: one wording, «алға қарау» was also used).
+  - "ridge" (penalised regression): «ридж».
+  - "delta method": «дельта-әдіс».
+  - "carry trade": «керри-трейд».
+  - "cutpoint" (ordered logit): «шекті нүкте».
+  - "(FAIL)" of a test: «ӨТПЕДІ».
+  - "BIS": «ХҚБ» (Халықаралық есеп айырысу банкі).
+  - "Merton measure": «Мертон өлшемі»; "Romer and Romer": «Ромер».
+  - "Update Drill" (the name of the course event) is kept in quotes, untranslated.
+  - Titles of English sources and datasets stay in English in quotes (for example “Central bank policy rates”); please check that the sentences around them read naturally.
+- **Chinese**
+  - "delta method": 德尔塔方法 (statistics texts also write delta 方法).
+  - "ridge": 岭回归.
+  - "RPS skill": 技巧分 (as in forecast verification; also 技巧评分).
+  - "carry trade": 套息交易.
+  - "look-ahead": 前视偏差.
+  - "BIS": 国际清算银行.
+  - "Merton measure": 默顿指标; "Romer": 罗默.
+  - "CPI": 消费者价格指数.
+  - Quotations of English sources follow 原文： and stay in English.
+- **Russian (for a quick read)**
+  - Data titles and navigation paths of the NBK files are copied in their original Russian wording from docs/facts_to_fill.csv, not translated back from English.
+  - English quotations of sources follow «Цитата:» and stay in English.
+- **Word order kept for the number checks (D83):** where a Kazakh or Chinese sentence would put "N" before "k" in "k of N", the translation keeps the English order ("k …, барлығы N"; "k 次，共 N 次") so that every number keeps its place and its source link. Please check that these sentences read naturally (the omitted-variable finding on the corridor and Evidence pages, the holdout sentence on Methods, the look-ahead warning, the argmax sentence on Evidence).

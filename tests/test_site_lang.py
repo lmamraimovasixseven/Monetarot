@@ -77,22 +77,13 @@ def test_translations_keep_every_number_and_every_placeholder():
     assert all("Claude" in v for v in UI["disclosure"]) and UI["en"]["banner"] == "This page is available in English only."
 
 
-# D81: the accepted Latin text inside a Russian, Kazakh or Chinese value: model, test and estimator names, product and
-# institution names, statistical symbols and English source titles quoted as published (see the glossary at the top of
-# src/site_lang_text.py). Anything else in Latin letters is English left untranslated.
-ACCEPTED_LATIN = {
-    "Monetarot", "GitHub", "JavaScript", "Render", "Claude", "AI", "BIS", "ECB", "LPR", "CSV", "STL", "VIF", "OLS", "RMSE",
-    "RPS", "LR", "HC0", "HC1", "FAIL", "argmax", "logit", "Diebold", "Mariano", "Holm", "White", "red", "team",
-    "p", "P", "r", "z", "L", "Y", "D15", "WS_CBPOL", "D.CN", "FM",
-}
-
-
+# D81, D82: the accepted Latin text inside a Russian, Kazakh or Chinese value is the one allowlist of the site,
+# site_lang.latin_residue (KEEP_PHRASES, KEEP_WORDS, the team's names, symbols, web addresses, paths, file, site and code
+# names, series codes, quoted source titles and citations, an English term in brackets after its translation). The same
+# rule runs on the built pages in tests/test_site_i18n_audit.py. Anything else in Latin letters is English left over.
 def _latin_words(text: str) -> list[str]:
-    text = re.sub(r"\{[snd]\d+\}|\{\d+\}|\[\[[^\]]+\]\]|https?://\S+", " ", text)
-    text = re.sub(r'"[^"]*"', " ", text)  # an English source title quoted as published
-    text = re.sub(r"\b(?:Central bank policy rates|ECB Data Portal)\b", " ", text)  # dataset names as their publishers write them
-    text = re.sub(r"\S*[/_]\S*|\S+\.(?:csv|json|kz|ru)\b|\b(?:[A-Z0-9]+\.){2,}[A-Z0-9]+\b", " ", text)  # file, series and site names
-    return [w for w in re.findall(r"[A-Za-z][A-Za-z0-9.]*", text) if w.rstrip(".") not in ACCEPTED_LATIN]
+    text = re.sub(r"\[\[[^\]]+\]\]", " ", text)
+    return site_lang.latin_residue(re.sub(r"\{[snd]\d+\}|\{\d+\}", "0", text))
 
 
 def test_no_english_left_inside_the_translations_but_accepted_names_and_terms():
@@ -285,7 +276,10 @@ def test_browser_switch_language_numbers_storage_keyboard_and_no_javascript():
                         assert page.evaluate("() => document.documentElement.scrollWidth - document.documentElement.clientWidth") <= 0
                         assert page.locator("#lang-note").inner_text() == d[code]["ui"]["disclosure"]
                         if code != "en":
-                            assert page.evaluate(ENGLISH_LEFT) == [], (name, code)
+                            # D83: the scope is now the whole body, so file, column and test names reach this check;
+                            # they pass only through the one documented allowlist (site_lang.latin_residue).
+                            left = [t for t in page.evaluate(ENGLISH_LEFT) if site_lang.latin_residue(t)]
+                            assert left == [], (name, code, left[:10])
                         banner = page.locator("#lang-banner")
                         if name in site_lang.BANNER_PAGES:
                             assert banner.is_visible() == (code != "en")
