@@ -294,6 +294,11 @@ function sourceRow(index, id) {
   var reduced = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   var press = function (buttons, chosen) { for (var j = 0; j < buttons.length; j++) { buttons[j].setAttribute("aria-pressed", buttons[j] === chosen ? "true" : "false"); } };
   var all = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+  /* D92: the caption states the conclusion of a chart; it describes the chart for a screen reader in every language. */
+  all("figure > figcaption").forEach(function (c, i) {
+    c.id = c.id || "cap-" + i;
+    all("svg[role]", c.parentNode).forEach(function (s) { s.setAttribute("aria-describedby", c.id); });
+  });
   var unhide = function (sel, root) { all(sel, root).forEach(function (n) { n.hidden = false; }); };
 
   /* Shared tooltip for chart bars and probability rows (D56): text from the element's data-tip, i.e. values already shown. */

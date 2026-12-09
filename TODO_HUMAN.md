@@ -234,3 +234,7 @@ existing translations and was not reviewed by a native speaker. English source f
 - [ ] Authors must read, understand and edit the post-mortem before submission (marked on honesty and specificity).
 - [ ] `prereg/prereg.md` says that a person writes the error analysis. The section `forecasts.html#reality-check` is a factual summary drafted by an AI assistant (Claude) and says so; the analysis itself (why the model leaned towards a cut, what the authors conclude) is still to be written by the authors. The text is in `src/site_build.py` (`reality_check_review`).
 - [ ] Native-speaker review of the D91 block in `src/site_lang_text.py`. Kazakh first: «Қай жерде қателестік:» (Where we were wrong:), «Адал түсіндірме.» (Honest reading.), «Бекітілген болжам.» (Frozen forecast.), «квантильдік шығын» (pinball loss), «рангтік ықтималдық бағасы» (ranked probability score).
+
+## Native-speaker review needed (D92: descriptions of the downloads)
+
+- [ ] The D92 block in `src/site_lang_text.py` (Russian and Kazakh). Kazakh first: «деректердің шекті күні» (cutoff), «алынған күйіндегі бастапқы қатар, түзетілмеген» (source series as supplied, never edited), «қою түс» (dark, in the caption of the contributions chart).

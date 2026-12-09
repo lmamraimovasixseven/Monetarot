@@ -1007,10 +1007,20 @@ def team_page() -> str:
     return "<h1>Team</h1>" + md_to_html((ROOT / "docs" / "contributions.md").read_text(encoding="utf-8"))
 
 
+def download_note(path: str) -> str:
+    """D92: what a downloadable file holds, next to its link."""
+    return {"data/processed/nbk_decisions_clean.csv": "cleaned NBK decisions used by the model and the app",
+            "data/processed/model_panel.csv": "cleaned factor panel used by the model and the app",
+            "ledger/evidence_ledger.csv": "values on the site with their source, script and artifact field",
+            "ledger/forecast_ledger.csv": "forecasts of the series with cutoff, month, method and range",
+            "docs/forecast_log.csv": "append-only log of forecasts made before NBK decisions"}.get(
+                path, "source series as supplied, never edited")
+
+
 def data_page(L: Ledger, artifact: dict) -> str:
     dashboard = artifact["dashboard"]
     d = dashboard["provenance"]
-    links = "".join(f'<li><a href="data/{Path(p).name}" download>{esc(p)}</a></li>' for p in DOWNLOADS if (ROOT / p).is_file())
+    links = "".join(f'<li><a href="data/{Path(p).name}" download>{esc(p)}</a>: {esc(download_note(p))}</li>' for p in DOWNLOADS if (ROOT / p).is_file())
     return (f"<h1>Data</h1><p>Files to download (CSV, as in the repository):</p><ul>{links}</ul>"
             '<h2 id="data-provenance">Data and provenance</h2>'
             + sd.render_table(L, "dashboard:provenance/series", d["series"])

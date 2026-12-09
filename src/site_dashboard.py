@@ -367,7 +367,7 @@ def svg_contributions(L, d: dict, palette: dict[str, str]) -> str:
         parts.append(f'<text x="{(zero + v * scale + 6) if v >= 0 else (zero + 6):.1f}" y="{top + bar / 2 + 4:.1f}" font-size="12" fill="{palette["black"]}">{signed(v, 4)}</text>')
     parts.append("</svg>")
     title = contributions_title([row[0] for row in rows], values)
-    return f'<figure><figcaption><strong>{esc(title)}</strong> (blue: pushes towards a hike, vermillion: towards a cut)</figcaption>{"".join(parts)}</figure>'
+    return f'<figure><figcaption><strong>{esc(title)}</strong> (dark: pushes towards a hike, vermillion: towards a cut)</figcaption>{"".join(parts)}</figure>'
 
 
 def drivers(L, d: dict, palette: dict[str, str]) -> str:
