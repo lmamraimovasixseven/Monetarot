@@ -215,3 +215,16 @@ and the English text stays authoritative. English source first, then the transla
 - **Russian (for a quick read)**
   - "extend duration" is now «увеличить дюрацию» everywhere (D86; «удлинить дюрацию» and «ложное удлинение» were also used).
   - "95% band / interval" is now «95-процентный диапазон / интервал» everywhere (D86; «95 % диапазон» was also used); "95% CI" stays «95 % ДИ».
+
+## Native-speaker review needed (D90: Usefulness Test and the forecast at a glance)
+
+D90 added two blocks to the home page; their Russian and Kazakh wording was composed by an AI assistant (Claude) from
+existing translations and was not reviewed by a native speaker. English source first, then the translation:
+
+- **Kazakh**
+  - "Record:": «Болжамдар тарихы:» (track record; unverified).
+  - "the forecast logged on … for the NBK decision of … gave a hold a probability of …; the NBK held the rate.": «ҚРҰБ-ның … шешіміне … жазылған болжам өзгеріссіз қалдыруға … ықтималдық берді; ҚРҰБ мөлшерлемені өзгеріссіз қалдырды.» (and the cut and hike variants with «төмендетуге / төмендетті», «көтеруге / көтерді»).
+  - "Change: … ; you extend duration only if the probability of a cut is above …": the two existing Kazakh sentences joined with a semicolon.
+  - "no logged forecast has been scored yet.": «жазылған болжамдардың ешқайсысы әлі бағаланған жоқ.»
+- **Russian (for a quick read)**
+  - "Record:": «История прогнозов:»; "gave a hold a probability of …": «давал решению без изменений вероятность …».

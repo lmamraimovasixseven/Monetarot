@@ -680,6 +680,13 @@ html.motion-paused :is(.hub-card, .hub-go) { transform: none !important; }
 /* Printed pages: the line at the foot of every page (CSS page-margin box, Chrome 131 and later); the footer copy
    prints once at the end in every browser. */
 @page { @bottom-left { content: "Linara Mamraimova · Darina Baikazakova"; font-family: var(--font-display); font-size: 8pt; color: var(--color-muted); } }
+/* D90: the Usefulness Test in beat 1 and the forecast at a glance in beat 4; tokens only. */
+.usefulness { border-left: var(--rule-mid) solid var(--color-accent); padding: 4px 0 4px 16px; margin: 16px 0; }
+.usefulness h3 { font-size: var(--text-md); margin: 0 0 8px; }
+.usefulness ul, ul.glance { margin: 0; padding-left: 1.1em; }
+.usefulness li, ul.glance li { margin: 4px 0; }
+ul.glance { margin: 12px 0 16px; }
+
 /* D79: the way back on every page but the home page: skip link, a sticky bar with the breadcrumb and the Top button, and the
    "On this page" list as a sidebar on wide screens and a folded menu on narrow ones. */
 html { --bar-h: 2.75rem; }

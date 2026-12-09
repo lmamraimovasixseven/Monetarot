@@ -896,6 +896,43 @@ TEXT.update({
     "Breadcrumb": ("Навигационная цепочка", "Навигация жолы"),
     "Top": ("Наверх", "Жоғарыға"),
 })
+# ------------------------------------------------------------------ D90: Usefulness Test and the forecast at a glance
+# Composed from existing translations (AI-generated, not reviewed by a native speaker; TODO_HUMAN native review).
+TEXT.update({
+    "{s0} the model gives the probabilities of a cut, a hold and a hike and turns them into a duration action through "
+    "an explicit loss function; you extend duration only if the probability of a cut is above {s1}.":
+        ("{s0} модель даёт вероятности снижения, решения без изменений и повышения и превращает их в действие с "
+         "дюрацией через явную функцию потерь; дюрацию стоит увеличивать, только если вероятность снижения выше {s1}.",
+         "{s0} модель төмендету, өзгеріссіз қалдыру және көтеру ықтималдықтарын береді және оларды айқын шығын "
+         "функциясы арқылы дюрацияға қатысты әрекетке айналдырады; дюрацияны төмендету ықтималдығы {s1} мәнінен "
+         "жоғары болғанда ғана ұзарту керек."),
+    "{s0} cut {s1} ({n0}% interval {s2}–{s3}), hold {s4} ({s5}–{s6}), hike {s7} ({s8}–{s9}).":
+        ("{s0} снижение {s1} ({n0}-процентный интервал {s2}–{s3}), без изменений {s4} ({s5}–{s6}), "
+         "повышение {s7} ({s8}–{s9}).",
+         "{s0} төмендету {s1} ({n0} % аралық {s2}–{s3}), өзгеріссіз {s4} ({s5}–{s6}), көтеру {s7} ({s8}–{s9})."),
+    "Forecast:": ("Прогноз:", "Болжам:"),
+    "Record:": ("История прогнозов:", "Болжамдар тарихы:"),
+    "{s0} the forecast logged on {d0} for the NBK decision of {d1} gave a hold a probability of {s1}; "
+    "the NBK held the rate. {s2}":
+        ("{s0} прогноз, записанный {d0} к решению НБК {d1}, давал решению без изменений вероятность {s1}; "
+         "НБК оставил ставку без изменений. {s2}",
+         "{s0} ҚРҰБ-ның {d1} шешіміне {d0} жазылған болжам өзгеріссіз қалдыруға {s1} ықтималдық берді; "
+         "ҚРҰБ мөлшерлемені өзгеріссіз қалдырды. {s2}"),
+    "{s0} the forecast logged on {d0} for the NBK decision of {d1} gave a rate cut a probability of {s1}; "
+    "the NBK cut the rate. {s2}":
+        ("{s0} прогноз, записанный {d0} к решению НБК {d1}, давал снижению ставки вероятность {s1}; "
+         "НБК снизил ставку. {s2}",
+         "{s0} ҚРҰБ-ның {d1} шешіміне {d0} жазылған болжам мөлшерлемені төмендетуге {s1} ықтималдық берді; "
+         "ҚРҰБ мөлшерлемені төмендетті. {s2}"),
+    "{s0} the forecast logged on {d0} for the NBK decision of {d1} gave a rate hike a probability of {s1}; "
+    "the NBK raised the rate. {s2}":
+        ("{s0} прогноз, записанный {d0} к решению НБК {d1}, давал повышению ставки вероятность {s1}; "
+         "НБК повысил ставку. {s2}",
+         "{s0} ҚРҰБ-ның {d1} шешіміне {d0} жазылған болжам мөлшерлемені көтеруге {s1} ықтималдық берді; "
+         "ҚРҰБ мөлшерлемені көтерді. {s2}"),
+    "{s0} no logged forecast has been scored yet.":
+        ("{s0} ни один записанный прогноз ещё не оценён.", "{s0} жазылған болжамдардың ешқайсысы әлі бағаланған жоқ."),
+})
 # ------------------------------------------------------------------ D82: every page body, titles and script strings
 from src.site_lang_text_pages import PAGES_TEXT  # noqa: E402
 

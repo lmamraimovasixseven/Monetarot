@@ -390,6 +390,53 @@ def research_links() -> str:
     return f'<div class="research" role="group" aria-label="Research sections"><ul>{items}</ul></div>'
 
 
+CLASS_PAST = {"Increase": "raised the rate", "Hold": "held the rate", "Decrease": "cut the rate"}
+SCORES_PATH = ROOT / "data" / "processed" / "forecast_scores.json"
+LOG_PATH = ROOT / "docs" / "forecast_log.csv"
+
+
+def scored_record() -> dict | None:
+    """D90: the latest scored forecast (data/processed/forecast_scores.json) and its row in docs/forecast_log.csv, whose
+    numbers are ledger rows (forecast_log:<row>:<column>); None while no logged forecast has been scored."""
+    if not SCORES_PATH.is_file() or not LOG_PATH.is_file():
+        return None
+    scored = json.loads(SCORES_PATH.read_text(encoding="utf-8")).get("scored") or []
+    if not scored:
+        return None
+    last = scored[-1]
+    with LOG_PATH.open(encoding="utf-8", newline="") as handle:
+        rows = list(csv.DictReader(handle))
+    index = next(i for i, row in enumerate(rows) if row["target_decision_date"] == last["target_decision_date"]
+                 and row["logged_at_utc"] == last["logged_at_utc"])
+    return {"row": index, "target": last["target_decision_date"], "logged": last["logged_at_utc"][:10],
+            "actual": last["actual"], "predicted": last["predicted_class"], "hit": bool(last["hit"]),
+            "rps_model": float(last["rps_model"]), "rps_always_hold": float(last["rps_always_hold"])}
+
+
+def forecast_glance(L: Ledger) -> str:
+    """D90: beat 4 at a glance, visible in the story view: the forecast with its 95% intervals (fixed order cut, hold,
+    hike) and the record of the latest scored forecast. The benchmark is the verdict box that follows. Ledger numbers
+    only; the dates come from the data files."""
+    def share(c: str) -> str:
+        return L.num(f"dashboard:probabilities/{c}", 1, pct=True)
+
+    def interval(c: str) -> str:
+        return f"{L.num(f'dashboard:intervals/{c}/0', 1, pct=True)}–{L.num(f'dashboard:intervals/{c}/1', 1, pct=True)}"
+
+    forecast = (f"<li><strong>Forecast:</strong> cut {share('Decrease')} (95% interval {interval('Decrease')}), "
+                f"hold {share('Hold')} ({interval('Hold')}), hike {share('Increase')} ({interval('Increase')}).</li>")
+    record = scored_record()
+    if record is None:
+        past = "<li><strong>Record:</strong> no logged forecast has been scored yet.</li>"
+    else:
+        actual, row = record["actual"], record["row"]
+        past = (f"<li data-historical><strong>Record:</strong> the forecast logged on {esc(plain_date(record['logged']))} for the NBK decision of "
+                f"{esc(plain_date(record['target']))} gave {EN_CLASS[actual]} a probability of "
+                f"{L.num(f'forecast_log:{row}:p_{actual.lower()}', 1, pct=True)}; "
+                f"the NBK {CLASS_PAST[actual]}. <a href=\"forecasts.html#track-record-log\">Track record</a></li>")
+    return f'<ul class="glance" id="forecast-glance">{forecast}{past}</ul>'
+
+
 def index_page(L: Ledger, artifact: dict) -> str:
     decision, rc, d = artifact["decision"], artifact["reality_check"], artifact["dashboard"]
     links = site_links()
@@ -533,17 +580,20 @@ def index_page(L: Ledger, artifact: dict) -> str:
 <section class="lead-notes" id="overview"><p class="summary">{esc(d['intro'])} The forecast is turned into a duration decision with an explicit loss function, and the holdout comparison with Always Hold is shown as prominently as the forecast.</p>
 <p class="links">This page is static and fast; there is also an {render_link}. Detailed tables are on the <a href="evidence.html">Evidence</a> page.</p>
 {sd.context_strip(d)}</section>
-<section id="step-1">{step_head(1, head1)}{say[0]}<p>{esc(tr(decision['decision']))}</p>
+<section id="step-1">{step_head(1, head1)}{say[0]}
+<div class="usefulness" id="usefulness-test"><h3>Usefulness Test</h3>
 <ul id="usefulness">
-<li><strong>Cost of error:</strong> lengthening duration when no cut follows costs {L.num('decision:binary_losses/lengthen_but_no_cut', 1)} unit; not lengthening before a cut costs {L.num('decision:binary_losses/not_lengthen_but_cut', 1)} unit (relative units, not tenge; <code>config/decision_losses.json</code>). Equal losses is an assumption: the values are not confirmed by a person yet.</li>
+<li><strong>Decision:</strong> {esc(tr(decision['decision']))}</li>
 <li><strong>Without this note:</strong> the holder looks at the current rate and the NBK's statements and by default assumes that the rate will not change (Always Hold), which is our benchmark. This is our assumption.</li>
+<li><strong>Change:</strong> the model gives the probabilities of a cut, a hold and a hike and turns them into a duration action through an explicit loss function; you extend duration only if the probability of a cut is above {L.num('decision:binary_threshold_p_cut', 1, pct=True)}.</li>
+<li><strong>Cost of error:</strong> lengthening duration when no cut follows costs {L.num('decision:binary_losses/lengthen_but_no_cut', 1)} unit; not lengthening before a cut costs {L.num('decision:binary_losses/not_lengthen_but_cut', 1)} unit (relative units, not tenge; <code>config/decision_losses.json</code>). Equal losses is an assumption: the values are not confirmed by a person yet.</li>
 <li><strong>Who benefits:</strong> holders of tenge government bonds (bank treasuries, portfolio managers), who see the probability and the threshold at which to act. Who can lose: a holder who lengthens duration and no cut follows, or who does not lengthen before a cut.</li>
-</ul>{connector(1)}</section>
+</ul></div>{connector(1)}</section>
 <section id="step-2">{step_head(2, head2)}{say[1]}<div class="detail"><p>{obvious}</p><p>{complication}</p>
 <p>Action threshold p* = {L.num('decision:binary_threshold_p_cut', 3)} <strong>with equal losses</strong>; probability of a cut {L.num('decision:p_cut', 1, pct=True)}.</p></div>{loss_slider}{details_toggle("step-2")}{connector(2)}</section>
 <section id="step-3">{step_head(3, head3)}{say[2]}{sd.svg_track_record(L, d, PALETTE)}<div class="detail">{sd.drivers(L, d, PALETTE)}{chart_rps}
 <p><a href="evidence.html">Holdout, falsification, diagnostics, robustness, stress tests, history</a></p></div>{details_toggle("step-3")}{connector(3)}</section>
-<section id="step-4">{step_head(4, head4)}{say[3]}<div class="detail">{sd.headline(L, d)}<div class="chart-tools" id="round-layout" role="group" aria-label="Layout of the two rounds" hidden><button type="button" class="pill" data-layout="side" aria-pressed="true">Side by side</button><button type="button" class="pill" data-layout="overlay" aria-pressed="false">Overlay</button></div>{sd.round_cards(L, d)}</div>{verdict_box}<div class="detail">{after_verdict}
+<section id="step-4">{step_head(4, head4)}{say[3]}{forecast_glance(L)}<div class="detail">{sd.headline(L, d)}<div class="chart-tools" id="round-layout" role="group" aria-label="Layout of the two rounds" hidden><button type="button" class="pill" data-layout="side" aria-pressed="true">Side by side</button><button type="button" class="pill" data-layout="overlay" aria-pressed="false">Overlay</button></div>{sd.round_cards(L, d)}</div>{verdict_box}<div class="detail">{after_verdict}
 <p>Expected rate after the decision of {esc(target.group(0) if target else 'the next meeting')}: {L.num('reality_check:expected_rate', 2)}%, 80% range
 {L.num('reality_check:interval_80/0', 2)}–{L.num('reality_check:interval_80/1', 2)}%; Always Hold benchmark: {L.num('reality_check:benchmark_always_hold', 2)}%.</p>
 <h3>Timeline</h3>{si.timeline(forecast_timeline())}</div>{details_toggle("step-4")}{connector(4)}</section>
