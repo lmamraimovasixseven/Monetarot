@@ -15,7 +15,7 @@ Only facts that are still `UNKNOWN` or unconfirmed are listed. Do not infer or i
 
 - **Подтвердить решение и потери.** `config/decision_losses.json`: формулировка решения («казначей/портфельный менеджер с тенговыми госбумагами до 4 декабря 2026 решает, удлинять или сокращать дюрацию») и матрица потерь помечены как допущение. Подтвердите или замените, затем `python run.py decision`.
 
-- **Интерактивный сайт (D56): проверить людям.** (1) Глоссарий: восемь определений по одному предложению написаны ассистентом (`src/site_interactive.py`, `GLOSSARY`); подтвердите или поправьте формулировки. (2) Группировка ограничений на Methods and limits на «Caution» и «Note» сделана по словам в заголовках (`CAUTION_WORDS`); проверьте, согласны ли вы с ней. (3) Страница Red-team: карточки по каждому замечанию не построены, потому что ревью ещё не было (`docs/redteam_response.md` с [FILL IN]); после ревью их можно включить (см. `docs/site_interactivity.md`, F5). (4) Бюджет начальной загрузки главной поднят до 41 КБ роста (`config/site_budget.json`); подтвердите, что это приемлемо.
+- **Интерактивный сайт (D56): проверить людям.** (1) Глоссарий: восемь определений по одному предложению написаны ассистентом (`src/site_interactive.py`, `GLOSSARY`); подтвердите или поправьте формулировки. (2) Группировка ограничений на Methods and limits на «Caution» и «Note» сделана по словам в заголовках (`CAUTION_WORDS`); проверьте, согласны ли вы с ней. (3) Страница Red-team: внешняя записка красной команды команде не передавалась, поэтому карточек по замечаниям нет; страница показывает самопроверку с такой пометкой (D95); если записка придёт, карточки можно включить (см. `docs/site_interactivity.md`, F5). (4) Бюджет начальной загрузки главной поднят до 41 КБ роста (`config/site_budget.json`); подтвердите, что это приемлемо.
 - **Дата заседания 4 декабря 2026 (D53, проверено 2026-11-17).** На сайте НБ РК в «2015 – 2026 Decision Making Schedule» (https://nationalbank.kz/en/news/grafik-prinyatiya-resheniy-po-bazovoy-stavke/rubrics/2365, то же на русской странице) последняя строка — «04.12.2026*», сноска «*Base rate announcement date»; совпадает с `config/forecast_rounds.json`. Перед решением проверьте ещё раз, не перенесена ли дата, и после решения запишите дату вступления в силу в `config/nbk_decision_dates.csv` по runbook.
 - **Подтвердить долю экспорта по странам-партнёрам (Россия, Китай, ЕС) из данных Бюро национальной статистики; цифра 80% не подтверждена.** В проекте и на сайте эта доля нигде не используется (D50).
 - **Проверка пропущенных переменных (D50, исследовательская).** Ставка ЕЦБ по депозитам взята из ECB Data Portal (FM.D.U2.EUR.4F.KR.DFR.LEV), получено 2026-11-16; FRED ECBDFR в тот день не открылся (соединение сброшено). Дата публикации: UNKNOWN. Результаты в `model/extensions/ovb_check.json` и `outputs/ovb_check.md`; решите, нужно ли что-то из них в технической записке (только с пометкой exploratory).
@@ -27,7 +27,7 @@ Only facts that are still `UNKNOWN` or unconfirmed are listed. Do not infer or i
 - **Источник для повышения НДС 12%→16% с 2026-01-01.** В `config/intervention_calendar.csv` источник UNKNOWN: впишите ссылку на закон или официальное сообщение и дату публикации. Причина эпизода 2020-03...2020-06 в розничной торговле тоже UNKNOWN.
 
 - **Закоммитить `prereg/` до 2026-12-04.** Заморозка преререгистрации действительна как внешняя отметка только после push на GitHub до решения.
-- **Ответ красной команде.** Заполните `docs/redteam_response.md` после ревью другой команды.
+- **Внешняя записка красной команды.** Нашей команде её не передавали; сайт и `docs/redteam_response.md` так и говорят и показывают самопроверку (D95). Если записка придёт, ответьте на каждый пункт в `docs/redteam_response.md`.
 
 - **Включить GitHub Pages.** GitHub → Settings → Pages → Build and deployment → Source: «GitHub Actions». После следующего push workflow `pages` опубликует `site/`; ссылку на сайт впишите в README.
 - **Подписать `docs/declaration.md`.** Зоны светофора заполнены (D48); открыты только подпись и дата каждой участницы (таблица в конце, [FILL IN]). Корневой `DECLARATION.md` обновится командой `python -m src.root_docs` (или `python run.py update`).
@@ -168,7 +168,7 @@ The Russian and Kazakh text of the site was written by an AI assistant (Claude) 
   - "pp" (percentage points): «п.т.».
   - "What-if on stated assumptions, not a forecast": «мәлімделген жорамалдарға негізделген «егер» сценарийі, болжам емес».
   - "bootstrap interval": «бутстреп аралығы» (D82: one spelling, was also «бутстрап»).
-  - "Red-team response": «Сынға жауап (red team)».
+  - "Self-review and red-team status": «Өзін-өзі тексеру және сыртқы сынның мәртебесі (red team)» (D95).
   - "As-of view": «Күнге сай көрініс».
 - **Russian (for a quick read)**
   - "Hold": «Без изменений», with "(Hold)" at its first use on a page.
@@ -241,7 +241,11 @@ existing translations and was not reviewed by a native speaker. English source f
 
 ## Final: only people can supply (D94)
 
-- [ ] The red-team review and the team's responses (`docs/redteam_response.md`; the site says that the review has not taken place).
+- [ ] Only if an external red-team memo is received: an answer to each point in `docs/redteam_response.md`. No memo was provided to the team so far, and the site says so (D95).
 - [ ] The error analysis of the Reality Check, written by the authors (see the D91 section above).
 - [ ] A rehearsal with `docs/update_drill_rehearsal.md`, with the commands timed on the laptop used on the day.
 - [ ] After the team has reviewed and published the branch: open the published site on a phone and measure the load time there.
+
+## Native-speaker review needed (D95: self-review and red-team status)
+
+- [ ] The text of `redteam.html` in Russian and Kazakh (`src/site_lang_text_pages.py`, block D95), written by an AI assistant. Kazakh first: «Өзін-өзі тексеру» (self-review), «қызыл команданың сыртқы жазбасы» (external red-team memo), «сыртқы сынның мәртебесі» (status of the external review), «өзіміз анықтаған әлсіз тұстар» (the weak points we identified ourselves), «әр тармағына осы бетте жауап беріледі» (each point will be answered on this page).

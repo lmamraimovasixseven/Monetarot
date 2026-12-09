@@ -210,14 +210,6 @@ PHRASES: dict[str, str] = {
     "Национальный Банк Казахстана": "National Bank of Kazakhstan",
     "UNKNOWN (раздел ключевой ставки на cbr.ru)": "UNKNOWN (key rate section on cbr.ru)",
     "UNKNOWN (раздел цен на rosstat.gov.ru)": "UNKNOWN (prices section on rosstat.gov.ru)",
-    # docs/redteam_response.md
-    "# Ответ красной команде": "# Red-team response",
-    "Шаблон. Пункты чужой команды вносит человек после ревью; сайт показывает эту таблицу как есть. Каждое изменение по "
-    "пункту записывается в `docs/deviations.md` (D-номер) и указывается в колонке «Изменение».":
-        "Template. A person enters the other team's points after the review, and the site shows this table as it is. "
-        "Each change made in response is recorded in `docs/deviations.md` (D number) and named in the \"Change\" column.",
-    "№": "No.", "Пункт красной команды (дословно)": "Red-team point (verbatim)", "Наш ответ": "Our response",
-    "Изменение (файл, D-номер) или «без изменений: почему»": "Change (file, D number) or \"no change: why\"",
 }
 
 # Patterns: the whole string must match; groups are copied unchanged (numbers, dates, file names) or translated.

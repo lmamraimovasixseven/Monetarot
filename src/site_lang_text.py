@@ -47,7 +47,8 @@ TEXT: dict[str, tuple[str, str]] = {
     "Team": ("Команда", "Команда"),
     "Data": ("Данные", "Деректер"),
     "Patterns": ("Закономерности", "Заңдылықтар"),
-    "Red-team response": ("Ответ на критику (red team)", "Сынға жауап (red team)"),
+    "Self-review and red-team status":
+        ("Самопроверка и статус внешней критики (red team)", "Өзін-өзі тексеру және сыртқы сынның мәртебесі (red team)"),
     "As-of view": ("Вид на дату", "Күнге сай көрініс"),
     "On this page": ("На этой странице", "Осы бетте"),
     "Read further": ("Читать дальше", "Әрі қарай оқу"),
@@ -1025,6 +1026,11 @@ from src.site_lang_text_pages import PAGES_TEXT  # noqa: E402
 
 assert not set(PAGES_TEXT) & set(TEXT), sorted(set(PAGES_TEXT) & set(TEXT))
 TEXT.update(PAGES_TEXT)
+
+# D95: the side list of redteam.html names the limit cards; its wording is that of the card titles ("{s0} {s1} …").
+for _kind in ("Caution:", "Note:"):
+    for _key in [k for k in TEXT if k.startswith("{s0} {s1} ") and k.count("{") == 2]:
+        TEXT.setdefault(_key.replace("{s0} {s1}", _kind), tuple(v.replace("{s0} {s1}", k) for v, k in zip(TEXT[_key], TEXT[_kind])))
 
 # D85: shown at the top of the page, in the chosen language, when its language file cannot be loaded; the page stays
 # English. Carried in the English dictionary, because the language file itself is what is missing.

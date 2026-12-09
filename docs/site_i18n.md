@@ -37,7 +37,7 @@ DEFENCE_QA, шаблоны, TODO_HUMAN.md) не менялись. Часть с�
 | Решения по методам (окно STL) | `docs/DECISIONS.md` (`src/patterns.py`) | patterns.html | построчно, шаблоны «окно N» и абзаца |
 | Аудит данных по рядам | `docs/DATA.md` (`src/data_doc.py`) | sources.html | построчно, шаблоны пунктов «Покрытие / Определение / Источник …» |
 | Издатели и URL внешних рядов | `config/external_sources.json` | sources.html, таблица «Corridor sources» | `PHRASES` |
-| Ответ красной команде | `docs/redteam_response.md` (шаблон, заполняет человек) | redteam.html | `PHRASES`; если человек впишет пункты по-русски, сборка упадёт и попросит перевод |
+| Статус внешней критики и самопроверка | `docs/redteam_response.md` (на английском) и ограничения `src/model_card.py` | redteam.html | `PHRASES` и шаблоны ограничений (D95) |
 | Состав команды | `docs/contributions.md` | team.html | уже на английском |
 
 ## Что не переводится

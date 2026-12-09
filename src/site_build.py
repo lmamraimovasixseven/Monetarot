@@ -40,7 +40,7 @@ PALETTE = sd.PALETTE  # D57: defined once in src/site_dashboard.py
 PAGES = [("index.html", "Home"), ("forecasts.html", "Forecast log"), ("corridor.html", "Russia, China, ECB"),
          ("evidence.html", "Evidence"), ("methods.html", "Methods and limits"), ("run.html", "Run it yourself"),
          ("sources.html", "Sources"), ("team.html", "Team"), ("data.html", "Data"), ("patterns.html", "Patterns"),
-         ("redteam.html", "Red-team response"), ("asof.html", "As-of view")]
+         ("redteam.html", "Self-review and red-team status"), ("asof.html", "As-of view")]
 EXTRA_CSS = {"corridor.html": "assets/partners.css"}  # D59: loaded only where it is used, outside the home-page budget
 # D88: the authors' line on every page, the same in every language (Latin names, never translated): selectable text in
 # the footer, and a decorative copy (aria-hidden) fixed in the bottom-left corner. The same text is in the @page rule
@@ -57,7 +57,7 @@ DESCRIPTIONS = {
     "patterns.html": "Seasonality tests, STL window choice and flagged outliers.",
     "corridor.html": "Russia, China and ECB rates next to the NBK base rate, the carry-trade corridor, and what adding them to the model showed.",
     "forecasts.html": "Append-only log of forecasts made before NBK decisions.",
-    "redteam.html": "Response to the red-team review.",
+    "redteam.html": "Our own self-review and the status of the external red-team review.",
     "asof.html": "What the data looked like at past decision dates.",
 }
 FROZEN = "The model is frozen; the forecast is refreshed when new data arrive."  # D68: home page and forecast log
@@ -1317,13 +1317,14 @@ def forecasts_page(L: Ledger, artifact: dict) -> str:
 
 
 def redteam_page() -> str:
-    """The template in docs/redteam_response.md stays for the person who fills it; while it still has [FILL IN] cells the
-    review has not happened and the page says so in one sentence instead of showing an empty table (D42)."""
-    text = (ROOT / "docs" / "redteam_response.md").read_text(encoding="utf-8")
-    if "[FILL IN]" in text:
-        return ("<h1>Red-team response</h1><p>The red-team review has not taken place yet. "
-                "Responses will be added here after it.</p>")
-    return md_to_html(text)
+    """D95: the status text of docs/redteam_response.md (no external memo was provided), then the project's own limits
+    (src/model_card.py) as the self-review, labelled as such. Until then the page said that a review was to come (D42)."""
+    from src import model_card
+
+    text = md_to_html((ROOT / "docs" / "redteam_response.md").read_text(encoding="utf-8"))
+    text = text.replace("h2>", "h1>").replace("h3>", "h2>")  # md_to_html starts at h2; this document is the whole page
+    cards = si.limit_cards([(tr(i["title"]), esc(tr(i["text"]))) for i in model_card.limits()])
+    return f'{text}<div id="self-review">{cards}</div><p><a href="methods.html">Methods and limits</a></p>'
 
 
 def asof_page(L: Ledger, artifact: dict) -> str:

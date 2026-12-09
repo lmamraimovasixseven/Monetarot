@@ -52,7 +52,7 @@
 | F3 Бэктест, покрытие | есть | `src/forecast_desk.py` (pinball, покрытие) | — |
 | F4 Преререгистрация | есть | `prereg/`, тег `prereg-freeze-2026-11` на origin | — |
 | F5 Reality Check | частично | `model/artifact.json` → `reality_check` | оценка после 2026-12-04 (`forecast-score`) |
-| F6 Model card, red team | частично | `docs/model_card.md`, `docs/redteam_response.md` | ответ красной команде [FILL IN] |
+| F6 Model card, red team | частично | `docs/model_card.md`, `docs/redteam_response.md` | внешняя записка красной команды нашей команде не передавалась; на странице самопроверка с такой пометкой (D95) |
 | Семь шагов истории | есть | `site/index.html` (D60, D61) | тексты ждут утверждения |
 | Проверки сайта | есть | `tests/test_site.py` | — |
 | Правила честности | есть | `AGENTS.md` п. 14 | — |

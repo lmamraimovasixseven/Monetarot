@@ -266,11 +266,30 @@ PAGES_TEXT: dict[str, tuple[str, str]] = {
     "The same as one make command: {s0} (needs make; on Windows run the python commands above).":
         ("То же одной командой make: {s0} (нужна программа make; в Windows выполните команды python выше).",
          "Бір make командасымен дәл солай: {s0} (make бағдарламасы қажет; Windows жүйесінде жоғарыдағы python командаларын орындаңыз)."),
-    # ------------------------------------------------------------------ red-team response (redteam.html)
-    "Red-team response · Monetarot": ("Ответ на критику · Monetarot", "Сынға жауап · Monetarot"),
-    "The red-team review has not taken place yet. Responses will be added here after it.":
-        ("Проверка красной командой[[red team]] ещё не проводилась. Ответы будут добавлены сюда после неё.",
-         "Қызыл команданың[[red team]] тексеруі әлі өткен жоқ. Жауаптар одан кейін осында қосылады."),
+    # ------------------------------------------------------------------ self-review and red-team status (redteam.html, D95)
+    "Self-review and red-team status · Monetarot":
+        ("Самопроверка и статус внешней критики · Monetarot", "Өзін-өзі тексеру және сыртқы сынның мәртебесі · Monetarot"),
+    "Our own self-review and the status of the external red-team review.":
+        ("Наша собственная самопроверка и статус внешней проверки красной командой[[red team]].",
+         "Біздің өзін-өзі тексеруіміз және қызыл команданың[[red team]] сыртқы тексеруінің мәртебесі."),
+    "No external red-team memo was provided to our team. This page therefore contains no point-by-point response to an external review. What it shows is our own self-review: the weak points we identified ourselves.":
+        ("Нашей команде не передавали внешнюю записку красной команды[[red team]]. Поэтому на этой странице нет ответов по пунктам на внешнюю проверку. Здесь показана наша собственная самопроверка: слабые места, которые мы нашли сами.",
+         "Біздің командаға қызыл команданың[[red team]] сыртқы жазбасы берілген жоқ. Сондықтан бұл бетте сыртқы тексеруге тармақтар бойынша жауап жоқ. Мұнда біздің өзін-өзі тексеруіміз көрсетілген: өзіміз анықтаған әлсіз тұстар."),
+    "If an external memo is received later, each point will be answered on this page.":
+        ("Если внешняя записка поступит позже, ответ на каждый её пункт появится на этой странице.",
+         "Сыртқы жазба кейін келіп түссе, оның әр тармағына осы бетте жауап беріледі."),
+    "Self-review (not an external red-team memo)":
+        ("Самопроверка (не внешняя записка красной команды[[red team]])",
+         "Өзін-өзі тексеру (қызыл команданың[[red team]] сыртқы жазбасы емес)"),
+    "Holdout RMSE ratio {n0}; {n1}% bootstrap interval {n2}–{n3}, {s0} test p = {n4} on {n5} decisions.":
+        ("Отношение RMSE на отложенной выборке {n0}; {n1}-процентный бутстреп-интервал {n2}–{n3}, тест {s0} p = {n4} на {n5} решениях.",
+         "Кейінге қалдырылған іріктемедегі RMSE қатынасы {n0}; {n1} % бутстреп аралығы {n2}–{n3}, {s0} тесті p = {n4}, {n5} шешімде."),
+    "The project's first classifiers (logistic regression and random forest on factor levels) predicted the same class for every decision on a test of {n0} decisions ({n1} – {n2}); accuracy {n3} against {n4} for {s0} (outputs/legacy/).":
+        ("Первые классификаторы проекта (логистическая регрессия и случайный лес на уровнях факторов) предсказывали один и тот же класс для каждого решения на тесте из {n0} решений ({n1} – {n2}); точность {n3} против {n4} у {s0} (outputs/legacy/).",
+         "Жобаның алғашқы классификаторлары (фактор деңгейлеріндегі логистикалық регрессия және кездейсоқ орман) {n0} шешімнен тұратын тестте ({n1} – {n2}) әр шешім үшін бір ғана классты болжады; дәлдік {n3}, ал {s0} үшін {n4} (outputs/legacy/)."),
+    "The points are the limits listed in the model card ({s0}).":
+        ("Пункты — это ограничения, перечисленные в карточке модели ({s0}).",
+         "Тармақтар — модель карточкасында ({s0}) аталған шектеулер."),
     # ------------------------------------------------------------------ team (team.html, from docs/contributions.md)
     "Team · Monetarot": ("Команда · Monetarot", "Команда · Monetarot"),
     "Contributions": ("Вклад", "Үлестер"),
