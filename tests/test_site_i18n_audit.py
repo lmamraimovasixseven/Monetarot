@@ -34,7 +34,7 @@ KEEP_PHRASES = {"ordered logit", "Ordered logit", "Diebold–Mariano", "Diebold-
 KEEP_WORDS = {
     "Monetarot",
     "logit", "HC0", "HC1", "Holm", "RPS", "ADF", "KPSS", "DM", "HLN", "RMSE", "OLS", "LR", "VIF", "STL", "AIC", "BIC",
-    "White", "argmax", "CP", "MAE", "Ljung", "Box", "Brant", "Pearson", "Harvey", "Leybourne", "Newbold", "log",
+    "White", "argmax", "CP", "MAE", "Ljung", "Box", "Brant", "Pearson", "Harvey", "Leybourne", "Newbold",
     "Claude", "GitHub", "JavaScript", "Python", "Windows", "Linux", "Excel", "Render", "Codex", "Copilot", "Streamlit",
     "git", "make", "python", "README", "DOI", "RePEc", "Scilit", "CSV", "URL", "API", "SHA", "UTC",
     "FRED", "LPR", "CFETS", "DEXCHUS", "USD", "KZT", "RUB", "CNY", "EUR",

@@ -253,3 +253,8 @@ existing translations and was not reviewed by a native speaker. English source f
 ## Native-speaker review needed (D96: authors' analysis)
 
 - [ ] The D96 block in `src/site_lang_text.py` (Russian and Kazakh, AI-written). Kazakh first: «Авторлардың талдауы» (Authors' analysis), «дәл жоғарғы шегінде жатыр» (sits exactly at the upper edge), «келесі сынақ» (the next test).
+
+## Native-speaker review needed (D97: chart titles, short labels, source notes)
+
+- [ ] The D97 block in `src/site_lang_text.py` (Russian and Kazakh, AI-written). Kazakh first: «Мөлшерлемеге қысым индексі төмендетуге бейім, бірақ оның жолағы нөлді қамтиды» (leans towards a cut, but its band includes zero), «Тіркелген болжам бойынша ең ықтимал нәтиже» (the logged forecast makes … the most likely outcome), «асты сызылмаған сандар» (numbers without an underline).
+- [ ] Shortened labels: «+ Ресей мөлшерлемесі», «+ Қытай мөлшерлемесі», «+ ЕОБ мөлшерлемесі»; Russian «+ ставка России», «+ ставка Китая», «+ ставка ЕЦБ».

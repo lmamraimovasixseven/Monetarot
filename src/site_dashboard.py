@@ -209,7 +209,8 @@ def boxes(L, d: dict) -> str:
     rule_html = (f'<div class="box info" id="decision-rule"><strong>{esc(rule_head(rule["head"]))}</strong> {esc(sentence_case(rule["text"]))}</div>'
                  if rule else '<div class="box info" id="decision-rule">Decision rule: not recorded.</div>')
     return (f'<div class="box info" id="verdict-box">{holdout_sentence(L)} <a href="evidence.html#ev-holdout">Details on Evidence</a></div>{rule_html}'
-            f'<p class="caption" id="forecast-log">{esc(d["forecast_log_sentence"])} <a href="forecasts.html">Forecast log</a>.</p>')
+            f'<p class="caption" id="forecast-log">{esc(d["forecast_log_sentence"])} <a href="forecasts.html">Forecast log</a>.</p>'
+            '<p class="caption">Outcomes and scores: data/processed/forecast_scores.json.</p>')
 
 
 # ----------------------------------------------------------------------------- графики (SVG без библиотек)
@@ -387,7 +388,7 @@ def svg_history(L, d: dict, palette: dict[str, str]) -> str:
     h = d["history"]
 
     def step_chart(dates: list[str], key: str, n: int, lo: float, hi: float, ticks: list[tuple[float, str]], alt: str, colour: str, h_px: int) -> str:
-        width, left, right, top, bottom = 640, 92, 10, 10, 26
+        width, left, right, top, bottom = 640, 112, 10, 10, 26
         xs = [_days(t) for t in dates]
         x0, x1 = min(xs), max(xs)
         x = lambda v: left + (width - left - right) * (v - x0) / (x1 - x0)  # noqa: E731

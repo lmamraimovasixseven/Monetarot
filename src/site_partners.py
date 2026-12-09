@@ -211,6 +211,21 @@ def _chart_data(hist: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
     return explorer, spread
 
 
+PLACE = {"ru_key_rate": "Russia", "cn_policy_rate": "China", "ecb_deposit_rate": "the ECB"}
+
+
+def rates_title(spread: dict[str, list[float | None]]) -> str:
+    """D97: what the first chart shows, from the plotted monthly differences NBK minus partner (nominal)."""
+    always = [PLACE[k] for k in PARTNERS if all(v > 0 for v in spread[k] if v is not None)]
+    others = [PLACE[k] for k in PARTNERS if PLACE[k] not in always]
+    if not others:
+        return "The NBK base rate was above all three partner rates in every month shown"
+    if not always:
+        return "Each partner rate was at or above the NBK base rate in at least one month shown"
+    return (f"The NBK base rate was above the rates of {' and '.join(always)} in every month shown, but not always above "
+            f"{'that' if len(others) == 1 else 'those'} of {' and '.join(others)}")
+
+
 def rates(L, hist: dict[str, Any], sources: dict[str, Any]) -> str:
     c = context()
     explorer, spread = _chart_data(hist)
@@ -224,7 +239,7 @@ def rates(L, hist: dict[str, Any], sources: dict[str, Any]) -> str:
         + (f" (real {L.num(f'partners:latest/{k}/real', 2)}% in {esc(c['latest'][k]['real_month'])})" if "real" in c["latest"][k] else "")
         for k in PARTNERS)
     figure = line_figure(
-        "px", f"Partner rates next to the NBK base rate, {esc(hist['months'][0][:4])} to {esc(hist['months'][-1][:4])}",
+        "px", rates_title(spread["modes"]["nominal"]),
         "Lines: NBK base rate and the Russia, China and ECB policy rates by month, percent.", explorer,
         ["nbk", *PARTNERS], "{full}", "%", False, True,
         real_note + f'<p class="caption">Monthly calendar-day mean of each stored daily rate ({pubs}); NBK base rate from '

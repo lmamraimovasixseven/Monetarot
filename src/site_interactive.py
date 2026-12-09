@@ -367,7 +367,7 @@ def recall_chart(L, forecasters: list[tuple[str, str]], classes: list[str]) -> s
            for k, _ in forecasters[1:] if f"{base}/{k}/classes/{c}/recall" in L.values):
         title = f"By argmax the frozen model picks {correct} of the {total} cuts and hikes"
     return bar_chart(title, "Bars: recall per class (share of the decisions of each class whose highest-probability forecast is that class) "
-                     "for the frozen model, class frequencies and Always Hold.", rows, chart_id="recall-chart", left=230)
+                     "for the frozen model, class frequencies and Always Hold.", rows, chart_id="recall-chart", left=244)
 
 
 # ----------------------------------------------------------------------------- D corridor band over time

@@ -404,7 +404,6 @@ KEEP_WORDS = frozenset({
     "Claude", "GitHub", "JavaScript", "Python", "Windows", "Linux", "Excel", "Render", "Codex", "Copilot",  # software
     "README", "DOI", "RePEc", "Scilit",                      # a file and bibliographic databases as named
     "Streamlit", "git", "make", "python", "CSV", "URL", "API", "SHA", "UTC",  # tools and commands, formats, standards
-    "log",                                                   # the logarithm in a formula, as in n·log USD/KZT
     "CP", "MAE", "Ljung", "Box", "Brant", "Pearson", "Harvey", "Leybourne", "Newbold",  # statistical measures and tests
     "FRED", "LPR", "CFETS", "DEXCHUS",                       # a database, a rate and a series as their publishers name them
     "Kim", "Mizen", "Thanaset", "Zholdas", "Sharif", "Romer",  # cited authors, as in the citations
@@ -412,6 +411,7 @@ KEEP_WORDS = frozenset({
 })
 # ASCII classes on purpose: \w or \S would run on into the Cyrillic text glued to a code (as in a Kazakh case ending).
 _KEEP_RX = [
+    re.compile(r"[·*]log(?![A-Za-z])"),                                                       # the logarithm in a formula, as in n·log USD/KZT
     re.compile(r'"[^"]*"|“[^”]*”'),                                                          # quoted source titles
     re.compile(r"https?://[!-~]+|\bwww\.[!-~]+"),                                              # web addresses
     re.compile(r"[A-Za-z0-9_.~<>-]*[A-Za-z0-9_.~<>-]/[A-Za-z0-9_./~<>?=&%-]*"),                # paths
