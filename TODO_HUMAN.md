@@ -232,7 +232,7 @@ existing translations and was not reviewed by a native speaker. English source f
 ## Reality Check post-mortem (D91)
 
 - [ ] Authors must read, understand and edit the post-mortem before submission (marked on honesty and specificity).
-- [ ] `prereg/prereg.md` says that a person writes the error analysis. The section `forecasts.html#reality-check` is a factual summary drafted by an AI assistant (Claude) and says so; the analysis itself (why the model leaned towards a cut, what the authors conclude) is still to be written by the authors. The text is in `src/site_build.py` (`reality_check_review`).
+- [ ] `prereg/prereg.md` says that a person writes the error analysis. The section `forecasts.html#reality-check` is a factual summary drafted by an AI assistant (Claude) and says so; the text is in `src/site_build.py` (`reality_check_review`). Since D96 the section "Authors' analysis" under it shows the wording supplied by the owner (`docs/reality_check_analysis.md`), which the owner states was drafted with AI assistance and edited by the authors. Each author should be able to explain it.
 - [ ] Native-speaker review of the D91 block in `src/site_lang_text.py`. Kazakh first: «Қай жерде қателестік:» (Where we were wrong:), «Адал түсіндірме.» (Honest reading.), «Бекітілген болжам.» (Frozen forecast.), «квантильдік шығын» (pinball loss), «рангтік ықтималдық бағасы» (ranked probability score).
 
 ## Native-speaker review needed (D92: descriptions of the downloads)
@@ -242,10 +242,14 @@ existing translations and was not reviewed by a native speaker. English source f
 ## Final: only people can supply (D94)
 
 - [ ] Only if an external red-team memo is received: an answer to each point in `docs/redteam_response.md`. No memo was provided to the team so far, and the site says so (D95).
-- [ ] The error analysis of the Reality Check, written by the authors (see the D91 section above).
+- [x] The error analysis of the Reality Check: supplied by the owner on 2026-12-09 and shown on `forecasts.html#authors-analysis` (D96). The `[FILL IN]` inside `data/processed/forecast_scores.json` and `outputs/forecast_scores.md` stays, by the owner's instruction.
 - [ ] A rehearsal with `docs/update_drill_rehearsal.md`, with the commands timed on the laptop used on the day.
 - [ ] After the team has reviewed and published the branch: open the published site on a phone and measure the load time there.
 
 ## Native-speaker review needed (D95: self-review and red-team status)
 
 - [ ] The text of `redteam.html` in Russian and Kazakh (`src/site_lang_text_pages.py`, block D95), written by an AI assistant. Kazakh first: «Өзін-өзі тексеру» (self-review), «қызыл команданың сыртқы жазбасы» (external red-team memo), «сыртқы сынның мәртебесі» (status of the external review), «өзіміз анықтаған әлсіз тұстар» (the weak points we identified ourselves), «әр тармағына осы бетте жауап беріледі» (each point will be answered on this page).
+
+## Native-speaker review needed (D96: authors' analysis)
+
+- [ ] The D96 block in `src/site_lang_text.py` (Russian and Kazakh, AI-written). Kazakh first: «Авторлардың талдауы» (Authors' analysis), «дәл жоғарғы шегінде жатыр» (sits exactly at the upper edge), «келесі сынақ» (the next test).

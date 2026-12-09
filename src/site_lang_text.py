@@ -1021,6 +1021,33 @@ TEXT.update({
     "{s0}: source series as supplied, never edited":
         ("{s0}: исходный ряд в полученном виде, без правок", "{s0}: алынған күйіндегі бастапқы қатар, түзетілмеген"),
 })
+# ------------------------------------------------------------------ D96: the authors' analysis of the Reality Check
+TEXT.update({
+    "Authors' analysis": ("Анализ авторов", "Авторлардың талдауы"),
+    "On {d0} the NBK kept the base rate at {n0}%. Our frozen forecast gave Hold {s0}, Decrease {s1} and Increase {s2}, so "
+    "the most likely class matched the outcome. The outcome sits exactly at the upper edge of our {n1}% interval "
+    "({s3}%-{s4}%), and our expected rate of {s5}% was {n2} pp below it. On the Ranked Probability Score the Always Hold "
+    "benchmark did better ({n3} against our {n4}), mostly because we put {s6} on a cut. One round cannot show that the model "
+    "is reliable. We will keep scoring each logged forecast with the same rule against Always Hold; the next test is the "
+    "decision of {d1}.":
+        ("{d0} НБК сохранил базовую ставку на уровне {n0}\u00a0%. Наш замороженный прогноз давал: без изменений {s0}, "
+         "снижение {s1}, повышение {s2}, так что самый вероятный класс совпал с исходом. Исход лежит ровно на "
+         "верхней границе нашего интервала {n1}\u00a0% ({s3}\u00a0%–{s4}\u00a0%), а наша ожидаемая ставка {s5}\u00a0% была на "
+         "{n2} п. п. ниже него. По ранговой вероятностной оценке эталон «Всегда без изменений» оказался лучше ({n3} против наших "
+         "{n4}), главным образом потому, что мы отвели {s6} снижению. Один раунд не может показать, что модель надёжна. "
+         "Мы продолжим оценивать каждый записанный прогноз по тому же правилу против «Всегда без изменений»; следующая "
+         "проверка — решение {d1}.",
+         "{d0} күні ҚРҰБ базалық мөлшерлемені {n0}\u00a0% деңгейінде сақтады. Біздің бекітілген болжам мынаны берді: өзгеріссіз "
+         "{s0}, төмендету {s1}, көтеру {s2}, сондықтан ең ықтимал класс нәтижемен сәйкес келді. Нәтиже біздің "
+         "{n1}\u00a0% интервалдың ({s3}\u00a0%–{s4}\u00a0%) дәл жоғарғы шегінде жатыр, ал біздің күтілетін мөлшерлеме {s5}\u00a0% "
+         "одан {n2} п.т. төмен болды. Рангтік ықтималдық бағасы бойынша «Әрқашан өзгеріссіз» эталоны жақсырақ болды ({n3}, "
+         "біздікі {n4}), негізінен біз төмендетуге {s6} бергендіктен. Бір раунд модельдің сенімді екенін көрсете алмайды. "
+         "Біз әр тіркелген болжамды сол ереже бойынша «Әрқашан өзгеріссіз» эталонымен салыстыра бағалауды жалғастырамыз; "
+         "келесі сынақ — {d1} күнгі шешім."),
+    "Numbers without an underline: data/processed/forecast_scores.json and docs/forecast_log.csv.":
+        ("Числа без подчёркивания: data/processed/forecast_scores.json и docs/forecast_log.csv.",
+         "Асты сызылмаған сандар: data/processed/forecast_scores.json және docs/forecast_log.csv."),
+})
 # ------------------------------------------------------------------ D82: every page body, titles and script strings
 from src.site_lang_text_pages import PAGES_TEXT  # noqa: E402
 

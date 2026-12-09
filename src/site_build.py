@@ -1211,6 +1211,46 @@ def track_record(L: Ledger) -> str:
             f"<tbody>{''.join(rows)}</tbody></table></div>")
 
 
+ANALYSIS_PATH = ROOT / "docs" / "reality_check_analysis.md"
+ANALYSIS_TOKEN = r"\d{1,2} (?:" + "|".join(MONTH_NAMES) + r") \d{4}|\d+(?:\.\d+)?%?"
+
+
+def authors_analysis(L: Ledger, artifact: dict) -> str:
+    """D96: the authors' analysis of docs/reality_check_analysis.md, word for word. Its numbers and dates, in their order,
+    must be the ones of the data files; otherwise the build stops. A number with a ledger row is linked to it; the others
+    (the outcome, its distance from the expected rate, the two scores) are named with their file under the text (D89)."""
+    text = re.sub(r"<!--.*?-->|^# [\w' ]+$", "", ANALYSIS_PATH.read_text(encoding="utf-8"), flags=re.S | re.M).strip()
+    score = json.loads(SCORES_PATH.read_text(encoding="utf-8"))["reality_check_score"]
+    rc = artifact["reality_check"]
+    with LOG_PATH.open(encoding="utf-8", newline="") as handle:
+        targets = [row["target_decision_date"] for row in csv.DictReader(handle)]
+    target = rc["linked_forecast_log_row"]["target_decision_date"]
+    following = min(t for t in targets if t > target)  # the next decision with a logged forecast
+
+    def p(c: str) -> tuple[str, str]:
+        return f"{100 * rc['probabilities'][c]:.1f}%", L.num(f"reality_check:probabilities/{c}", 1, pct=True)
+
+    def rate(key: str, value: float) -> tuple[str, str]:
+        return f"{value:.2f}%", L.num(f"reality_check:{key}", 2) + "%"
+
+    def plain(value: str) -> tuple[str, str]:
+        return value, value
+
+    expected = [plain(plain_date(target)), plain(f"{score['actual_rate']:.2f}%"), p("Hold"), p("Decrease"), p("Increase"),
+                plain("80%"), rate("interval_80/0", rc["interval_80"][0]), rate("interval_80/1", rc["interval_80"][1]),
+                rate("expected_rate", rc["expected_rate"]), plain(f"{score['actual_rate'] - rc['expected_rate']:.2f}"),
+                plain(f"{score['rps_always_hold']:.3f}"), plain(f"{score['rps_model']:.3f}"), p("Decrease"),
+                plain(plain_date(following))]
+    found = re.findall(ANALYSIS_TOKEN, text)
+    if found != [shown for shown, _ in expected]:
+        raise ValueError(f"{ANALYSIS_PATH.name}: numbers {found} differ from the data {[shown for shown, _ in expected]}")
+    markup = iter(expected)
+    body = re.sub(ANALYSIS_TOKEN, lambda m: next(markup)[1], esc(text))
+    return ("<h3 id=\"authors-analysis\">Authors' analysis</h3>"
+            f'<p id="authors-text">{body}</p><p class="caption">Numbers without an underline: '
+            "data/processed/forecast_scores.json and docs/forecast_log.csv.</p>")
+
+
 def reality_check_review(L: Ledger, artifact: dict) -> str:
     """D91: the post-mortem of the pre-registered Reality Check forecast (prereg/, artifact block reality_check), written
     from the frozen numbers (ledger rows reality_check:*) and the scores in data/processed/forecast_scores.json. The
@@ -1287,7 +1327,7 @@ def reality_check_review(L: Ledger, artifact: dict) -> str:
     items = "".join(f"<li>{s}</li>" for s in reading)
     return (f'<section id="reality-check" data-historical><h2>Reality Check: the forecast for the NBK decision of '
             f"{esc(plain_date(row['target_decision_date']))}</h2>{frozen}{outcome}"
-            f"<p><strong>Honest reading.</strong></p><ul>{items}</ul>{early}{note}</section>")
+            f"<p><strong>Honest reading.</strong></p><ul>{items}</ul>{early}{note}{authors_analysis(L, artifact)}</section>")
 
 
 def forecasts_page(L: Ledger, artifact: dict) -> str:

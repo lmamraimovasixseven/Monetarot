@@ -39,9 +39,9 @@ Not in this table: numbers shown as plain text without a ledger link; `docs/fina
 | 0.780 | index.html#verdict-box (step 4) | `n:rmse_ratio_ci_low` | `src/report.py`, `python run.py report` | `model/robust_eval.json#/designs/holdout_fixed_origin/specifications/3/bootstrap_rmse_ratio_vs_hold/ci_low` |
 | 1.335 | index.html#verdict-box (step 4) | `n:rmse_ratio_ci_high` | `src/report.py`, `python run.py report` | `model/robust_eval.json#/designs/holdout_fixed_origin/specifications/3/bootstrap_rmse_ratio_vs_hold/ci_high` |
 | 0.961 | index.html#verdict-box (step 4) | `n:dm_squared_error_p` | `src/report.py`, `python run.py report` | `model/robust_eval.json#/designs/holdout_fixed_origin/specifications/3/dm_squared_error_vs_hold/p_value` |
-| 15.60 | index.html#step-4<br>forecasts.html#reality-check | `reality_check:expected_rate` | `src/prereg.py`, `python run.py prereg` | `model/artifact.json#/reality_check/expected_rate` |
-| 15.25 | index.html#step-4<br>forecasts.html#reality-check | `reality_check:interval_80/0` | `src/prereg.py`, `python run.py prereg` | `model/artifact.json#/reality_check/interval_80/0` |
-| 15.75 | index.html#step-4<br>forecasts.html#reality-check | `reality_check:interval_80/1` | `src/prereg.py`, `python run.py prereg` | `model/artifact.json#/reality_check/interval_80/1` |
+| 15.60 | index.html#step-4<br>forecasts.html#reality-check<br>forecasts.html#authors-text | `reality_check:expected_rate` | `src/prereg.py`, `python run.py prereg` | `model/artifact.json#/reality_check/expected_rate` |
+| 15.25 | index.html#step-4<br>forecasts.html#reality-check<br>forecasts.html#authors-text | `reality_check:interval_80/0` | `src/prereg.py`, `python run.py prereg` | `model/artifact.json#/reality_check/interval_80/0` |
+| 15.75 | index.html#step-4<br>forecasts.html#reality-check<br>forecasts.html#authors-text | `reality_check:interval_80/1` | `src/prereg.py`, `python run.py prereg` | `model/artifact.json#/reality_check/interval_80/1` |
 | 15.75 | index.html#step-4<br>forecasts.html#reality-check | `reality_check:benchmark_always_hold` | `src/prereg.py`, `python run.py prereg` | `model/artifact.json#/reality_check/benchmark_always_hold` |
 | 9.80 | index.html#lab-o-0 (step 5) | `dashboard:model/latest/0` | `src/dashboard_view.py`, `python run.py dashboard` | `model/artifact.json#/dashboard/model/latest/0` |
 | 3.80 | index.html#lab-range-0 (step 5) | `dashboard:slider/0/min` | `src/dashboard_view.py`, `python run.py dashboard` | `model/artifact.json#/dashboard/slider/0/min` |
@@ -78,7 +78,7 @@ Not in this table: numbers shown as plain text without a ledger link; `docs/fina
 | 3 | index.html#ovb-risk (step 6) | `ovb:summary/controls_significant_after_holm` | `src/ovb_check.py`, `python run.py ovb` | `model/extensions/ovb_check.json#/summary/controls_significant_after_holm` |
 | 4 | index.html#ovb-risk (step 6) | `ovb:summary/holdout_conclusion_changes` | `src/ovb_check.py`, `python run.py ovb` | `model/extensions/ovb_check.json#/summary/holdout_conclusion_changes` |
 | 1.59 | index.html#step-7 | `decision:switch_ratio_miss_to_false` | `src/decision_rule.py`, `python run.py decision` | `model/artifact.json#/decision/switch_ratio_miss_to_false` |
-| 38.7% | forecasts.html#reality-check | `reality_check:probabilities/Decrease` | `src/prereg.py`, `python run.py prereg` | `model/artifact.json#/reality_check/probabilities/Decrease` |
-| 53.2% | forecasts.html#reality-check | `reality_check:probabilities/Hold` | `src/prereg.py`, `python run.py prereg` | `model/artifact.json#/reality_check/probabilities/Hold` |
-| 8.1% | forecasts.html#reality-check | `reality_check:probabilities/Increase` | `src/prereg.py`, `python run.py prereg` | `model/artifact.json#/reality_check/probabilities/Increase` |
+| 38.7% | forecasts.html#reality-check<br>forecasts.html#authors-text | `reality_check:probabilities/Decrease` | `src/prereg.py`, `python run.py prereg` | `model/artifact.json#/reality_check/probabilities/Decrease` |
+| 53.2% | forecasts.html#reality-check<br>forecasts.html#authors-text | `reality_check:probabilities/Hold` | `src/prereg.py`, `python run.py prereg` | `model/artifact.json#/reality_check/probabilities/Hold` |
+| 8.1% | forecasts.html#reality-check<br>forecasts.html#authors-text | `reality_check:probabilities/Increase` | `src/prereg.py`, `python run.py prereg` | `model/artifact.json#/reality_check/probabilities/Increase` |
 | -0.306 | forecasts.html#reality-check | `reality_check:linked_forecast_log_row/expected_score` | `src/prereg.py`, `python run.py prereg` | `model/artifact.json#/reality_check/linked_forecast_log_row/expected_score` |

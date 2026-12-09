@@ -69,7 +69,7 @@ rows that were OK stay OK.
 | Benchmark and record on past occasions on the home page | OK | `#forecast-glance` in beat 4, visible in the story view (D90) |
 | Risk beat: where we were wrong and how we would notice early | OK | `#past-miss` in beat 6 (D91) |
 | Red-team responses on the site | PARTIAL | No external memo was provided; self-review shown and labelled as such (`docs/redteam_response.md`, D95). If a memo arrives, each point will be answered on the page |
-| Reality Check post-mortem | PARTIAL | A factual summary drafted by an AI assistant is on `forecasts.html#reality-check` (D91). Open: the preregistration leaves the error analysis to a person |
+| Reality Check post-mortem | OK | Factual summary (D91) and, under it, the authors' analysis supplied by the owner (`docs/reality_check_analysis.md`, D96) on `forecasts.html#reality-check`; its numbers are checked against the data files at every build |
 | Loads under 3 seconds | PARTIAL | Measured on a local server with compressed files: under 3 seconds on a slow connection with a normal processor; on an emulated slow phone the home page shows content within a second, but its load event can come after 3 seconds. Open: no measurement on the published address |
 | Colour-blind-safe palette | OK | Simulation in `tests/test_site_access.py` (D92) |
 | Alt text on charts | OK | Charts are described by their captions in three languages, checked in Chrome's accessibility tree (D92). Not tried with a real screen reader |
