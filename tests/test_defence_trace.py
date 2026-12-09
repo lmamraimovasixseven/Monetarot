@@ -1,4 +1,4 @@
-"""D93: docs/defence_trace.md is generated and agrees with the ledger; docs/update_drill_rehearsal.md names only cards and
+"""D93, D94: docs/defence_trace.md is generated and agrees with the ledger; docs/update_drill_rehearsal.md names only cards and
 commands that exist. Relations only (AGENTS.md rule 10)."""
 
 from __future__ import annotations
@@ -8,7 +8,7 @@ import re
 from pathlib import Path
 
 import run
-from src import defence_trace, drill, trace
+from src import defence_trace, drill, site_build, trace
 
 ROOT = Path(__file__).resolve().parents[1]
 REHEARSAL = (ROOT / "docs" / "update_drill_rehearsal.md").read_text(encoding="utf-8")
@@ -51,3 +51,13 @@ def test_change_note_template_fits_one_hundred_words():
     note = re.search(r"<!-- change-note:start -->(.*?)<!-- change-note:end -->", REHEARSAL, re.S).group(1)
     assert len(re.sub(r"<[^>]*>", "x", note).split()) <= 100
     assert len(note.split()) <= 130 and "<our own assessment>" in note
+
+
+def test_readme_names_the_team_the_site_the_one_command_and_the_root_documents():
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    for name in site_build.AUTHORS.split(" · "):
+        assert name in readme
+    for document in ("AI_USE.md", "CONTRIBUTIONS.md", "DECLARATION.md"):
+        assert f"({document})" in readme and (ROOT / document).is_file()
+    assert "python run.py update" in readme and site_build.site_links()["pages_url"] in readme
+    assert "entirely in English" not in readme

@@ -56,3 +56,23 @@ generated files named in the evidence column.
 |---|---|---|---|
 | Update runbook | `docs/RUNBOOK_data_update.md`, `docs/UPDATE_DRILL.md`, `python run.py needs`, `python run.py compare` | OK | A rehearsal checklist for the five card types (Phase 5) |
 | Number trace for the defence | `python run.py trace <id>`, acceptance check A07 | PARTIAL | One table from each home-page number to its ledger row, script and artifact key (Phase 5) |
+
+## After the final polish (D90 to D94)
+
+The tables above are the audit before the changes. This table gives the status of every row that was PARTIAL or MISSING; the
+rows that were OK stay OK.
+
+| Criterion | Status now | What changed, and what is still open |
+|---|---|---|
+| Usefulness Test answers on the front page | OK | `#usefulness-test` in beat 1, five labelled answers (D90) |
+| Action titles on every chart of the site | PARTIAL | Open: the two dials of the home page, the first chart of `corridor.html` and the diagram of `methods.html` carry labels |
+| Benchmark and record on past occasions on the home page | OK | `#forecast-glance` in beat 4, visible in the story view (D90) |
+| Risk beat: where we were wrong and how we would notice early | OK | `#past-miss` in beat 6 (D91) |
+| Red-team responses on the site | MISSING | Only people can supply the review and the responses (`docs/redteam_response.md`) |
+| Reality Check post-mortem | PARTIAL | A factual summary drafted by an AI assistant is on `forecasts.html#reality-check` (D91). Open: the preregistration leaves the error analysis to a person |
+| Loads under 3 seconds | PARTIAL | Measured on a local server with compressed files: under 3 seconds on a slow connection with a normal processor; on an emulated slow phone the home page shows content within a second, but its load event can come after 3 seconds. Open: no measurement on the published address |
+| Colour-blind-safe palette | OK | Simulation in `tests/test_site_access.py` (D92) |
+| Alt text on charts | OK | Charts are described by their captions in three languages, checked in Chrome's accessibility tree (D92). Not tried with a real screen reader |
+| README: published URL, one command, team, root documents | OK | `docs/README.template.md` (D94) |
+| Every figure traces to a ledger row | PARTIAL | As above, and the scores in the track-record table of `forecasts.html`. A new ledger row would change `model/artifact.json`, which was locked |
+| Number trace for the defence | OK | `docs/defence_trace.md`, generated (D93) |

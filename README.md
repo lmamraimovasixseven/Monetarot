@@ -21,6 +21,10 @@ A read-only dashboard and replication package for one indicator: the **policy pr
 
 The largest contributions to the latest change come from household lending (-0.046), corporate lending (-0.037) and exports (-0.016).
 
+## Team
+
+Linara Mamraimova and Darina Baikazakova. Who did what: [CONTRIBUTIONS.md](CONTRIBUTIONS.md). How AI tools were used: [AI_USE.md](AI_USE.md). Signed declaration: [DECLARATION.md](DECLARATION.md).
+
 ## Install
 ### Quick start (one command, no virtual environment)
 
@@ -80,7 +84,7 @@ Run these commands from the repository root (the folder that contains run.py), n
 - Static site (Decision Desk, GitHub Pages, built by `python run.py site` into `site/`): https://lmamraimovasixseven.github.io/Monetarot/
 - Interactive version (Render, the Streamlit app `src/app.py`): https://monetarot.onrender.com/
 
-Both read the same `model/artifact.json`; `docs/site_parity.md` maps every element of the interactive version to its place on the static site. The static site is entirely in English: Russian text stored in the artifact and in the generated documents is translated while the site is built (`src/site_i18n.py`, `docs/site_i18n.md`), and the build stops if any Cyrillic text would reach a page.
+Both read the same `model/artifact.json`; `docs/site_parity.md` maps every element of the interactive version to its place on the static site. The static site is written in English, with a switch to Russian and Kazakh (`docs/site_lang.md`); both translations were written by an AI assistant and have not been reviewed by a native speaker, so the English text is authoritative. Russian text stored in the artifact and in the generated documents is translated into English while the site is built (`src/site_i18n.py`, `docs/site_i18n.md`), and the build stops if any Cyrillic text would reach the English text of a page.
 
 ## Run the site
 
@@ -140,6 +144,10 @@ src/app.py                read-only Streamlit dashboard
 data/raw/                 supplied source files (never edited)
 data/processed/           cleaned panels used by the model and the app
 model/artifact.json       fitted parameters, covariance, diagnostics, tolerances
+ledger/                   evidence ledger (source of each number) and series forecasts
+prereg/                   frozen preregistration of the Reality Check and its hashes
+src/site_build.py         artifact + ledger -> site/
+site/                     static site served by GitHub Pages (generated)
 outputs/                  generated tables, figures and annexes; outputs/legacy/ holds superseded work
 config/                   decision dates, upcoming meeting calendar, assumed release lag
 docs/                     fact forms, templates, indicator card, model specification, deviations, AI-use and contribution records

@@ -238,3 +238,10 @@ existing translations and was not reviewed by a native speaker. English source f
 ## Native-speaker review needed (D92: descriptions of the downloads)
 
 - [ ] The D92 block in `src/site_lang_text.py` (Russian and Kazakh). Kazakh first: «деректердің шекті күні» (cutoff), «алынған күйіндегі бастапқы қатар, түзетілмеген» (source series as supplied, never edited), «қою түс» (dark, in the caption of the contributions chart).
+
+## Final: only people can supply (D94)
+
+- [ ] The red-team review and the team's responses (`docs/redteam_response.md`; the site says that the review has not taken place).
+- [ ] The error analysis of the Reality Check, written by the authors (see the D91 section above).
+- [ ] A rehearsal with `docs/update_drill_rehearsal.md`, with the commands timed on the laptop used on the day.
+- [ ] After the team has reviewed and published the branch: open the published site on a phone and measure the load time there.
