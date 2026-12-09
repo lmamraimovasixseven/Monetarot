@@ -258,3 +258,9 @@ existing translations and was not reviewed by a native speaker. English source f
 
 - [ ] The D97 block in `src/site_lang_text.py` (Russian and Kazakh, AI-written). Kazakh first: «Мөлшерлемеге қысым индексі төмендетуге бейім, бірақ оның жолағы нөлді қамтиды» (leans towards a cut, but its band includes zero), «Тіркелген болжам бойынша ең ықтимал нәтиже» (the logged forecast makes … the most likely outcome), «асты сызылмаған сандар» (numbers without an underline).
 - [ ] Shortened labels: «+ Ресей мөлшерлемесі», «+ Қытай мөлшерлемесі», «+ ЕОБ мөлшерлемесі»; Russian «+ ставка России», «+ ставка Китая», «+ ставка ЕЦБ».
+
+## After the merge (D98)
+
+- [ ] Check that the runs `tests` and `pages` of the merge commit are green (GitHub, Actions) and open the published site once in each language. The last run of `pages` on `main` before this branch failed in its deploy step.
+- [ ] The forecast workflow no longer runs by itself. Before each NBK decision without a logged forecast, run `python run.py forecast-log`, commit and push the same day; or switch the schedule on again (`docs/auto_forecast.md`).
+- [ ] Decide what happens to `docs/DEFENCE_QA.md` (prepared questions with answers): keep it in the submitted repository or remove it.

@@ -14,7 +14,7 @@ append-only: add lines at the end, never change or delete an existing line
 
 ### What is automatic and what stays manual (D69)
 
-**Automatic.** `python run.py auto` (and the daily workflow `.github/workflows/next-forecast.yml`) does three things:
+**Automatic.** `python run.py auto` (and the workflow `.github/workflows/next-forecast.yml`, started by hand since D98) does three things:
 - it logs the forecast for the next verified round once, from 14 days before it;
 - it scores the logged forecasts and rebuilds the dashboard block, the model card, the ledger and the site;
 - it reports "outcome needed" for every announced decision that is not yet in `config/nbk_decision_dates.csv`, and the
