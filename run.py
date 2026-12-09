@@ -54,7 +54,8 @@ TASKS = {
     "dashboard": [[sys.executable, "-m", "src.dashboard_view"]],
     "auto": [[sys.executable, "-m", "src.auto_forecast"]],  # D69: next forecast, scores and site; never fits
 }
-TASKS["defence"] = [[sys.executable, "-m", "src.defence_doc"]]
+TASKS["defence"] = [[sys.executable, "-m", "src.defence_doc"],
+                    [sys.executable, "-m", "src.defence_trace"]]  # D93: after the site, whose numbers it traces
 TASKS["drill"] = [[sys.executable, "-m", "src.drill"]]
 TASKS["trace"] = [[sys.executable, "-m", "src.trace"]]
 TASKS["acceptance"] = [[sys.executable, "-m", "src.acceptance"]]
