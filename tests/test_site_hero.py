@@ -174,6 +174,8 @@ def test_browser_hero_motion_pause_reduced_motion_and_pointer_glow():
             page.on("pageerror", lambda e: errors.append(str(e)))
             page.goto(url, wait_until="load")
             page.wait_for_timeout(1400)
+            # D99: on a busy machine the entrance can still be running here; wait for its end, at most 5 s.
+            page.wait_for_function("() => getComputedStyle(document.querySelector('.hero-head')).opacity === '1'", timeout=5000)
             assert page.evaluate(style, [".hr-ticks", "animationName"]) == "mo-turn"
             assert page.evaluate(style, [".hr-ticks", "animationPlayState"]) == "running"
             assert page.evaluate(style, [".hero-head", "opacity"]) == "1"  # the entrance has ended visible

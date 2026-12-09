@@ -42,6 +42,8 @@ python run.py update     # the one command that rebuilds everything from data/ra
 python -m pytest -q      # the tests
 ```
 
+`update` rewrites generated files, so `git status` lists changes afterwards: the series desk is run again on all stored data and adds its current USD/KZT forecasts to `ledger/forecast_ledger.csv`, the artifact and the evidence ledger. The policy pressure score and the home page stay the same; `git checkout .` restores the committed files.
+
 Acceptance checks for a clean clone: [tests/acceptance.md](tests/acceptance.md) (`python run.py acceptance --clone`). Status of each criterion of the brief: [docs/final_criteria_check.md](docs/final_criteria_check.md). The workflow that logs the next forecast runs only when a person starts it; how to switch the daily run on again: [docs/auto_forecast.md](docs/auto_forecast.md).
 
 ## Install
