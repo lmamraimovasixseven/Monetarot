@@ -667,6 +667,19 @@ html:not([lang="en"]) .hr-class { font-size: clamp(1rem, 0.8vw + 0.85rem, 1.5rem
 html.motion-paused .hub-card, html.motion-paused .hub-card * { transition: none; }
 html.motion-paused :is(.hub-card, .hub-go) { transform: none !important; }
 @media (prefers-reduced-motion: reduce) { html:not(.motion-user) :is(.hub-card, .hub-go) { transition: none; transform: none !important; } }
+/* D88: the authors' line. In the footer as plain, selectable text; and a decorative copy (aria-hidden), set vertically in
+   the bottom-left corner, inside the left page padding (2-14 px, the column starts at 16 px or later), so it never
+   covers the text column, the card hub, the Top button or the language switch. Paper in "difference" blend at 0.55
+   opacity reads dark on paper and light on the dark opening screen (4.66:1 and 5.29:1 from the tokens,
+   tests/test_site_watermark.py). No animation and no transition, so reduced motion and Pause change nothing. */
+.credit { margin: 4px 0 0; color: var(--color-muted); }
+.wm { position: fixed; left: 2px; bottom: 8px; z-index: 4; margin: 0; padding: 0; writing-mode: vertical-rl; transform: rotate(180deg);
+  font-family: var(--font-display); font-size: 12px; line-height: 12px; font-weight: 400; letter-spacing: 0; white-space: nowrap;
+  color: var(--color-paper); mix-blend-mode: difference; opacity: 0.55; pointer-events: none; user-select: none; animation: none; transition: none; }
+@media print { .wm { display: none; } }
+/* Printed pages: the line at the foot of every page (CSS page-margin box, Chrome 131 and later); the footer copy
+   prints once at the end in every browser. */
+@page { @bottom-left { content: "Linara Mamraimova · Darina Baikazakova"; font-family: var(--font-display); font-size: 8pt; color: var(--color-muted); } }
 /* D79: the way back on every page but the home page: skip link, a sticky bar with the breadcrumb and the Top button, and the
    "On this page" list as a sidebar on wide screens and a folded menu on narrow ones. */
 html { --bar-h: 2.75rem; }

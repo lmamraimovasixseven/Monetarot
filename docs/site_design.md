@@ -177,3 +177,21 @@ The rules:
 - The header holds a hidden language switch (`EN`, `RU`, `KK`, buttons in the pill style; D84: no Chinese). It sits next to the motion button and wraps at 360 px.
 - No new colour and no font files. Under `html[lang="ru"]` the display and text fonts fall back to system fonts with Cyrillic and under `html[lang="kk"]` to fonts that carry the Kazakh letters. Headings, labels and buttons may break long words.
 - The English-only banner uses the existing `box info` style; the AI-translation note is a small muted line in the footer. See `docs/site_lang.md`.
+
+## Authors' line (D88)
+
+Every page names its authors, in the same Latin text in every language (`AUTHORS` in `src/site_build.py`; never in the
+translation dictionaries; the names are the team's names of docs/contributions.md, which the translation audit already
+accepts).
+
+- **Footer.** A line under the footer copy, `© ` and the names, as plain selectable text (`.credit`, muted, the footer's
+  type). Screen readers read the names here once.
+- **Corner.** A decorative copy (`.wm`, `aria-hidden="true"`) fixed in the bottom-left corner, set vertically at 12 px
+  in the label face, inside the left page padding, so it never covers the text column, the card hub, the Top button or the
+  language switch. It is paper in a `difference` blend at 0.55 opacity: dark on paper, light on the dark opening screen of
+  the home page, at least 4.5:1 on both (computed from the tokens in `tests/test_site_watermark.py`). No pointer events,
+  no animation, no transition.
+- **Print.** The corner copy is not printed; a CSS page-margin box (`@page { @bottom-left { … } }`) puts the line at the
+  foot of every printed page in Chrome 131 and later, and the footer line prints once at the end in every browser.
+- **Change.** To change the text, edit `AUTHORS` and the `content` of the `@page` rule in `src/site_assets/style.css`
+  together; `tests/test_site_watermark.py` fails if they differ.
