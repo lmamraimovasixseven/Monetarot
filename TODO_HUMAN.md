@@ -223,8 +223,14 @@ existing translations and was not reviewed by a native speaker. English source f
 
 - **Kazakh**
   - "Record:": «Болжамдар тарихы:» (track record; unverified).
-  - "the forecast logged on … for the NBK decision of … gave a hold a probability of …; the NBK held the rate.": «ҚРҰБ-ның … шешіміне … жазылған болжам өзгеріссіз қалдыруға … ықтималдық берді; ҚРҰБ мөлшерлемені өзгеріссіз қалдырды.» (and the cut and hike variants with «төмендетуге / төмендетті», «көтеруге / көтерді»).
+  - "the forecast logged on … for the NBK decision of … gave a hold a probability of …; the NBK held the rate.": «ҚРҰБ-ның … шешіміне … тіркелген болжам өзгеріссіз қалдыруға … ықтималдық берді; ҚРҰБ мөлшерлемені өзгеріссіз қалдырды.» (and the cut and hike variants with «төмендетуге / төмендетті», «көтеруге / көтерді»).
   - "Change: … ; you extend duration only if the probability of a cut is above …": the two existing Kazakh sentences joined with a semicolon.
-  - "no logged forecast has been scored yet.": «жазылған болжамдардың ешқайсысы әлі бағаланған жоқ.»
+  - "no logged forecast has been scored yet.": «тіркелген болжамдардың ешқайсысы әлі бағаланған жоқ.»
 - **Russian (for a quick read)**
   - "Record:": «История прогнозов:»; "gave a hold a probability of …": «давал решению без изменений вероятность …».
+
+## Reality Check post-mortem (D91)
+
+- [ ] Authors must read, understand and edit the post-mortem before submission (marked on honesty and specificity).
+- [ ] `prereg/prereg.md` says that a person writes the error analysis. The section `forecasts.html#reality-check` is a factual summary drafted by an AI assistant (Claude) and says so; the analysis itself (why the model leaned towards a cut, what the authors conclude) is still to be written by the authors. The text is in `src/site_build.py` (`reality_check_review`).
+- [ ] Native-speaker review of the D91 block in `src/site_lang_text.py`. Kazakh first: «Қай жерде қателестік:» (Where we were wrong:), «Адал түсіндірме.» (Honest reading.), «Бекітілген болжам.» (Frozen forecast.), «квантильдік шығын» (pinball loss), «рангтік ықтималдық бағасы» (ranked probability score).

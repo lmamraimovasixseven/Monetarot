@@ -2222,12 +2222,16 @@
   "reality_check:benchmark_always_hold",
   "reality_check:expected_rate",
   "reality_check:interval_80/0",
-  "reality_check:interval_80/1"
+  "reality_check:interval_80/1",
+  "reality_check:linked_forecast_log_row/expected_score",
+  "reality_check:probabilities/Decrease",
+  "reality_check:probabilities/Hold",
+  "reality_check:probabilities/Increase"
  ],
  "untranslated": [],
- "index_bytes_with_assets": 240764,
+ "index_bytes_with_assets": 241293,
  "index_bytes_by_language": {
-  "ru": 286562,
-  "kk": 286690
+  "ru": 287795,
+  "kk": 288012
  }
 }

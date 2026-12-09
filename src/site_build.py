@@ -433,8 +433,31 @@ def forecast_glance(L: Ledger) -> str:
         past = (f"<li data-historical><strong>Record:</strong> the forecast logged on {esc(plain_date(record['logged']))} for the NBK decision of "
                 f"{esc(plain_date(record['target']))} gave {EN_CLASS[actual]} a probability of "
                 f"{L.num(f'forecast_log:{row}:p_{actual.lower()}', 1, pct=True)}; "
-                f"the NBK {CLASS_PAST[actual]}. <a href=\"forecasts.html#track-record-log\">Track record</a></li>")
+                f"the NBK {CLASS_PAST[actual]}. <a href=\"forecasts.html#reality-check\">Reality Check</a></li>")
     return f'<ul class="glance" id="forecast-glance">{forecast}{past}</ul>'
+
+
+def past_miss(L: Ledger) -> str:
+    """D91: beat 6 names the latest scored forecast where Always Hold scored lower than the model, or the latest scored
+    forecast otherwise, and how a failure would be noticed early. A data-historical element: the decided target's date
+    may appear only there. Ledger numbers only; the comparison is in words (D89)."""
+    record = scored_record()
+    if record is None:
+        return ""
+    with LOG_PATH.open(encoding="utf-8", newline="") as handle:
+        entry = list(csv.DictReader(handle))[record["row"]]
+    probs = {c: float(entry[f"p_{c.lower()}"]) for c in FORECAST_CLASSES}
+    actual = record["actual"]
+    other = max((c for c in probs if c != actual), key=lambda c: probs[c])
+    share = L.num(f"forecast_log:{record['row']}:p_{other.lower()}", 1, pct=True)
+    if record["rps_model"] > record["rps_always_hold"]:
+        head, verdict = "Where we were wrong:", "on that round Always Hold had a lower ranked probability score than the model (lower is better)"
+    else:
+        head, verdict = "Last scored forecast:", "on that round the ranked probability score of the model was no higher than that of Always Hold (lower is better)"
+    return (f'<p class="box info" id="past-miss" data-historical><strong>{head}</strong> the forecast for the NBK decision '
+            f"of {esc(plain_date(record['target']))} put {share} on {EN_CLASS[other]}; the NBK {CLASS_PAST[actual]}, and "
+            f"{verdict}. How we would notice early: each forecast is logged before the decision and scored once the "
+            'outcome is in the data. <a href="forecasts.html#reality-check">Reality Check</a></p>')
 
 
 def index_page(L: Ledger, artifact: dict) -> str:
@@ -598,7 +621,7 @@ def index_page(L: Ledger, artifact: dict) -> str:
 {L.num('reality_check:interval_80/0', 2)}–{L.num('reality_check:interval_80/1', 2)}%; Always Hold benchmark: {L.num('reality_check:benchmark_always_hold', 2)}%.</p>
 <h3>Timeline</h3>{si.timeline(forecast_timeline())}</div>{details_toggle("step-4")}{connector(4)}</section>
 <section id="step-5">{step_head(5, head5)}{say[4]}<p>How the pressure changes if you move one factor and keep the others at their latest values.</p>{sd.scenario(L, d)}{dial_row}{lab}{connector(5)}</section>
-<section id="step-6">{step_head(6, head6)}{say[5]}
+<section id="step-6">{step_head(6, head6)}{say[5]}{past_miss(L)}
 <div class="box warn" id="freshness" hidden></div>{anomaly}
 <div class="detail"><div class="box info" id="staleness">Data as of the NBK decision of {esc(d['latest_decision'])} (factor data month {esc(d['data_month'])}). The probabilities are not recomputed for later meetings. {FROZEN}</div></div>
 <div class="box warn" id="look-ahead">{look_ahead_box(L, d["model"], d["look_ahead_sentence"])}</div>
@@ -1178,7 +1201,86 @@ def track_record(L: Ledger) -> str:
             f"<tbody>{''.join(rows)}</tbody></table></div>")
 
 
-def forecasts_page(L: Ledger) -> str:
+def reality_check_review(L: Ledger, artifact: dict) -> str:
+    """D91: the post-mortem of the pre-registered Reality Check forecast (prereg/, artifact block reality_check), written
+    from the frozen numbers (ledger rows reality_check:*) and the scores in data/processed/forecast_scores.json. The
+    score comparison is in words only: the round scores have no ledger row (D89), the table above shows them as
+    computed. Every sentence is chosen by a comparison of the data, none is typed for one outcome. Drafted by an AI
+    assistant; prereg/prereg.md assigns the error analysis to a person, which the page says (TODO_HUMAN.md)."""
+    rc = artifact["reality_check"]
+    if not SCORES_PATH.is_file():
+        return ""
+    scores = json.loads(SCORES_PATH.read_text(encoding="utf-8"))
+    score = scores.get("reality_check_score")
+    row = rc["linked_forecast_log_row"]
+    entry = next((s for s in scores.get("scored", []) if s["target_decision_date"] == row["target_decision_date"]
+                  and s["logged_at_utc"] == row["logged_at_utc"]), None)
+    if not score or entry is None:
+        return ""
+    actual, probs = score["actual_class"], rc["probabilities"]
+    other = max((c for c in probs if c != actual), key=lambda c: probs[c])
+    low, high = rc["interval_80"]
+
+    def p(c: str) -> str:
+        return L.num(f"reality_check:probabilities/{c}", 1, pct=True)
+
+    def rate(key: str) -> str:
+        return L.num(f"reality_check:{key}", 2) + "%"
+
+    frozen = (f"<p><strong>Frozen forecast.</strong> Logged on {esc(plain_date(row['logged_at_utc'][:10]))}, before the "
+              f"decision: cut {p('Decrease')}, hold {p('Hold')}, hike {p('Increase')}; expected score "
+              f"{L.num('reality_check:linked_forecast_log_row/expected_score', 3)}. Expected rate after the decision "
+              f"{rate('expected_rate')}, 80% range {L.num('reality_check:interval_80/0', 2)}–{rate('interval_80/1')}; Always Hold benchmark "
+              f"{rate('benchmark_always_hold')}.</p>")
+    if actual == "Hold":
+        outcome = (f"<p><strong>Outcome.</strong> The NBK held the rate, so the rate after the decision equals the Always "
+                   f"Hold benchmark, {rate('benchmark_always_hold')}.</p>")
+    else:
+        outcome = (f"<p><strong>Outcome.</strong> The NBK {CLASS_PAST[actual]}; the rate after the decision is in "
+                   "data/processed/forecast_scores.json.</p>")
+    reading = []
+    predicted = max(probs, key=lambda c: probs[c])
+    if predicted == actual:
+        reading.append(f"The most probable class, {EN_CLASS[actual]}, happened.")
+    else:
+        reading.append(f"The most probable class was {EN_CLASS[predicted]}; {EN_CLASS[actual]} happened.")
+    if score["inside_80"]:
+        edge = (" at its upper end" if score["actual_rate"] == high else " at its lower end" if score["actual_rate"] == low
+                else "")
+        reading.append(f"The rate after the decision lies inside the 80% range{edge}.")
+    else:
+        reading.append("The rate after the decision lies outside the 80% range.")
+    if score["actual_rate"] != rc["expected_rate"]:
+        side = "below" if rc["expected_rate"] < score["actual_rate"] else "above"
+        reading.append(f"The expected rate was {side} the rate after the decision.")
+    worse = [name for name, model, bench in (
+        ("the ranked probability score", score["rps_model"], score["rps_always_hold"]),
+        ("the squared error of the expected score", entry["squared_error_model"], entry["squared_error_always_hold"]),
+        *((f"the pinball loss at the {int(round(float(q) * 100))}% quantile", v, score["pinball_always_hold"][q])
+          for q, v in score["pinball"].items())) if model > bench]
+    if worse:
+        listed = ", ".join(worse[:-1]) + (" and " if len(worse) > 1 else "") + worse[-1]
+        reading.append(f"Where we were wrong: the forecast still put {p(other)} on {EN_CLASS[other]}. On this round Always "
+                       f"Hold, which puts all its weight on a hold, scored lower than the model on {listed} (lower is "
+                       "better); all scores are in data/processed/forecast_scores.json.")
+    else:
+        reading.append("On this round the model scored no worse than Always Hold on any of the scores in "
+                       "data/processed/forecast_scores.json.")
+    reading.append(f"The forecast used the data as of the NBK decision of {esc(plain_date(row['based_on_decision']))}; the "
+                   "probabilities are not recomputed for later meetings.")
+    reading.append("One outcome neither confirms nor refutes the model.")
+    early = ("<p><strong>How we would notice early.</strong> Each forecast is logged before the decision and scored once "
+             "the outcome is in the data; if Always Hold keeps scoring lower than the model round after round, the track "
+             "record above shows it.</p>")
+    note = ('<p class="caption">This factual summary was drafted by an AI assistant (Claude) from the frozen forecast '
+            "and the scores. The preregistration leaves the error analysis to a person; this summary does not replace it.</p>")
+    items = "".join(f"<li>{s}</li>" for s in reading)
+    return (f'<section id="reality-check" data-historical><h2>Reality Check: the forecast for the NBK decision of '
+            f"{esc(plain_date(row['target_decision_date']))}</h2>{frozen}{outcome}"
+            f"<p><strong>Honest reading.</strong></p><ul>{items}</ul>{early}{note}</section>")
+
+
+def forecasts_page(L: Ledger, artifact: dict) -> str:
     rows = []
     outcomes = forecast_outcomes()
     with (ROOT / "docs" / "forecast_log.csv").open(encoding="utf-8", newline="") as handle:
@@ -1199,7 +1301,7 @@ def forecasts_page(L: Ledger) -> str:
             desk.append(f"<tr><td>{esc(r['series'])}</td><td>{esc(r['cutoff'])}</td><td>{esc(r['target_month'])}</td><td>{esc(tr(r['method']))}</td>"
                         f"<td>{L.num(f'forecast_ledger:{i}:point', None)}</td><td>{L.num(f'forecast_ledger:{i}:lower_80')}</td><td>{L.num(f'forecast_ledger:{i}:upper_80')}</td></tr>")
     return (f"<h1>Forecast log</h1><p>Entries are only ever appended; the GitHub commit is the external timestamp. {FROZEN}</p>"
-            + track_record(L) +
+            + track_record(L) + reality_check_review(L, artifact) +
             f"<h2 id=\"log-nbk\">NBK decision (docs/forecast_log.csv)</h2>{table_filter('log-table', 'Filter by meeting, class or outcome')}<div class=\"scroll\"><table id=\"log-table\" class=\"sortable\"><thead><tr><th>Logged (UTC)</th><th>Meeting</th><th>Predicted class</th><th>Outcome</th><th>P(cut)</th><th>P(hold)</th><th>P(hike)</th><th>Expected score</th><th>Artifact hash</th></tr></thead><tbody>{''.join(rows)}</tbody></table></div>"
             f"<h2 id=\"log-series\">Series (ledger/forecast_ledger.csv)</h2>{table_filter('series-table', 'Filter by series, month or method')}<div class=\"scroll\"><table id=\"series-table\" class=\"sortable\"><thead><tr><th>Series</th><th>Cutoff</th><th>Month</th><th>Method</th><th>Point</th><th>80% lower</th><th>80% upper</th></tr></thead><tbody>{''.join(desk)}</tbody></table></div>")
 
@@ -1337,7 +1439,7 @@ def build(site: Path = SITE, translate: bool = True) -> dict[str, Any]:
     builders = {"index.html": lambda: index_page(L, artifact), "evidence.html": lambda: evidence_page(L, artifact),
                 "methods.html": lambda: methods_page(L, artifact), "run.html": run_page, "sources.html": sources_page,
                 "team.html": team_page, "data.html": lambda: data_page(L, artifact), "patterns.html": lambda: patterns_page(L, artifact),
-                "corridor.html": lambda: corridor_page(L, artifact), "forecasts.html": lambda: forecasts_page(L),
+                "corridor.html": lambda: corridor_page(L, artifact), "forecasts.html": lambda: forecasts_page(L, artifact),
                 "redteam.html": redteam_page, "asof.html": lambda: asof_page(L, artifact)}
     contents = {}
     for name, builder in builders.items():

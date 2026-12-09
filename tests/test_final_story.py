@@ -133,3 +133,42 @@ def test_no_decision_date_is_typed_into_the_story_code():
     start = source.index("def scored_record")
     end = source.index("def forecast_timeline")
     assert not re.search(r"20\d\d-\d\d-\d\d", source[start:end])
+
+
+def test_risk_beat_names_the_scored_forecast_and_how_a_failure_is_noticed():
+    record = site_build.scored_record()
+    miss = re.search(r'<p class="box info" id="past-miss" data-historical>(.*?)</p>', _outside_detail(_step(6)), re.S)
+    assert bool(miss) == bool(record)
+    if not record:
+        return
+    text = _text(miss.group(1))
+    assert site_build.plain_date(record["target"]) in text and "notice early" in text
+    assert text.startswith("Where we were wrong:") == (record["rps_model"] > record["rps_always_hold"])
+    ids = set(re.findall(r'data-ledger="([^"]+)"', miss.group(1)))
+    assert ids and ids <= _ledger_ids() and all(i.startswith(f"forecast_log:{record['row']}:p_") for i in ids)
+
+
+def test_reality_check_summary_agrees_with_the_frozen_forecast_and_the_scores():
+    scores = json.loads((ROOT / "data" / "processed" / "forecast_scores.json").read_text(encoding="utf-8"))
+    score = scores.get("reality_check_score")
+    page = (ROOT / "site" / "forecasts.html").read_text(encoding="utf-8")
+    section = re.search(r'<section id="reality-check" data-historical>(.*?)</section>', page, re.S)
+    assert bool(section) == bool(score)
+    if not score:
+        return
+    block = json.loads((ROOT / "model" / "artifact.json").read_text(encoding="utf-8"))["reality_check"]
+    body, text = section.group(1), _text(section.group(1))
+    ids = set(re.findall(r'data-ledger="([^"]+)"', body))
+    assert ids <= _ledger_ids()
+    assert {f"reality_check:probabilities/{c}" for c in block["probabilities"]} <= ids
+    assert {"reality_check:expected_rate", "reality_check:interval_80/0", "reality_check:interval_80/1",
+            "reality_check:benchmark_always_hold", "reality_check:linked_forecast_log_row/expected_score"} <= ids
+    assert site_build.plain_date(block["linked_forecast_log_row"]["target_decision_date"]) in text
+    assert ("lies inside the 80% range" in text) == score["inside_80"]
+    assert ("Where we were wrong" in text) == (
+        score["rps_model"] > score["rps_always_hold"]
+        or any(v > score["pinball_always_hold"][q] for q, v in score["pinball"].items()))
+    assert "One outcome neither confirms nor refutes the model." in text
+    # The preregistration leaves the error analysis to a person: an AI draft must say what it is.
+    assert "drafted by an AI assistant" in text and "does not replace it" in text
+    assert "FILL IN" not in page
