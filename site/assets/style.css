@@ -90,10 +90,10 @@ section { border-bottom: 1px solid var(--line); padding-bottom: 12px; }
 .probability-track { display: block; height: 8px; overflow: hidden; background: var(--track); border-radius: 99px; }
 .probability-fill { display: block; height: 100%; border-radius: 99px; }
 .probability-fill.tone-increase, .mark.tone-increase { background: var(--increase); }
-.probability-fill.tone-hold { background: var(--hold); }
+.probability-fill.tone-hold { background: var(--hold-grey); }
 .probability-fill.tone-decrease, .mark.tone-decrease { background: var(--decrease); }
 .mark { display: inline-block; min-width: 1.2em; text-align: center; color: var(--on-class); border-radius: 3px; font-size: 0.7rem; line-height: 1.3; }
-.mark.tone-hold { background: var(--hold); }
+.mark.tone-hold { background: var(--hold-grey); }
 .mark.tone-hold-grey { background: var(--hold-grey); }
 .probability-value { text-align: right; color: var(--text); font-size: 0.86rem; font-variant-numeric: tabular-nums; font-weight: 700; }
 .probability-interval { grid-column: 2 / 4; color: var(--muted); text-align: right; font-size: 0.72rem; font-variant-numeric: tabular-nums; }
@@ -294,7 +294,7 @@ footer a { color: var(--color-ink-2); }
 .ps-label { grid-area: label; font-size: var(--text-sm); color: var(--color-ink-2); white-space: nowrap; }
 .ps-track { grid-area: track; position: relative; height: 12px; background: var(--color-paper); border: var(--rule-hair) solid var(--color-rule-2); border-radius: 0; }
 .ps-bar { position: absolute; left: 0; top: 1px; bottom: 1px; border-radius: 0; }
-.ps-bar.tone-increase { background: var(--increase); } .ps-bar.tone-hold { background: var(--hold); } .ps-bar.tone-decrease { background: var(--decrease); }
+.ps-bar.tone-increase { background: var(--increase); } .ps-bar.tone-hold { background: var(--hold-grey); } .ps-bar.tone-decrease { background: var(--decrease); }
 .ps-ci { position: absolute; top: -4px; bottom: -4px; border-left: var(--rule-hair) solid var(--color-ink); border-right: var(--rule-hair) solid var(--color-ink); }
 .ps-ci::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: var(--rule-hair) solid var(--color-ink); }
 .ps-value { grid-area: value; text-align: right; }
@@ -527,15 +527,207 @@ html.motion-on.motion-paused .ring-tick, html.motion-on.motion-paused .mo-orbit,
 .lab-whatif th, .lab-whatif td { font-weight: 600; }
 .lab-note { margin: 4px 0 0; }
 .lab-note[hidden] { display: none; }
-/* D65: language switch (EN, RU, KK, ZH). Starts hidden; app.js shows it and sets <html lang>. No font files: Russian and
-   Kazakh use system fonts with Cyrillic, Chinese a system CJK stack. Tokens only, no new colour. */
+/* D65: language switch (EN, RU, KK; D84: no Chinese). Starts hidden; app.js shows it and sets <html lang>. No font files:
+   Russian and Kazakh use system fonts with Cyrillic. Tokens only, no new colour. */
 .lang-switch { display: inline-flex; flex-wrap: wrap; gap: 4px; }
 .lang-switch[hidden] { display: none; }
 .lang-switch .pill { min-height: 36px; min-width: 40px; padding: 2px 8px; font-size: var(--text-xs); }
 .lang-banner[hidden] { display: none; }
 .lang-note { margin: 8px 0 0; font-size: var(--text-xs); color: var(--color-muted); }
-html[lang="ru"] { --font-display: "Arial Narrow", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; --font-body: Georgia, "Times New Roman", "PT Serif", serif; }
+html[lang="ru"] { --font-display: "Segoe UI", Roboto, "Noto Sans", "PT Sans", Arial, sans-serif; --font-body: Georgia, "Times New Roman", "PT Serif", serif; }  /* D80: one sans for header, buttons and headings (was Arial Narrow) */
 /* The Kazakh-only Cyrillic letters are missing from Arial Narrow and Georgia: fonts that carry them. */
 html[lang="kk"] { --font-display: "Segoe UI", Roboto, "Noto Sans", "PT Sans", Arial, sans-serif; --font-body: "Times New Roman", "PT Serif", "Noto Serif", serif; }
-html[lang="zh-Hans"] { --font-display: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif; --font-body: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif; --tracking-display: 0; }
 html:not([lang="en"]) :is(h1, h2, h3, h4, .panel-label, .m-label, button, label) { overflow-wrap: anywhere; hyphens: auto; }
+/* D71: home page opening screen, a dark monitor scene (src/site_hero.py); the ring is a conic gradient of the logged probabilities. Two accents: glow and signal. */
+:root {
+  --hero-bg: var(--color-ink); --hero-ink: var(--color-paper);
+  --hero-muted: color-mix(in oklab, var(--color-paper) 76%, var(--color-ink));
+  --hero-line: color-mix(in oklab, var(--color-paper) 24%, var(--color-ink));
+  --hero-glow: oklch(80% 0.110 78); --hero-signal: oklch(78% 0.110 160);
+  --font-brand: "Bricolage Grotesque", "Arial Narrow", ui-sans-serif, sans-serif;
+}
+.hero { position: relative; isolation: isolate; color: var(--hero-ink); padding: 24px 0 32px; margin: 0 0 32px; }
+.hero::before { content: ""; position: absolute; inset: 0 -100vmax; z-index: -2; background: radial-gradient(42rem 30rem at 50% 62%, color-mix(in oklab, var(--hero-glow) 13%, transparent), transparent 70%),
+  radial-gradient(70rem 40rem at 50% 0%, color-mix(in oklab, var(--hero-signal) 7%, transparent), transparent 70%), var(--hero-bg); }
+body:has(#hero) > header { background: var(--hero-bg); box-shadow: 0 0 0 100vmax var(--hero-bg); clip-path: inset(0 -100vmax); }
+body:has(#hero) > header nav { border-bottom: var(--rule-hair) solid var(--hero-line); }
+body:has(#hero) > header :is(.brand-name, nav a) { color: var(--hero-ink); }
+body:has(#hero) > header .brand-desc { color: var(--hero-muted); }
+body:has(#hero) > header nav a[aria-current="page"] { color: var(--hero-ink); border-bottom-color: var(--hero-ink); }
+body:has(#hero) > header .pill { background: transparent; border-color: var(--hero-line); color: var(--hero-ink); }
+body:has(#hero) > header .pill:hover { background: color-mix(in oklab, var(--hero-ink) 10%, transparent); border-color: var(--hero-muted); }
+body:has(#hero) > header .pill[aria-pressed="true"] { background: var(--hero-ink); border-color: var(--hero-ink); color: var(--hero-bg); }
+body:has(#hero) > header :focus-visible { outline-color: var(--hero-signal); }
+.hero-head { grid-area: head; }
+.hero-title { margin: 0; font-family: var(--font-brand); font-weight: var(--display-weight); letter-spacing: var(--tracking-display); font-size: clamp(3.25rem, 6vw + 1.5rem, 7rem); line-height: 0.9; color: var(--hero-ink); overflow-wrap: break-word; min-width: 0; text-shadow: 0 0 48px color-mix(in oklab, var(--hero-glow) 22%, transparent); }
+.hero-sub { margin: 12px 0 0; max-width: 36ch; font-size: clamp(1.125rem, 0.6vw + 1rem, 1.375rem); line-height: 1.35; color: var(--hero-muted); text-wrap: balance; }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "text" "dial" "side"; gap: 24px; align-items: center; }
+.hero-text { grid-area: text; max-width: 56ch; }
+.hero-dial { grid-area: dial; margin: 0; padding: 0; border-top: 0; text-align: center; }
+.hero-side { grid-area: side; display: flex; flex-direction: column; align-items: center; }
+.hero-next { margin: 0 0 12px; font-family: var(--font-display); font-weight: 500; font-size: var(--text-md); color: var(--hero-ink); }
+.hero-ring { position: relative; width: min(100%, 26rem); aspect-ratio: 1; margin: 0 auto; }
+.hr-layer { position: absolute; inset: 0; border-radius: 50%; }
+.hero-ring-empty .hr-prob { background: var(--hero-line); }
+.hr-center { position: absolute; inset: 31%; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: radial-gradient(closest-side, color-mix(in oklab, var(--hero-ink) 7%, var(--hero-bg)), var(--hero-bg)); }
+.hr-class, .hr-value { font-family: var(--font-display); font-weight: var(--display-weight); line-height: 1; color: var(--hero-ink); }
+.hr-class { font-size: clamp(1.25rem, 1vw + 1rem, 1.75rem); max-width: 100%; overflow-wrap: anywhere; }
+.hr-value { font-size: clamp(2rem, 2.2vw + 1.25rem, 3rem); margin: 4px 0; font-variant-numeric: tabular-nums lining-nums; }
+.hr-note { font-family: var(--font-display); font-weight: 500; font-size: var(--text-xs); color: var(--hero-muted); }
+.hero-legend { list-style: none; padding: 0; margin: 16px 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; font-family: var(--font-display); font-size: var(--text-sm); }
+.hero-legend li { white-space: nowrap; }
+.hero-legend li, .hero-legend .num, .hero-class, .hero-chips li { color: var(--hero-ink); }
+.hero-chips { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.hero-chips li { padding: 8px 14px; border: var(--rule-hair) solid var(--hero-line); border-left: var(--rule-mid) solid var(--hero-signal); background: color-mix(in oklab, var(--hero-ink) 4%, transparent); font-family: var(--font-display); font-weight: 500; font-size: var(--text-sm); }
+.hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 20px 0 0; }
+.hero-btn { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 18px; border: var(--rule-hair) solid var(--hero-ink); font-family: var(--font-display); font-weight: 500; font-size: var(--text-sm); color: var(--hero-ink); text-decoration: none;
+  transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out); }
+.hero-btn-main { background: var(--hero-ink); color: var(--hero-bg); }
+.hero-btn:hover { border-color: var(--hero-glow); color: var(--hero-glow); }
+.hero-btn-main:hover { background: var(--hero-glow); color: var(--hero-bg); }
+.hero-btn:active { background: color-mix(in oklab, var(--hero-ink) 12%, transparent); }
+.hero-btn-main:active { background: var(--hero-muted); }
+.hero a:focus-visible { outline: 2px solid var(--hero-signal); outline-offset: 3px; transition: none; }
+@media (min-width: 48rem) {
+  .hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 20rem); grid-template-areas: "head dial" "text dial" "side dial"; gap: 20px 32px; }
+  .hero-head { align-self: end; } .hero-text { align-self: start; }
+  .hero-side { align-items: flex-start; }
+  .hero-chips, .hero-actions { justify-content: flex-start; }
+  .hero-title { font-size: clamp(3.25rem, 4vw + 2rem, 6rem); }
+  .hero-ring { width: min(100%, 20rem, max(16rem, calc(100svh - 26rem))); }
+}
+@media (min-width: 72rem) {
+  .hero-grid { grid-template-columns: minmax(0, 1.6fr) minmax(0, 20rem) minmax(0, 1fr); grid-template-areas: "head dial side" "text dial side"; column-gap: 28px; }
+  .hero-chips { flex-direction: column; align-items: flex-start; }
+}
+@media (min-width: 60rem) and (min-height: 40rem) { .hero { min-height: calc(100svh - 6.75rem); display: flex; flex-direction: column; justify-content: center; } }
+/* D72: the look: tick scale, concentric rings, one orbiting dot per model factor, a radar wedge, hairline gaps between the classes. */
+.hero-glow { position: absolute; z-index: -1; left: 0; top: 0; width: 28rem; height: 28rem; margin: -14rem 0 0 -14rem; border-radius: 50%; pointer-events: none; opacity: 0;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--hero-glow) 16%, transparent), transparent); }
+.hr-ticks::before, .hr-ticks::after { content: ""; position: absolute; inset: 0; border-radius: 50%; }
+.hr-ticks::before { background: repeating-conic-gradient(var(--hero-line) 0 0.5deg, transparent 0.5deg 6deg); -webkit-mask: radial-gradient(closest-side, transparent 94%, var(--color-ink) 94.5%); mask: radial-gradient(closest-side, transparent 94%, var(--color-ink) 94.5%); }
+.hr-ticks::after { background: repeating-conic-gradient(var(--hero-muted) 0 0.8deg, transparent 0.8deg 30deg); -webkit-mask: radial-gradient(closest-side, transparent 89%, var(--color-ink) 89.5%); mask: radial-gradient(closest-side, transparent 89%, var(--color-ink) 89.5%); }
+.hr-rings { background: radial-gradient(closest-side, transparent calc(85% - 1px), var(--hero-line) calc(85% - 1px) 85%, transparent 85%),
+  radial-gradient(closest-side, transparent calc(71% - 1px), var(--hero-line) calc(71% - 1px) 71%, transparent 71%), radial-gradient(closest-side, transparent calc(44% - 1px), var(--hero-line) calc(44% - 1px) 44%, transparent 44%); }
+.hr-orbit { inset: 11%; border: var(--rule-hair) dashed color-mix(in oklab, var(--hero-signal) 35%, transparent); }
+.hr-dot { position: absolute; inset: 0; transform: rotate(calc(360deg * var(--k) / var(--n) + 15deg)); }
+.hr-dot::before { content: ""; position: absolute; top: -5px; left: 50%; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%; background: var(--hero-signal); box-shadow: 0 0 12px color-mix(in oklab, var(--hero-signal) 70%, transparent); }
+.hr-sweep { inset: 4%; background: conic-gradient(transparent 0 300deg, color-mix(in oklab, var(--hero-signal) 12%, transparent) 360deg); -webkit-mask: radial-gradient(closest-side, transparent 50%, var(--color-ink) 51%); mask: radial-gradient(closest-side, transparent 50%, var(--color-ink) 51%); }
+.hr-prob { inset: 18%; filter: drop-shadow(0 0 22px color-mix(in oklab, var(--hero-glow) 28%, transparent)); -webkit-mask: radial-gradient(closest-side, transparent 74%, var(--color-ink) 75%); mask: radial-gradient(closest-side, transparent 74%, var(--color-ink) 75%);
+  background: conic-gradient(var(--class-decrease) 0 calc(var(--p-decrease) - 0.4%), transparent 0 calc(var(--p-decrease) + 0.4%), var(--class-hold-grey) 0 calc(var(--p-decrease) + var(--p-hold) - 0.4%),
+    transparent 0 calc(var(--p-decrease) + var(--p-hold) + 0.4%), var(--class-increase) 0 calc(100% - 0.4%), transparent 0 100%); }
+/* D73: motion: one entrance (CSS only, ends visible); slow turns only under html.motion-on; the header Pause freezes them; nothing moves under reduced motion. */
+@keyframes hero-rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes hero-ring-in { from { opacity: 0; transform: rotate(-30deg) scale(0.94); } }
+@media (prefers-reduced-motion: no-preference) {
+  .hero-head, .hero-dial, .hero-side, .hero-text { animation: hero-rise 0.8s var(--ease-out) both; }
+  .hero-dial { animation-delay: 0.12s; }
+  .hero-side, .hero-text { animation-delay: 0.24s; }
+  .hr-prob { animation: hero-ring-in 1.1s var(--ease-out) 0.2s both; }
+}
+html.motion-paused :is(.hero-head, .hero-dial, .hero-side, .hero-text, .hr-prob) { animation: none; }
+.hero-glow { transition: opacity 0.4s var(--ease-out), transform 0.3s var(--ease-out); will-change: transform; }
+html.motion-on .hr-ticks { animation: mo-turn 100s linear infinite; }
+html.motion-on .hr-orbit { animation: mo-turn 80s linear infinite; }
+html.motion-on .hr-sweep { animation: mo-turn 60s linear infinite; }
+html.motion-on.motion-paused .hr-ticks, html.motion-on.motion-paused .hr-orbit, html.motion-on.motion-paused .hr-sweep { animation-play-state: paused; }
+html:not(.motion-on) .hero-glow, html.motion-paused .hero-glow { opacity: 0 !important; }
+@media (prefers-reduced-motion: reduce) { html:not(.motion-user) .hero-glow { display: none; } }
+@media print { .hero-glow { display: none !important; } .hero, .hero * { animation: none !important; opacity: 1 !important; transform: none !important; } }
+/* D74: below 60rem one centred column of auto height; the name keeps the brand face in every language; long class words wrap. */
+html:not([lang="en"]) .hr-class { font-size: clamp(1rem, 0.8vw + 0.85rem, 1.5rem); }
+/* D75: three sentences and a scroll cue in the opening screen (the story sections and rail gave way to the D78 card hub). */
+.hero-line { margin: 0 0 12px; font-size: var(--text-md); line-height: 1.45; color: var(--hero-ink); }
+.hero-line + .hero-line { color: var(--hero-muted); }
+.hero-cue-row { margin: 16px 0 0; text-align: center; }
+.hero-cue { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-family: var(--font-display); font-weight: 500; font-size: var(--text-sm); color: var(--hero-muted); text-decoration: none; }
+.hero-cue:hover { color: var(--hero-ink); }
+.hero-cue-mark { width: 18px; height: 18px; background: currentColor; -webkit-mask: var(--mask-down) center / contain no-repeat; mask: var(--mask-down) center / contain no-repeat; }
+/* D77: one row of top links on wide screens; an even grid of six columns where they do not fit (D77). */
+@media (min-width: 40rem) { header nav { display: grid; grid-template-columns: repeat(6, minmax(0, max-content)); justify-content: space-between; column-gap: 8px; } }
+@media (min-width: 72rem) { html:not([lang="kk"]):not([lang="ru"]) header nav { display: flex; } }
+/* D78: the card hub of the home page; each card is one link. The arrow shows on hover and focus, always on touch screens and below 900 px. */
+.hub { margin: 0 0 48px; }
+.hub-title { margin: 0 0 16px; }
+.hub-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: 16px; }
+.hub-card { display: flex; flex-direction: column; gap: 8px; height: 100%; min-height: 44px; padding: 16px 16px 12px; border: var(--rule-hair) solid var(--color-rule-2); border-top: var(--rule-heavy) solid var(--color-ink); background: var(--color-paper); color: var(--color-ink-2); text-decoration: none;
+  transition: transform var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out); }
+.hub-h, .hub-num, .hub-go { font-family: var(--font-display); font-weight: var(--display-weight); color: var(--color-ink); line-height: 1; }
+.hub-h { font-size: var(--text-xl); overflow-wrap: break-word; min-width: 0; }
+.hub-fig { display: flex; flex-direction: column; gap: 4px; margin: 4px 0 0; }
+.hub-num { font-size: var(--text-2xl); font-variant-numeric: tabular-nums lining-nums; }
+.hub-unit { font-family: var(--font-display); font-weight: 500; font-size: var(--text-sm); color: var(--color-muted); }
+.hub-text { font-size: var(--text-md); line-height: 1.45; }
+.hub-go { margin-top: auto; align-self: flex-end; font-size: var(--text-xl); opacity: 0; transition: opacity var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out); }
+.hub-card:hover, .hub-card:focus-visible { transform: translateY(-3px); border-color: var(--color-ink); }
+.hub-card:hover .hub-go, .hub-card:focus-visible .hub-go { opacity: 1; transform: translateX(4px); }
+.hub-card:focus-visible { outline: 3px solid var(--hold); outline-offset: 2px; transition: none; }
+.hub-card:active { transform: none; }
+@media (hover: none), (max-width: 56.25rem) { .hub-go { opacity: 1; } }
+html.motion-paused .hub-card, html.motion-paused .hub-card * { transition: none; }
+html.motion-paused :is(.hub-card, .hub-go) { transform: none !important; }
+@media (prefers-reduced-motion: reduce) { html:not(.motion-user) :is(.hub-card, .hub-go) { transition: none; transform: none !important; } }
+/* D88: the authors' line. In the footer as plain, selectable text; and a decorative copy (aria-hidden), set vertically in
+   the bottom-left corner, inside the left page padding (2-14 px, the column starts at 16 px or later), so it never
+   covers the text column, the card hub, the Top button or the language switch. Paper in "difference" blend at 0.55
+   opacity reads dark on paper and light on the dark opening screen (4.66:1 and 5.29:1 from the tokens,
+   tests/test_site_watermark.py). No animation and no transition, so reduced motion and Pause change nothing. */
+.credit { margin: 4px 0 0; color: var(--color-muted); }
+.wm { position: fixed; left: 2px; bottom: 8px; z-index: 4; margin: 0; padding: 0; writing-mode: vertical-rl; transform: rotate(180deg);
+  font-family: var(--font-display); font-size: 12px; line-height: 12px; font-weight: 400; letter-spacing: 0; white-space: nowrap;
+  color: var(--color-paper); mix-blend-mode: difference; opacity: 0.55; pointer-events: none; user-select: none; animation: none; transition: none; }
+@media print { .wm { display: none; } }
+/* Printed pages: the line at the foot of every page (CSS page-margin box, Chrome 131 and later); the footer copy
+   prints once at the end in every browser. */
+@page { @bottom-left { content: "Linara Mamraimova · Darina Baikazakova"; font-family: var(--font-display); font-size: 8pt; color: var(--color-muted); } }
+/* D90: the Usefulness Test in beat 1 and the forecast at a glance in beat 4; tokens only. */
+.usefulness { border-left: var(--rule-mid) solid var(--color-accent); padding: 4px 0 4px 16px; margin: 16px 0; }
+.usefulness h3 { font-size: var(--text-md); margin: 0 0 8px; }
+.usefulness ul, ul.glance { margin: 0; padding-left: 1.1em; }
+.usefulness li, ul.glance li { margin: 4px 0; }
+ul.glance { margin: 12px 0 16px; }
+
+/* D79: the way back on every page but the home page: skip link, a sticky bar with the breadcrumb and the Top button, and the
+   "On this page" list as a sidebar on wide screens and a folded menu on narrow ones. */
+html { --bar-h: 2.75rem; }
+.skip-link { position: absolute; left: 16px; top: 8px; z-index: 20; padding: 8px 14px; background: var(--color-ink); color: var(--color-paper); font-family: var(--font-display); font-weight: 500; text-decoration: none; transform: translateY(-200%); }
+.skip-link:focus-visible { transform: none; outline: 3px solid var(--hold); outline-offset: 2px; }
+.page-bar { position: sticky; top: 0; z-index: 6; max-width: 1120px; min-height: var(--bar-h); margin: 0 auto; padding: 0 16px; display: flex; align-items: center; gap: 12px;
+  background: linear-gradient(var(--color-rule-2), var(--color-rule-2)) 16px 100% / calc(100% - 32px) 1px no-repeat, var(--color-paper); box-shadow: 0 0 0 100vmax var(--color-paper); clip-path: inset(0 -100vmax); }
+.crumbs { flex: 1 1 auto; min-width: 0; font-size: var(--text-sm); }
+.crumbs ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; }
+.crumbs li + li::before { content: "›" / ""; margin-right: 8px; color: var(--color-muted); }
+.crumbs [aria-current="page"] { color: var(--color-ink-2); }
+.back-link, .to-top { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-family: var(--font-display); font-weight: 500; color: var(--color-ink); text-decoration: none; }
+.back-link::before { content: "←" / ""; }
+.to-top { flex: 0 0 auto; margin-left: auto; padding: 0 12px; border: var(--rule-hair) solid var(--color-ink); background: var(--color-paper); font-size: var(--text-sm); cursor: pointer; }
+.to-top::before { content: "↑" / ""; }
+.to-top[hidden] { display: none; }
+.back-link:hover, .to-top:hover { color: var(--color-accent); }
+.back-link:focus-visible, .to-top:focus-visible, .onpage-box summary:focus-visible { outline: 3px solid var(--hold); outline-offset: 2px; }
+nav.onpage .to-top { min-height: 36px; margin: 4px 0 0; }
+@media (max-width: 47.99rem) { nav.onpage:not([data-side]) .to-top { position: absolute; top: 4px; right: 0; margin: 0; } }
+nav.onpage[data-side] { position: sticky; top: var(--bar-h); margin: 8px 0 16px; padding: 0; border-bottom: var(--rule-hair) solid var(--color-rule-2); }
+.onpage-box, .onpage-box[open] { margin: 0; padding: 0; border: 0; background: none; }
+.onpage-box summary { list-style: none; }
+.onpage-box summary::-webkit-details-marker { display: none; }
+.onpage-box summary::after { content: ""; width: 14px; height: 14px; margin-left: 8px; background: currentColor; -webkit-mask: var(--mask-down) center / contain no-repeat; mask: var(--mask-down) center / contain no-repeat; }
+.onpage-box[open] summary::after { transform: rotate(180deg); }
+.onpage-box summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; font-family: var(--font-display); font-weight: 500; font-size: var(--text-sm); color: var(--color-ink); }
+nav.onpage[data-side] ul { display: block; overflow: visible; white-space: normal; max-height: 60vh; overflow-y: auto; margin: 0 0 8px; padding: 0; }
+nav.onpage[data-side] li a { display: block; padding: 6px 0 6px 12px; border-left: var(--rule-mid) solid var(--color-rule); }
+nav.onpage[data-side] a[aria-current="true"] { border-bottom: 0; border-left-color: var(--color-ink); color: var(--color-ink); }
+@media (min-width: 72rem) {
+  .page-cols { display: grid; grid-template-columns: minmax(0, 13rem) minmax(0, 1fr); gap: 0 40px; align-items: start; }
+  nav.onpage[data-side] { top: calc(var(--bar-h) + 16px); margin: 24px 0 0; border: 0; background: none; }
+  nav.onpage[data-side] ul { max-height: calc(100vh - var(--bar-h) - 7rem); }
+  .page-main { min-width: 0; }
+}
+@media print { .page-bar, .skip-link, nav.onpage[data-side] { display: none !important; } }
+/* D80: Russian and Kazakh top links in an even grid of two rows with room between them; the chips of the opening screen on one line
+   where there is room (the side column takes the width of its longest chip), balanced lines on phones. */
+@media (min-width: 40rem) { html:is([lang="ru"], [lang="kk"]) header nav { column-gap: 24px; row-gap: 2px; } }
+.hero-chips li { text-wrap: balance; }
+@media (min-width: 48rem) { .hero-chips li { white-space: nowrap; } }
+@media (min-width: 72rem) { .hero-grid { grid-template-columns: minmax(0, 1.6fr) minmax(0, 20rem) minmax(max-content, 1fr); } }
+html:is([lang="ru"], [lang="kk"]) .hr-class { font-size: clamp(0.95rem, 0.5vw + 0.8rem, 1.2rem); overflow-wrap: normal; }

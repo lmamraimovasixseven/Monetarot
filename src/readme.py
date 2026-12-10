@@ -27,7 +27,11 @@ def provenance_values(provenance: dict | None) -> dict[str, str]:
     limitation = (provenance or {}).get("release_lag_limitation", {})
     links_path = ROOT / "config" / "site_links.json"
     links = json.loads(links_path.read_text(encoding="utf-8")) if links_path.is_file() else {}
-    return {"lag_look_ahead_sentence": limitation.get(
+    # D98: https://<owner>.github.io/<repo>/ is the Pages address of https://github.com/<owner>/<repo>; tests compare it with the remote.
+    pages = re.fullmatch(r"https://([^./]+)[.]github[.]io/([^/]+)/", str(links.get("pages_url")))
+    return {"repository_url": f"https://github.com/{pages[1]}/{pages[2]}" if pages else "UNKNOWN",
+            "repository_name": pages[2] if pages else "UNKNOWN",
+            "lag_look_ahead_sentence": limitation.get(
         "look_ahead_sentence", "Look-ahead status: UNKNOWN (run `python run.py facts`)."),
             # Адреса из config/site_links.json; незаписанный адрес — UNKNOWN (TODO_HUMAN.md), не выдумывается.
             "site_pages_url": str(links.get("pages_url") or "UNKNOWN"),

@@ -15,7 +15,7 @@ Only facts that are still `UNKNOWN` or unconfirmed are listed. Do not infer or i
 
 - **Подтвердить решение и потери.** `config/decision_losses.json`: формулировка решения («казначей/портфельный менеджер с тенговыми госбумагами до 4 декабря 2026 решает, удлинять или сокращать дюрацию») и матрица потерь помечены как допущение. Подтвердите или замените, затем `python run.py decision`.
 
-- **Интерактивный сайт (D56): проверить людям.** (1) Глоссарий: восемь определений по одному предложению написаны ассистентом (`src/site_interactive.py`, `GLOSSARY`); подтвердите или поправьте формулировки. (2) Группировка ограничений на Methods and limits на «Caution» и «Note» сделана по словам в заголовках (`CAUTION_WORDS`); проверьте, согласны ли вы с ней. (3) Страница Red-team: карточки по каждому замечанию не построены, потому что ревью ещё не было (`docs/redteam_response.md` с [FILL IN]); после ревью их можно включить (см. `docs/site_interactivity.md`, F5). (4) Бюджет начальной загрузки главной поднят до 41 КБ роста (`config/site_budget.json`); подтвердите, что это приемлемо.
+- **Интерактивный сайт (D56): проверить людям.** (1) Глоссарий: восемь определений по одному предложению написаны ассистентом (`src/site_interactive.py`, `GLOSSARY`); подтвердите или поправьте формулировки. (2) Группировка ограничений на Methods and limits на «Caution» и «Note» сделана по словам в заголовках (`CAUTION_WORDS`); проверьте, согласны ли вы с ней. (3) Страница Red-team: внешняя записка красной команды команде не передавалась, поэтому карточек по замечаниям нет; страница показывает самопроверку с такой пометкой (D95); если записка придёт, карточки можно включить (см. `docs/site_interactivity.md`, F5). (4) Бюджет начальной загрузки главной поднят до 41 КБ роста (`config/site_budget.json`); подтвердите, что это приемлемо.
 - **Дата заседания 4 декабря 2026 (D53, проверено 2026-11-17).** На сайте НБ РК в «2015 – 2026 Decision Making Schedule» (https://nationalbank.kz/en/news/grafik-prinyatiya-resheniy-po-bazovoy-stavke/rubrics/2365, то же на русской странице) последняя строка — «04.12.2026*», сноска «*Base rate announcement date»; совпадает с `config/forecast_rounds.json`. Перед решением проверьте ещё раз, не перенесена ли дата, и после решения запишите дату вступления в силу в `config/nbk_decision_dates.csv` по runbook.
 - **Подтвердить долю экспорта по странам-партнёрам (Россия, Китай, ЕС) из данных Бюро национальной статистики; цифра 80% не подтверждена.** В проекте и на сайте эта доля нигде не используется (D50).
 - **Проверка пропущенных переменных (D50, исследовательская).** Ставка ЕЦБ по депозитам взята из ECB Data Portal (FM.D.U2.EUR.4F.KR.DFR.LEV), получено 2026-11-16; FRED ECBDFR в тот день не открылся (соединение сброшено). Дата публикации: UNKNOWN. Результаты в `model/extensions/ovb_check.json` и `outputs/ovb_check.md`; решите, нужно ли что-то из них в технической записке (только с пометкой exploratory).
@@ -27,7 +27,7 @@ Only facts that are still `UNKNOWN` or unconfirmed are listed. Do not infer or i
 - **Источник для повышения НДС 12%→16% с 2026-01-01.** В `config/intervention_calendar.csv` источник UNKNOWN: впишите ссылку на закон или официальное сообщение и дату публикации. Причина эпизода 2020-03...2020-06 в розничной торговле тоже UNKNOWN.
 
 - **Закоммитить `prereg/` до 2026-12-04.** Заморозка преререгистрации действительна как внешняя отметка только после push на GitHub до решения.
-- **Ответ красной команде.** Заполните `docs/redteam_response.md` после ревью другой команды.
+- **Внешняя записка красной команды.** Нашей команде её не передавали; сайт и `docs/redteam_response.md` так и говорят и показывают самопроверку (D95). Если записка придёт, ответьте на каждый пункт в `docs/redteam_response.md`.
 
 - **Включить GitHub Pages.** GitHub → Settings → Pages → Build and deployment → Source: «GitHub Actions». После следующего push workflow `pages` опубликует `site/`; ссылку на сайт впишите в README.
 - **Подписать `docs/declaration.md`.** Зоны светофора заполнены (D48); открыты только подпись и дата каждой участницы (таблица в конце, [FILL IN]). Корневой `DECLARATION.md` обновится командой `python -m src.root_docs` (или `python run.py update`).
@@ -155,3 +155,112 @@ The sentences below are new on the home page and appear under our names; they ar
 - **2027 forecast rounds:** the NBK release of 23.11.2026 (https://nationalbank.kz/ru/news/press-relizy/20679 and its PDF https://nationalbank.kz/file/download/139734) lists eight announcement dates and says that 4 of them will be based on a forecast round, but not which. The flag is UNKNOWN for each 2027 date in `config/forecast_rounds.json`; fill it in from an NBK source when one names them.
 - **2027 effective dates:** UNKNOWN until the NBK schedule table lists them. The release says only that decisions take effect from the first working day of the following week.
 - **Reality Check error analysis:** `outputs/forecast_scores.md` and `data/processed/forecast_scores.json` keep the placeholder "[FILL IN]" for the written analysis of the 4 December 2026 outcome; a person writes it.
+
+## Native-speaker review needed (D81)
+
+The Russian and Kazakh text of the site was written by an AI assistant (Claude) and was not reviewed by a native speaker. Only two Kazakh terms were seen in a Kazakh-language title of the National Bank of Kazakhstan (nationalbank.kz, checked 2026-12-07): «базалық мөлшерлеме» (base rate) and «төмендету» (cut). (D84: Chinese was removed from the site, so its items are gone from this list.) Please check these phrases first (English source, then the current wording, in `src/site_lang_text.py`):
+
+- **Kazakh**
+  - "Hold" (the class): «Өзгеріссіз»; "a hold" in sentences: «өзгеріссіз қалдыру». Does the NBK say «сақтау» instead?
+  - "Frozen model": «Бекітілген модель» («бекітілген» may read as "approved").
+  - "holdout": «кейінге қалдырылған іріктеме».
+  - "Track record": «Болжамдар тарихы».
+  - "pp" (percentage points): «п.т.».
+  - "What-if on stated assumptions, not a forecast": «мәлімделген жорамалдарға негізделген «егер» сценарийі, болжам емес».
+  - "bootstrap interval": «бутстреп аралығы» (D82: one spelling, was also «бутстрап»).
+  - "Self-review and red-team status": «Өзін-өзі тексеру және сыртқы сынның мәртебесі (red team)» (D95).
+  - "As-of view": «Күнге сай көрініс».
+- **Russian (for a quick read)**
+  - "Hold": «Без изменений», with "(Hold)" at its first use on a page.
+  - "Frozen model": «Модель заморожена» as the label, «замороженная модель» in sentences.
+  - "Last decision: Hold at <rate>%" now reads «Последнее решение: Без изменений, ставка <rate> %». The class name keeps its capital letter because the same word is the label in the ring.
+
+## Native-speaker review needed (D82, the whole site translated)
+
+D82 translated the body of every page but the home page; this text too was written by an AI assistant (Claude) and was not reviewed by a native speaker. The English text stays authoritative. Please check these phrases first (English source, then the current wording, in `src/site_lang_text.py` and `src/site_lang_text_pages.py`):
+
+- **Kazakh**
+  - "omitted-variable check": «өткізіп алынған айнымалыларды тексеру» (D82: one wording, «жіберілген айнымалылар» and «өткізіп алған» were also used).
+  - "look-ahead": «алдын ала қарау» (D82: one wording, «алға қарау» was also used).
+  - "ridge" (penalised regression): «ридж».
+  - "delta method": «дельта-әдіс».
+  - "carry trade": «керри-трейд».
+  - "cutpoint" (ordered logit): «шекті нүкте».
+  - "(FAIL)" of a test: «ӨТПЕДІ».
+  - "BIS": «ХҚБ» (Халықаралық есеп айырысу банкі).
+  - "Merton measure": «Мертон өлшемі»; "Romer and Romer": «Ромер».
+  - "Update Drill" (the name of the course event) is kept in quotes, untranslated.
+  - Titles of English sources and datasets stay in English in quotes (for example “Central bank policy rates”); please check that the sentences around them read naturally.
+- **Russian (for a quick read)**
+  - Data titles and navigation paths of the NBK files are copied in their original Russian wording from docs/facts_to_fill.csv, not translated back from English.
+  - English quotations of sources follow «Цитата:» and stay in English.
+- **Word order (D83, undone by D86):** D83 had put "k" before "N" in Kazakh "k of N" sentences ("k …, барлығы N") to pass an order-sensitive number check; D86 made that check order-independent and restored the natural order ("N шешімнің k"). Please check these sentences: the omitted-variable finding on the corridor and Evidence pages, the holdout sentence on Methods («кейінге қалдырылған іріктеме — N жарамды шешімнің соңғы k»), the look-ahead note («экспорт: N шешімнің k; …») and the argmax line.
+
+## Native-speaker review needed (D85 and D86: the whole home page, one set of terms)
+
+D85 translated the rest of the home page, including the text the page script writes after load, and D86 went over the
+Russian and Kazakh wording once more. All of it was written by an AI assistant (Claude); no native speaker has reviewed it,
+and the English text stays authoritative. English source first, then the translation:
+
+- **Kazakh**
+  - "Threshold p* = …; P(cut) = … → do not extend duration." / "→ extend duration.": «Шек p* = …; P(төмендету) = … → дюрацияны ұзартпау.» / «→ дюрацияны ұзарту.»
+  - "holdout (out of sample)": «кейінге қалдырылған іріктеме (іріктемеден тыс)»; "in-sample fit": «іріктеме ішіндегі бағалау».
+  - "The date slider could not read its data; the chart above shows every decision.": «Күн жүгірткісі деректерін оқи алмады; жоғарыдағы графикте барлық шешімдер көрсетілген.» («жүгірткі» for a slider control is unverified).
+  - "Overlay: filled bars are round 1, outlined bars are round 2.": «Үстіне салу: толтырылған бағандар — 1-раунд, контурлы бағандар — 2-раунд.»
+  - "95% CI" in the tooltips: «95 % СА» (СА = сенімділік аралығы, unverified abbreviation).
+  - "95% delta-method band": «Дельта-әдіс бойынша 95 % диапазон».
+  - "The translation could not be loaded; the page stays in English.": «Аударма жүктелмеді; бет ағылшын тілінде қалады.»
+  - "Increase / hike": «көтеру» and "Hold": «өзгеріссіз» were not seen in an NBK Kazakh text in this session (only «төмендету» and «базалық мөлшерлеме» were); please confirm against an NBK press release.
+  - Percentages are written "53,2 %" with a no-break space, by the owner's instruction (D86); the NBK's Kazakh texts write "15,75%". Please say which the site should use.
+- **Russian (for a quick read)**
+  - "extend duration" is now «увеличить дюрацию» everywhere (D86; «удлинить дюрацию» and «ложное удлинение» were also used).
+  - "95% band / interval" is now «95-процентный диапазон / интервал» everywhere (D86; «95 % диапазон» was also used); "95% CI" stays «95 % ДИ».
+
+## Native-speaker review needed (D90: Usefulness Test and the forecast at a glance)
+
+D90 added two blocks to the home page; their Russian and Kazakh wording was composed by an AI assistant (Claude) from
+existing translations and was not reviewed by a native speaker. English source first, then the translation:
+
+- **Kazakh**
+  - "Record:": «Болжамдар тарихы:» (track record; unverified).
+  - "the forecast logged on … for the NBK decision of … gave a hold a probability of …; the NBK held the rate.": «ҚРҰБ-ның … шешіміне … тіркелген болжам өзгеріссіз қалдыруға … ықтималдық берді; ҚРҰБ мөлшерлемені өзгеріссіз қалдырды.» (and the cut and hike variants with «төмендетуге / төмендетті», «көтеруге / көтерді»).
+  - "Change: … ; you extend duration only if the probability of a cut is above …": the two existing Kazakh sentences joined with a semicolon.
+  - "no logged forecast has been scored yet.": «тіркелген болжамдардың ешқайсысы әлі бағаланған жоқ.»
+- **Russian (for a quick read)**
+  - "Record:": «История прогнозов:»; "gave a hold a probability of …": «давал решению без изменений вероятность …».
+
+## Reality Check post-mortem (D91)
+
+- [ ] Authors must read, understand and edit the post-mortem before submission (marked on honesty and specificity).
+- [ ] `prereg/prereg.md` says that a person writes the error analysis. The section `forecasts.html#reality-check` is a factual summary drafted by an AI assistant (Claude) and says so; the text is in `src/site_build.py` (`reality_check_review`). Since D96 the section "Authors' analysis" under it shows the wording supplied by the owner (`docs/reality_check_analysis.md`), which the owner states was drafted with AI assistance and edited by the authors. Each author should be able to explain it.
+- [ ] Native-speaker review of the D91 block in `src/site_lang_text.py`. Kazakh first: «Қай жерде қателестік:» (Where we were wrong:), «Адал түсіндірме.» (Honest reading.), «Бекітілген болжам.» (Frozen forecast.), «квантильдік шығын» (pinball loss), «рангтік ықтималдық бағасы» (ranked probability score).
+
+## Native-speaker review needed (D92: descriptions of the downloads)
+
+- [ ] The D92 block in `src/site_lang_text.py` (Russian and Kazakh). Kazakh first: «деректердің шекті күні» (cutoff), «алынған күйіндегі бастапқы қатар, түзетілмеген» (source series as supplied, never edited), «қою түс» (dark, in the caption of the contributions chart).
+
+## Final: only people can supply (D94)
+
+- [ ] Only if an external red-team memo is received: an answer to each point in `docs/redteam_response.md`. No memo was provided to the team so far, and the site says so (D95).
+- [x] The error analysis of the Reality Check: supplied by the owner on 2026-12-09 and shown on `forecasts.html#authors-analysis` (D96). The `[FILL IN]` inside `data/processed/forecast_scores.json` and `outputs/forecast_scores.md` stays, by the owner's instruction.
+- [ ] A rehearsal with `docs/update_drill_rehearsal.md`, with the commands timed on the laptop used on the day.
+- [ ] After the team has reviewed and published the branch: open the published site on a phone and measure the load time there.
+
+## Native-speaker review needed (D95: self-review and red-team status)
+
+- [ ] The text of `redteam.html` in Russian and Kazakh (`src/site_lang_text_pages.py`, block D95), written by an AI assistant. Kazakh first: «Өзін-өзі тексеру» (self-review), «қызыл команданың сыртқы жазбасы» (external red-team memo), «сыртқы сынның мәртебесі» (status of the external review), «өзіміз анықтаған әлсіз тұстар» (the weak points we identified ourselves), «әр тармағына осы бетте жауап беріледі» (each point will be answered on this page).
+
+## Native-speaker review needed (D96: authors' analysis)
+
+- [ ] The D96 block in `src/site_lang_text.py` (Russian and Kazakh, AI-written). Kazakh first: «Авторлардың талдауы» (Authors' analysis), «дәл жоғарғы шегінде жатыр» (sits exactly at the upper edge), «келесі сынақ» (the next test).
+
+## Native-speaker review needed (D97: chart titles, short labels, source notes)
+
+- [ ] The D97 block in `src/site_lang_text.py` (Russian and Kazakh, AI-written). Kazakh first: «Мөлшерлемеге қысым индексі төмендетуге бейім, бірақ оның жолағы нөлді қамтиды» (leans towards a cut, but its band includes zero), «Тіркелген болжам бойынша ең ықтимал нәтиже» (the logged forecast makes … the most likely outcome), «асты сызылмаған сандар» (numbers without an underline).
+- [ ] Shortened labels: «+ Ресей мөлшерлемесі», «+ Қытай мөлшерлемесі», «+ ЕОБ мөлшерлемесі»; Russian «+ ставка России», «+ ставка Китая», «+ ставка ЕЦБ».
+
+## After the merge (D98)
+
+- [ ] Check that the runs `tests` and `pages` of the merge commit are green (GitHub, Actions) and open the published site once in each language. The last run of `pages` on `main` before this branch failed in its deploy step.
+- [ ] The forecast workflow no longer runs by itself. Before each NBK decision without a logged forecast, run `python run.py forecast-log`, commit and push the same day; or switch the schedule on again (`docs/auto_forecast.md`).
+- [ ] Decide what happens to `docs/DEFENCE_QA.md` (prepared questions with answers): keep it in the submitted repository or remove it.

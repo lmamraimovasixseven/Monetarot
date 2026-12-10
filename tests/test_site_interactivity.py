@@ -86,6 +86,13 @@ def test_home_page_initial_load_grows_by_at_most_the_budget():
     now = sum((SITE / p).stat().st_size for p in ("index.html", "assets/style.css", "assets/app.js"))
     assert now == REPORT["index_bytes_with_assets"]
     assert now - BUDGET["baseline_index_bytes_with_assets"] <= BUDGET["max_growth_bytes"]
+    # D85: each other language view is the default view plus that language's file, added when the reader picks it.
+    from src import site_lang
+
+    for code in site_lang.OTHER:
+        view = now + (SITE / site_lang.lang_file("index.html", code)).stat().st_size
+        assert view == REPORT["index_bytes_by_language"][code], code
+        assert view <= BUDGET["language_view_limit_bytes"], (code, view)
     try:
         old = subprocess.run(["git", "show", f"{BUDGET['baseline_commit']}:site/build_report.json"], cwd=ROOT,
                              capture_output=True, text=True, encoding="utf-8", check=True).stdout

@@ -26,6 +26,26 @@ A read-only dashboard and replication package for one indicator: the **policy pr
 
 The largest contributions to the latest change come from {{driver_1_factor}} ({{driver_1_contribution}}), {{driver_2_factor}} ({{driver_2_contribution}}) and {{driver_3_factor}} ({{driver_3_contribution}}).
 
+## Team
+
+Linara Mamraimova and Darina Baikazakova. Who did what: [CONTRIBUTIONS.md](CONTRIBUTIONS.md). How AI tools were used: [AI_USE.md](AI_USE.md). Signed declaration: [DECLARATION.md](DECLARATION.md).
+
+## Check it from a clean clone
+
+Anyone, including the instructor, can rebuild everything and run the tests from a clean clone (Python 3.13 and git; no API key; after the installation the network is needed only by the test that installs the requirements into a fresh environment, which `KZ_SKIP_CLEAN_INSTALL=1` skips):
+
+```text
+git clone {{repository_url}}
+cd {{repository_name}}
+python -m pip install -r requirements-dev.txt
+python run.py update     # the one command that rebuilds everything from data/raw/
+python -m pytest -q      # the tests
+```
+
+`update` rewrites generated files, so `git status` lists changes afterwards: the series desk is run again on all stored data and adds its current USD/KZT forecasts to `ledger/forecast_ledger.csv`, the artifact and the evidence ledger. The policy pressure score and the home page stay the same; `git checkout .` restores the committed files.
+
+Acceptance checks for a clean clone: [tests/acceptance.md](tests/acceptance.md) (`python run.py acceptance --clone`). Status of each criterion of the brief: [docs/final_criteria_check.md](docs/final_criteria_check.md). The workflow that logs the next forecast runs only when a person starts it; how to switch the daily run on again: [docs/auto_forecast.md](docs/auto_forecast.md).
+
 ## Install
 ### Quick start (one command, no virtual environment)
 
@@ -82,10 +102,10 @@ Run these commands from the repository root (the folder that contains run.py), n
 
 ## Web addresses
 
-- Static site (Decision Desk, GitHub Pages, built by `python run.py site` into `site/`): {{site_pages_url}}
+- Static site (Decision Desk, GitHub Pages, built by `python run.py site` into `site/`): {{site_pages_url}} (derived from the git remote {{repository_url}}: GitHub Pages serves `<owner>/<repo>` at `https://<owner>.github.io/<repo>/`; published from `main` by `.github/workflows/pages.yml`)
 - Interactive version (Render, the Streamlit app `src/app.py`): {{site_render_url}}
 
-Both read the same `model/artifact.json`; `docs/site_parity.md` maps every element of the interactive version to its place on the static site. The static site is entirely in English: Russian text stored in the artifact and in the generated documents is translated while the site is built (`src/site_i18n.py`, `docs/site_i18n.md`), and the build stops if any Cyrillic text would reach a page.
+Both read the same `model/artifact.json`; `docs/site_parity.md` maps every element of the interactive version to its place on the static site. The static site is written in English, with a switch to Russian and Kazakh (`docs/site_lang.md`); both translations were written by an AI assistant and have not been reviewed by a native speaker, so the English text is authoritative. Russian text stored in the artifact and in the generated documents is translated into English while the site is built (`src/site_i18n.py`, `docs/site_i18n.md`), and the build stops if any Cyrillic text would reach the English text of a page.
 
 ## Run the site
 
@@ -145,11 +165,17 @@ src/app.py                read-only Streamlit dashboard
 data/raw/                 supplied source files (never edited)
 data/processed/           cleaned panels used by the model and the app
 model/artifact.json       fitted parameters, covariance, diagnostics, tolerances
+ledger/                   evidence ledger (source of each number) and series forecasts
+prereg/                   frozen preregistration of the Reality Check and its hashes
+src/site_build.py         artifact + ledger -> site/
+site/                     static site served by GitHub Pages (generated)
 outputs/                  generated tables, figures and annexes; outputs/legacy/ holds superseded work
 config/                   decision dates, upcoming meeting calendar, assumed release lag
 docs/                     fact forms, templates, indicator card, model specification, deviations, AI-use and contribution records
 scripts/                  clean-install and secret-scan checks
-tests/                    pytest suite, including tests/test_acceptance.py
+tests/                    pytest suite; tests/acceptance.md lists the acceptance checks for a clean clone
+.github/workflows/        tests on every push, GitHub Pages from main, the next forecast (started by hand)
+AI_USE.md, CONTRIBUTIONS.md, DECLARATION.md   root documents, generated from docs/ by `python run.py root-docs`
 ```
 
 ## Limitations

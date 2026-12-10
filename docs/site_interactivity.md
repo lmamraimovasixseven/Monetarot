@@ -10,7 +10,7 @@ Two features of the static site in `site/`. Both use plain JavaScript and SVG, l
 | Styles | `src/site_assets/style.css` | The section "Clickable numbers and the source window (D54)" and "Date slider under the track-record chart (D54)". The colours are the existing palette variables. |
 | Source index | `src/site_build.py`: `Ledger.page_used`, `write_source_index`, `source_index_name`, `build` | For each page, the ledger ids that the page uses are written to `site/data/sources-<page>.json`. Each file has `fields`, a table of `strings` (each repeated text stored once) and `ids` (id → indexes into `strings`, in the order of `fields`). `build` also adds `assets/app.js` to every page that has a `data-ledger` number. |
 | Slider markup | `src/site_dashboard.py`: `svg_track_record`, `track_slider` | `svg_track_record` adds a hidden cursor line to the chart. `track_slider` writes the hidden slider block and a JSON block (`id="track-json"`) with the dates, scores, actual decisions, the holdout start, and the probabilities and 95% band stored for the latest decision. |
-| Budget | `config/site_budget.json` | The home-page size before D54 and the allowed growth (15 KB). |
+| Budget | `config/site_budget.json` | The home-page size before D54 and the allowed growth (15 KB), for the English view; `language_view_limit_bytes` for each language view, the page plus its language file (D85). |
 | Tests | `tests/test_site_interactivity.py` | Index coverage, values equal to the ledger, no external resources, no Cyrillic, size budget, slider logic (JS), and a browser test (Playwright, skipped without a local Chrome). |
 
 ## How it works
@@ -49,7 +49,7 @@ Everything below is built by `python run.py site` from `src/`; never edit `site/
 | F1/F4. Read-more cards and grouped limitation cards | `site_interactive.cardify` / `read_card`: the head is the paragraph's first sentence, or the lead-in before a colon. `limit_cards` groups the model-card limits into "Caution" and "Note" by the words in `CAUTION_WORDS`. | "F1, F4. Read-more cards" | Minimum length: `min_chars`. Grouping: `CAUTION_WORDS`. |
 | F2. Pipeline diagram | `site_interactive.pipeline`; the stage texts and ledger ids are in `site_build.methods_page` (`stages`) | "F2. Pipeline" | Edit `stages`; use existing sentences and `L.num(...)` for numbers. |
 | F3. Timeline | `site_build.forecast_timeline()` reads the dates from `docs/forecast_log.csv` and `prereg/freeze.json` | none | Add an event there; dates must come from files in the repository. |
-| F5. Red-team cards | not built yet: the review has not taken place (`docs/redteam_response.md` still has [FILL IN]) | none | When the review is filled in, render one `read_card` per challenge in `redteam_page`. |
+| F5. Red-team cards | not built: no external red-team memo was provided to the team; since D95 the page shows the project's own limits as a labelled self-review | none | If a memo is received, render one `read_card` per point in `redteam_page`. |
 | F6. Glossary tooltips | `site_interactive.GLOSSARY` (one sentence per term) and `glossarize`: the first use on each page, outside headings, links, code, tables and charts | "F6. Glossary tips" keeps a tip on screen; Esc closes it | Add or edit a term in `GLOSSARY`. |
 | F7. "On this page" | `site_interactive.onpage_nav`: pages with at least three h2 headings | "F7. On this page" highlights the section in view | Headings come from the page; give a new h2 an `id`, or put it in a `<section id>`. |
 

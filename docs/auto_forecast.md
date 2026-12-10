@@ -46,7 +46,7 @@ with the current year's table as plain HTML (columns «Дата установл
 - the effective month is the month after the last base-rate month. A gap would need a value for a month without a
   decision, which the fetcher never fills.
 
-**The scheduled workflow does not use `--fetch`.** A new decision in the data requires the model step of the runbook
+**The workflow does not use `--fetch`.** A new decision in the data requires the model step of the runbook
 (`python run.py model`), which the automation must not run. The owner runs `--fetch` locally and then follows the runbook
 from step 2.
 
@@ -60,7 +60,16 @@ step 3).
 
 ## The workflow (`.github/workflows/next-forecast.yml`)
 
-**When it runs:** daily at 03:00 UTC (08:00 in Astana) and on manual dispatch.
+**When it runs:** only when a person starts it (GitHub, Actions, next-forecast, "Run workflow"). Until D98 it also ran
+daily at 03:00 UTC (08:00 in Astana); the schedule is switched off so that the repository does not change by itself after
+submission.
+
+**To re-enable the daily run:** in `.github/workflows/next-forecast.yml` remove the "# " in front of `schedule:` and the
+`- cron:` line, and merge the change to `main`. GitHub reads schedules from the default branch only, so switching it off
+also takes effect only once the change is on `main`.
+
+**While it is off:** before each NBK decision a person runs `python run.py forecast-log` (or starts the workflow) and
+commits and pushes the log the same day (`AGENTS.md` rule 13).
 
 **Permissions:** `contents: write` and `issues: write` only. It runs in a concurrency group and uses no secrets.
 

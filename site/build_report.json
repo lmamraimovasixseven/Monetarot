@@ -1801,6 +1801,7 @@
   "lookahead:exports",
   "lookahead:imports",
   "n:dm_squared_error_p",
+  "n:n_estimation",
   "n:n_holdout",
   "n:n_usable",
   "n:rmse_ratio",
@@ -2221,8 +2222,16 @@
   "reality_check:benchmark_always_hold",
   "reality_check:expected_rate",
   "reality_check:interval_80/0",
-  "reality_check:interval_80/1"
+  "reality_check:interval_80/1",
+  "reality_check:linked_forecast_log_row/expected_score",
+  "reality_check:probabilities/Decrease",
+  "reality_check:probabilities/Hold",
+  "reality_check:probabilities/Increase"
  ],
  "untranslated": [],
- "index_bytes_with_assets": 247074
+ "index_bytes_with_assets": 242126,
+ "index_bytes_by_language": {
+  "ru": 289220,
+  "kk": 289458
+ }
 }

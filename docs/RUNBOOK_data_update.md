@@ -14,7 +14,7 @@ append-only: add lines at the end, never change or delete an existing line
 
 ### What is automatic and what stays manual (D69)
 
-**Automatic.** `python run.py auto` (and the daily workflow `.github/workflows/next-forecast.yml`) does three things:
+**Automatic.** `python run.py auto` (and the workflow `.github/workflows/next-forecast.yml`, started by hand since D98) does three things:
 - it logs the forecast for the next verified round once, from 14 days before it;
 - it scores the logged forecasts and rebuilds the dashboard block, the model card, the ledger and the site;
 - it reports "outcome needed" for every announced decision that is not yet in `config/nbk_decision_dates.csv`, and the
@@ -84,12 +84,12 @@ python run.py forecast-score   # scores logged forecasts whose decision is now i
 ```
 
 **Untranslated wording (D70).** A data update can change a generated sentence on the site, for example a chart title.
-The new wording then stays English in the Russian, Kazakh and Chinese views:
+The new wording then stays English in the Russian and Kazakh views:
 - `python run.py site` prints it as `WARN untranslated (page, <tag>): pattern`, and `site/build_report.json` lists it under
   `untranslated`;
 - the tests give an `UntranslatedWarning` with the same list.
 
-Add each listed pattern with its three translations to `src/site_lang_text.py` (`docs/site_lang.md`). Mark AI
+Add each listed pattern with its Russian and Kazakh translations to `src/site_lang_text.py` (`docs/site_lang.md`). Mark AI
 translations as unreviewed in `docs/ai_use.md`. Then run `python run.py site` again until no WARN line is left. Pull
 requests fail on the list (`STRICT_I18N=1` in `.github/workflows/tests.yml`); to check locally, run
 `STRICT_I18N=1 python -m pytest -q tests/test_site_lang.py`.

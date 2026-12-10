@@ -139,6 +139,11 @@ def prepare(clone: bool) -> Path:
     work = Path(tempfile.mkdtemp(prefix="monetarot-acceptance-")) / "repo"
     if clone:
         subprocess.run(["git", "clone", "--quiet", str(ROOT), str(work)], check=True)
+        # D94: a clone of a local folder has that folder as origin; give it the address a clone from GitHub has
+        # (tests/test_docs.py checks it). Only the config of the temporary copy changes; nothing is fetched.
+        origin = subprocess.run(["git", "remote", "get-url", "origin"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+        if origin:
+            subprocess.run(["git", "remote", "set-url", "origin", origin], cwd=work, check=True)
     else:
         shutil.copytree(ROOT, work, ignore=IGNORE)
     return work

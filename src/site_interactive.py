@@ -149,20 +149,53 @@ def cardify(body: str, min_chars: int = 160) -> str:
 
 # ----------------------------------------------------------------------------- on-this-page navigation (F7)
 
-def onpage_nav(body: str) -> str:
-    """A sticky "On this page" list of the page's h2 headings; links use the h2 id, else the enclosing section id."""
-    targets = []
-    for match in re.finditer(r'(<section id="([^"]+)">\s*)?<h2(?: id="([^"]+)")?[^>]*>(.*?)</h2>', body, flags=re.S):
-        target = match.group(3) or match.group(2)
+def _slug(label: str, taken: set[str]) -> str:
+    base = "sec-" + (re.sub(r"[^a-z0-9]+", "-", label.lower()).strip("-") or "part")
+    slug, n = base, 2
+    while slug in taken:
+        slug, n = f"{base}-{n}", n + 1
+    taken.add(slug)
+    return slug
+
+
+def onpage_nav(body: str, side: bool = False, english: bool = False) -> str:
+    """A sticky "On this page" list of the page's h2 headings; links use the h2 id, else the enclosing section id.
+
+    D79, `side` (every page but the home page): where fewer than three h2 headings can be listed, the h3 headings are listed
+    with them; a heading without an id gets one made from its words; the list is a sidebar on wide screens and a folded
+    "On this page" menu on narrow ones (the script folds it; without the script it stays open), the Top button's page bar
+    sits above it, and the page body after the h1 goes into a two-column wrapper. `english`: the page stays English apart
+    from its header (site_lang.BANNER_PAGES), so the list keeps the English headings it points to (class onpage-en)."""
+    def label_of(inner: str) -> str:
         # D60: a story headline carries its short step title in span.step-tag; the list shows that title, not the sentence.
-        tag = re.search(r'<span class="step-tag">(.*?)</span>', match.group(4), flags=re.S)
-        label = re.sub(r"<[^>]+>", "", tag.group(1)).strip().rstrip(".") if tag else re.sub(r"<[^>]+>", "", match.group(4)).strip()
-        if target and label:
-            targets.append((target, label))
+        tag = re.search(r'<span class="step-tag">(.*?)</span>', inner, flags=re.S)
+        plain = re.sub(r'<span class="gloss-tip"[^>]*>.*?</span>', "", tag.group(1) if tag else inner, flags=re.S)
+        return re.sub(r"<[^>]+>", "", plain).strip().rstrip(".") if tag else re.sub(r"<[^>]+>", "", plain).strip()
+
+    heading = r'(<section id="([^"]+)">\s*)?<(h2)(?: id="([^"]+)")?([^>]*)>(.*?)</h2>'
+    found = [(m.group(4) or m.group(2), label_of(m.group(6))) for m in re.finditer(heading, body, flags=re.S)]
+    if side and len([t for t, label in found if t and label]) < 3:
+        taken = set(re.findall(r' id="([^"]+)"', body))
+
+        def give_id(m: re.Match) -> str:
+            if m.group(2) or not label_of(m.group(4)):
+                return m.group(0)
+            return f'<{m.group(1)} id="{_slug(label_of(m.group(4)), taken)}"{m.group(3)}>{m.group(4)}</{m.group(1)}>'
+        body = re.sub(r'<(h[23])(?: id="([^"]+)")?([^>]*)>(.*?)</\1>', give_id, body, flags=re.S)
+        heading = r'(<section id="([^"]+)">\s*)?<(h[23])(?: id="([^"]+)")?([^>]*)>(.*?)</h[23]>'
+        found = [(m.group(4) or m.group(2), label_of(m.group(6))) for m in re.finditer(heading, body, flags=re.S)]
+    targets = [(t, label) for t, label in found if t and label]
     if len(targets) < 3:
         return body
     links = "".join(f'<li><a href="#{esc(t)}">{esc(label)}</a></li>' for t, label in targets)
-    nav = f'<nav class="onpage" aria-label="On this page"><p class="onpage-title">On this page</p><ul>{links}</ul></nav>'
+    if side:
+        nav = (f'<nav class="onpage" data-side aria-label="On this page"><details class="onpage-box" open>'
+               f'<summary class="onpage-title">On this page</summary><ul{' class="onpage-en"' if english else ''}>{links}</ul></details></nav>')
+        match = re.search(r"</h1>", body)
+        cut = match.end() if match else 0
+        return body[:cut] + f'<div class="page-cols">{nav}<div class="page-main">' + body[cut:] + "</div></div>"
+    nav = (f'<nav class="onpage" aria-label="On this page"><p class="onpage-title">On this page</p><ul>{links}</ul>'
+           '<button type="button" class="to-top" hidden>Top</button></nav>')
     if "<!-- onpage -->" in body:  # D57: the home page places the list after its answer panels and research links
         return body.replace("<!-- onpage -->", nav, 1)
     match = re.search(r"</h1>", body)
@@ -334,7 +367,7 @@ def recall_chart(L, forecasters: list[tuple[str, str]], classes: list[str]) -> s
            for k, _ in forecasters[1:] if f"{base}/{k}/classes/{c}/recall" in L.values):
         title = f"By argmax the frozen model picks {correct} of the {total} cuts and hikes"
     return bar_chart(title, "Bars: recall per class (share of the decisions of each class whose highest-probability forecast is that class) "
-                     "for the frozen model, class frequencies and Always Hold.", rows, chart_id="recall-chart", left=230)
+                     "for the frozen model, class frequencies and Always Hold.", rows, chart_id="recall-chart", left=244)
 
 
 # ----------------------------------------------------------------------------- D corridor band over time

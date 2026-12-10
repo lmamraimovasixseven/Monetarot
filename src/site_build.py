@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import Any
 
 from src import site_dashboard as sd
+from src import site_hero
 from src import site_interactive as si
 from src import site_lab
 from src import site_lang as sl
@@ -39,8 +40,12 @@ PALETTE = sd.PALETTE  # D57: defined once in src/site_dashboard.py
 PAGES = [("index.html", "Home"), ("forecasts.html", "Forecast log"), ("corridor.html", "Russia, China, ECB"),
          ("evidence.html", "Evidence"), ("methods.html", "Methods and limits"), ("run.html", "Run it yourself"),
          ("sources.html", "Sources"), ("team.html", "Team"), ("data.html", "Data"), ("patterns.html", "Patterns"),
-         ("redteam.html", "Red-team response"), ("asof.html", "As-of view")]
+         ("redteam.html", "Self-review and red-team status"), ("asof.html", "As-of view")]
 EXTRA_CSS = {"corridor.html": "assets/partners.css"}  # D59: loaded only where it is used, outside the home-page budget
+# D88: the authors' line on every page, the same in every language (Latin names, never translated): selectable text in
+# the footer, and a decorative copy (aria-hidden) fixed in the bottom-left corner. The same text is in the @page rule
+# of style.css, for the foot of every printed page.
+AUTHORS = "Linara Mamraimova · Darina Baikazakova"
 DESCRIPTIONS = {
     "index.html": "Should a bond manager extend duration before the next National Bank of Kazakhstan rate decision? Forecast, evidence and risks.",
     "evidence.html": "Holdout comparison, falsification, diagnostics, robustness, stress tests and history of the NBK decision model.",
@@ -52,7 +57,7 @@ DESCRIPTIONS = {
     "patterns.html": "Seasonality tests, STL window choice and flagged outliers.",
     "corridor.html": "Russia, China and ECB rates next to the NBK base rate, the carry-trade corridor, and what adding them to the model showed.",
     "forecasts.html": "Append-only log of forecasts made before NBK decisions.",
-    "redteam.html": "Response to the red-team review.",
+    "redteam.html": "Our own self-review and the status of the external red-team review.",
     "asof.html": "What the data looked like at past decision dates.",
 }
 FROZEN = "The model is frozen; the forecast is refreshed when new data arrive."  # D68: home page and forecast log
@@ -103,6 +108,43 @@ def esc(text: Any) -> str:
     return html.escape(str(text))
 
 
+def way_back(title: str, current: str) -> str:
+    """D79: on every page but the home page, a sticky bar under the header: the way back to the card hub of the home page
+    as a breadcrumb (Overview, then this page) and a Top button that the script shows after about one screen of scrolling."""
+    if current == "index.html":
+        return ""
+    return ('<div class="page-bar"><nav class="crumbs" aria-label="Breadcrumb"><ol><li><a class="back-link" href="index.html#hub">Overview</a></li>'
+            f'<li><span aria-current="page">{esc(title)}</span></li></ol></nav>'
+            '<button type="button" class="to-top" hidden>Top</button></div>\n')
+
+
+# D97: where the numbers without a ledger row come from. The ledger cannot grow without a change of the artifact, which
+# stores its row count and hash, so each page names the files instead.
+PAGE_SOURCES = {
+    "index.html": ["model/artifact.json", "docs/forecast_log.csv", "data/processed/forecast_scores.json",
+                   "data/processed/nbk_decisions_clean.csv", "config/forecast_rounds.json"],
+    "evidence.html": ["model/artifact.json", "model/extensions/ovb_check.json", "model/extensions/class_metrics.json"],
+    "corridor.html": ["data/raw/external/", "data/raw/base_rate_history.csv", "model/artifact.json",
+                      "model/extensions/partner_context.json", "model/extensions/ovb_check.json", "config/external_sources.json"],
+    "forecasts.html": ["docs/forecast_log.csv", "data/processed/forecast_scores.json", "ledger/forecast_ledger.csv"],
+    "methods.html": ["model/artifact.json", "outputs/numbers_for_note.json", "model/version_comparison.json",
+                     "outputs/legacy/mvp_backtest_results.json", "config/nbk_statement_drivers.json", "docs/decision_memo.md",
+                     "docs/facts_to_fill.csv"],
+    "redteam.html": ["model/artifact.json", "outputs/numbers_for_note.json", "model/version_comparison.json",
+                     "outputs/legacy/mvp_backtest_results.json"],
+    "patterns.html": ["model/artifact.json", "docs/DECISIONS.md"],
+    "sources.html": ["docs/facts_to_fill.csv", "config/external_sources.json", "docs/DATA.md"],
+    "data.html": ["docs/facts_to_fill.csv", "model/artifact.json"],
+    "team.html": ["docs/contributions.md"],
+}
+
+
+def sources_note(current: str) -> str:
+    files = PAGE_SOURCES.get(current)
+    return (f'<p id="page-sources">Numbers without an underline on this page come from <code>{esc(", ".join(files))}</code>.</p>'
+            if files else "")
+
+
 def page(title: str, body: str, current: str) -> str:
     nav = " ".join(f'<a href="{href}"{" aria-current=\"page\"" if href == current else ""}>{esc(label)}</a>'
                    for href, label in PAGES)
@@ -110,10 +152,11 @@ def page(title: str, body: str, current: str) -> str:
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)} · Monetarot</title><meta name="description" content="{esc(DESCRIPTIONS[current])}">
 <link rel="icon" href="data:,"><link rel="stylesheet" href="assets/style.css">{f'<link rel="stylesheet" href="{EXTRA_CSS[current]}">' if current in EXTRA_CSS else ""}</head>
-<body><header><p class="brand"><span class="brand-name">Monetarot</span> <span class="brand-desc">NBK rate decisions</span> <span class="hdr-tools">{sm.MOTION_TOGGLE}</span></p><nav aria-label="Site sections">{nav}</nav></header>
-<main id="main">{body}</main>
-<footer><p>Generated by <code>python run.py site</code> from <code>model/artifact.json</code>. Every number has a row in the
-<a href="data/evidence_ledger.csv">evidence ledger</a>.</p></footer></body></html>
+<body><header><a class="skip-link" href="#main">Skip to content</a><p class="brand"><span class="brand-name">Monetarot</span> <span class="brand-desc">NBK rate decisions</span> <span class="hdr-tools">{sm.MOTION_TOGGLE}</span></p><nav aria-label="Site sections">{nav}</nav></header>
+{way_back(title, current)}<main id="main">{body}</main>
+<footer><p>Generated by <code>python run.py site</code> from <code>model/artifact.json</code>. An underlined number opens its row in the
+<a href="data/evidence_ledger.csv">evidence ledger</a>.</p>{sources_note(current)}<p class="credit" translate="no">© {esc(AUTHORS)}</p></footer>
+<div class="wm" aria-hidden="true" translate="no">{esc(AUTHORS)}</div></body></html>
 """
 
 
@@ -374,6 +417,76 @@ def research_links() -> str:
     return f'<div class="research" role="group" aria-label="Research sections"><ul>{items}</ul></div>'
 
 
+CLASS_PAST = {"Increase": "raised the rate", "Hold": "held the rate", "Decrease": "cut the rate"}
+SCORES_PATH = ROOT / "data" / "processed" / "forecast_scores.json"
+LOG_PATH = ROOT / "docs" / "forecast_log.csv"
+
+
+def scored_record() -> dict | None:
+    """D90: the latest scored forecast (data/processed/forecast_scores.json) and its row in docs/forecast_log.csv, whose
+    numbers are ledger rows (forecast_log:<row>:<column>); None while no logged forecast has been scored."""
+    if not SCORES_PATH.is_file() or not LOG_PATH.is_file():
+        return None
+    scored = json.loads(SCORES_PATH.read_text(encoding="utf-8")).get("scored") or []
+    if not scored:
+        return None
+    last = scored[-1]
+    with LOG_PATH.open(encoding="utf-8", newline="") as handle:
+        rows = list(csv.DictReader(handle))
+    index = next(i for i, row in enumerate(rows) if row["target_decision_date"] == last["target_decision_date"]
+                 and row["logged_at_utc"] == last["logged_at_utc"])
+    return {"row": index, "target": last["target_decision_date"], "logged": last["logged_at_utc"][:10],
+            "actual": last["actual"], "predicted": last["predicted_class"], "hit": bool(last["hit"]),
+            "rps_model": float(last["rps_model"]), "rps_always_hold": float(last["rps_always_hold"])}
+
+
+def forecast_glance(L: Ledger) -> str:
+    """D90: beat 4 at a glance, visible in the story view: the forecast with its 95% intervals (fixed order cut, hold,
+    hike) and the record of the latest scored forecast. The benchmark is the verdict box that follows. Ledger numbers
+    only; the dates come from the data files."""
+    def share(c: str) -> str:
+        return L.num(f"dashboard:probabilities/{c}", 1, pct=True)
+
+    def interval(c: str) -> str:
+        return f"{L.num(f'dashboard:intervals/{c}/0', 1, pct=True)}–{L.num(f'dashboard:intervals/{c}/1', 1, pct=True)}"
+
+    forecast = (f"<li><strong>Forecast:</strong> cut {share('Decrease')} (95% interval {interval('Decrease')}), "
+                f"hold {share('Hold')} ({interval('Hold')}), hike {share('Increase')} ({interval('Increase')}).</li>")
+    record = scored_record()
+    if record is None:
+        past = "<li><strong>Record:</strong> no logged forecast has been scored yet.</li>"
+    else:
+        actual, row = record["actual"], record["row"]
+        past = (f"<li data-historical><strong>Record:</strong> the forecast logged on {esc(plain_date(record['logged']))} for the NBK decision of "
+                f"{esc(plain_date(record['target']))} gave {EN_CLASS[actual]} a probability of "
+                f"{L.num(f'forecast_log:{row}:p_{actual.lower()}', 1, pct=True)}; "
+                f"the NBK {CLASS_PAST[actual]}. <a href=\"forecasts.html#reality-check\">Reality Check</a></li>")
+    return f'<ul class="glance" id="forecast-glance">{forecast}{past}</ul>'
+
+
+def past_miss(L: Ledger) -> str:
+    """D91: beat 6 names the latest scored forecast where Always Hold scored lower than the model, or the latest scored
+    forecast otherwise, and how a failure would be noticed early. A data-historical element: the decided target's date
+    may appear only there. Ledger numbers only; the comparison is in words (D89)."""
+    record = scored_record()
+    if record is None:
+        return ""
+    with LOG_PATH.open(encoding="utf-8", newline="") as handle:
+        entry = list(csv.DictReader(handle))[record["row"]]
+    probs = {c: float(entry[f"p_{c.lower()}"]) for c in FORECAST_CLASSES}
+    actual = record["actual"]
+    other = max((c for c in probs if c != actual), key=lambda c: probs[c])
+    share = L.num(f"forecast_log:{record['row']}:p_{other.lower()}", 1, pct=True)
+    if record["rps_model"] > record["rps_always_hold"]:
+        head, verdict = "Where we were wrong:", "on that round Always Hold had a lower ranked probability score than the model (lower is better)"
+    else:
+        head, verdict = "Last scored forecast:", "on that round the ranked probability score of the model was no higher than that of Always Hold (lower is better)"
+    return (f'<p class="box info" id="past-miss" data-historical><strong>{head}</strong> the forecast for the NBK decision '
+            f"of {esc(plain_date(record['target']))} put {share} on {EN_CLASS[other]}; the NBK {CLASS_PAST[actual]}, and "
+            f"{verdict}. How we would notice early: each forecast is logged before the decision and scored once the "
+            'outcome is in the data. <a href="forecasts.html#reality-check">Reality Check</a></p>')
+
+
 def index_page(L: Ledger, artifact: dict) -> str:
     decision, rc, d = artifact["decision"], artifact["reality_check"], artifact["dashboard"]
     links = site_links()
@@ -496,8 +609,16 @@ def index_page(L: Ledger, artifact: dict) -> str:
     boxes = sd.boxes(L, d)
     cut = boxes.index("</div>", boxes.index('id="verdict-box"')) + len("</div>")
     verdict_box, after_verdict = boxes[:cut], boxes[cut:]
+    # D71: the opening screen; the next decision from the calendars, its logged forecast and the stored model's factors.
+    opening = site_hero.hero(L, target=next_round, target_text=plain_date(next_round), index=entry[0] if entry else None,
+                             features=d["model"]["features"], forecast_href="#step-4", how_href="#hub",
+                             text=site_hero.hero_text(), cue=site_hero.scroll_cue())
+    # D78: the card hub; each card links to the detailed step or page (it replaced the D75 story sections).
+    storyline = site_hero.hub(L, index=entry[0] if entry else None, features=d["model"]["features"], separates=separates)
     return si.cardify(f"""
 <script>{VIEW_SCRIPT}</script>
+{opening}
+{storyline}
 <section class="lead" id="top">
 <h1>{esc(question)}</h1>
 {VIEW_SWITCH}
@@ -509,22 +630,25 @@ def index_page(L: Ledger, artifact: dict) -> str:
 <section class="lead-notes" id="overview"><p class="summary">{esc(d['intro'])} The forecast is turned into a duration decision with an explicit loss function, and the holdout comparison with Always Hold is shown as prominently as the forecast.</p>
 <p class="links">This page is static and fast; there is also an {render_link}. Detailed tables are on the <a href="evidence.html">Evidence</a> page.</p>
 {sd.context_strip(d)}</section>
-<section id="step-1">{step_head(1, head1)}{say[0]}<p>{esc(tr(decision['decision']))}</p>
+<section id="step-1">{step_head(1, head1)}{say[0]}
+<div class="usefulness" id="usefulness-test"><h3>Usefulness Test</h3>
 <ul id="usefulness">
-<li><strong>Cost of error:</strong> lengthening duration when no cut follows costs {L.num('decision:binary_losses/lengthen_but_no_cut', 1)} unit; not lengthening before a cut costs {L.num('decision:binary_losses/not_lengthen_but_cut', 1)} unit (relative units, not tenge; <code>config/decision_losses.json</code>). Equal losses is an assumption: the values are not confirmed by a person yet.</li>
+<li><strong>Decision:</strong> {esc(tr(decision['decision']))}</li>
 <li><strong>Without this note:</strong> the holder looks at the current rate and the NBK's statements and by default assumes that the rate will not change (Always Hold), which is our benchmark. This is our assumption.</li>
+<li><strong>Change:</strong> the model gives the probabilities of a cut, a hold and a hike and turns them into a duration action through an explicit loss function; you extend duration only if the probability of a cut is above {L.num('decision:binary_threshold_p_cut', 1, pct=True)}.</li>
+<li><strong>Cost of error:</strong> lengthening duration when no cut follows costs {L.num('decision:binary_losses/lengthen_but_no_cut', 1)} unit; not lengthening before a cut costs {L.num('decision:binary_losses/not_lengthen_but_cut', 1)} unit (relative units, not tenge; <code>config/decision_losses.json</code>). Equal losses is an assumption: the values are not confirmed by a person yet.</li>
 <li><strong>Who benefits:</strong> holders of tenge government bonds (bank treasuries, portfolio managers), who see the probability and the threshold at which to act. Who can lose: a holder who lengthens duration and no cut follows, or who does not lengthen before a cut.</li>
-</ul>{connector(1)}</section>
+</ul></div>{connector(1)}</section>
 <section id="step-2">{step_head(2, head2)}{say[1]}<div class="detail"><p>{obvious}</p><p>{complication}</p>
 <p>Action threshold p* = {L.num('decision:binary_threshold_p_cut', 3)} <strong>with equal losses</strong>; probability of a cut {L.num('decision:p_cut', 1, pct=True)}.</p></div>{loss_slider}{details_toggle("step-2")}{connector(2)}</section>
 <section id="step-3">{step_head(3, head3)}{say[2]}{sd.svg_track_record(L, d, PALETTE)}<div class="detail">{sd.drivers(L, d, PALETTE)}{chart_rps}
 <p><a href="evidence.html">Holdout, falsification, diagnostics, robustness, stress tests, history</a></p></div>{details_toggle("step-3")}{connector(3)}</section>
-<section id="step-4">{step_head(4, head4)}{say[3]}<div class="detail">{sd.headline(L, d)}<div class="chart-tools" id="round-layout" role="group" aria-label="Layout of the two rounds" hidden><button type="button" class="pill" data-layout="side" aria-pressed="true">Side by side</button><button type="button" class="pill" data-layout="overlay" aria-pressed="false">Overlay</button></div>{sd.round_cards(L, d)}</div>{verdict_box}<div class="detail">{after_verdict}
+<section id="step-4">{step_head(4, head4)}{say[3]}{forecast_glance(L)}<div class="detail">{sd.headline(L, d)}<div class="chart-tools" id="round-layout" role="group" aria-label="Layout of the two rounds" hidden><button type="button" class="pill" data-layout="side" aria-pressed="true">Side by side</button><button type="button" class="pill" data-layout="overlay" aria-pressed="false">Overlay</button></div>{sd.round_cards(L, d)}</div>{verdict_box}<div class="detail">{after_verdict}
 <p>Expected rate after the decision of {esc(target.group(0) if target else 'the next meeting')}: {L.num('reality_check:expected_rate', 2)}%, 80% range
 {L.num('reality_check:interval_80/0', 2)}–{L.num('reality_check:interval_80/1', 2)}%; Always Hold benchmark: {L.num('reality_check:benchmark_always_hold', 2)}%.</p>
 <h3>Timeline</h3>{si.timeline(forecast_timeline())}</div>{details_toggle("step-4")}{connector(4)}</section>
 <section id="step-5">{step_head(5, head5)}{say[4]}<p>How the pressure changes if you move one factor and keep the others at their latest values.</p>{sd.scenario(L, d)}{dial_row}{lab}{connector(5)}</section>
-<section id="step-6">{step_head(6, head6)}{say[5]}
+<section id="step-6">{step_head(6, head6)}{say[5]}{past_miss(L)}
 <div class="box warn" id="freshness" hidden></div>{anomaly}
 <div class="detail"><div class="box info" id="staleness">Data as of the NBK decision of {esc(d['latest_decision'])} (factor data month {esc(d['data_month'])}). The probabilities are not recomputed for later meetings. {FROZEN}</div></div>
 <div class="box warn" id="look-ahead">{look_ahead_box(L, d["model"], d["look_ahead_sentence"])}</div>
@@ -837,7 +961,7 @@ def methods_page(L: Ledger, artifact: dict) -> str:
          f"from docs/facts_to_fill.csv via <code>python run.py facts</code>; usable decisions: {L.num('n:n_usable')}."),
         ("model", "Model", f"Ordered logit on {len(d['model']['features'])} factors, frozen specification; holdout = the last "
          f"{L.num('n:n_holdout')} of {L.num('n:n_usable')} usable decisions."),
-        ("ledger", "Evidence ledger", "Every number has a row in the <a href=\"data/evidence_ledger.csv\">evidence ledger</a>, for example the "
+        ("ledger", "Evidence ledger", "An underlined number opens its row in the <a href=\"data/evidence_ledger.csv\">evidence ledger</a>, for example the "
          f"holdout RMSE ratio {L.num('n:rmse_ratio', 3)}."),
         ("log", "Forecast log", "Entries are only ever appended; the GitHub commit is the external timestamp. Logged P(cut) for the next "
          f"decision: {L.num(f'forecast_log:{next_log_index()}:p_decrease')} (<a href=\"forecasts.html\">Forecast log</a>)."),
@@ -861,7 +985,7 @@ def methods_page(L: Ledger, artifact: dict) -> str:
     return (f"<h1>Methods and limits</h1><p>Model: ordered logit on {len(d['model']['features'])} factors, frozen specification; holdout = the last "
             f"{L.num('n:n_holdout')} of {L.num('n:n_usable')} usable decisions. {esc(L.raw('n:verdict_inference_sentence'))}</p>"
             f"<p>{esc(L.raw('n:rps_supplementary_sentence'))}</p>"
-            + si.pipeline(stages, sm.pipeline_ring(stages)) +
+            + si.pipeline(stages, sm.pipeline_ring(L, stages)) +
             f'<h2 id="statuses">Statuses awaiting a person</h2><ul><li>Decision: {esc(tr(decision["decision_status"]))}.</li>'
             f'<li>Losses: {esc(tr(decision["loss_status"]))}. Until they are confirmed, the home page labels p* “with equal losses” '
             "and shows a loss-ratio slider next to it.</li>"
@@ -910,10 +1034,20 @@ def team_page() -> str:
     return "<h1>Team</h1>" + md_to_html((ROOT / "docs" / "contributions.md").read_text(encoding="utf-8"))
 
 
+def download_note(path: str) -> str:
+    """D92: what a downloadable file holds, next to its link."""
+    return {"data/processed/nbk_decisions_clean.csv": "cleaned NBK decisions used by the model and the app",
+            "data/processed/model_panel.csv": "cleaned factor panel used by the model and the app",
+            "ledger/evidence_ledger.csv": "values on the site with their source, script and artifact field",
+            "ledger/forecast_ledger.csv": "forecasts of the series with cutoff, month, method and range",
+            "docs/forecast_log.csv": "append-only log of forecasts made before NBK decisions"}.get(
+                path, "source series as supplied, never edited")
+
+
 def data_page(L: Ledger, artifact: dict) -> str:
     dashboard = artifact["dashboard"]
     d = dashboard["provenance"]
-    links = "".join(f'<li><a href="data/{Path(p).name}" download>{esc(p)}</a></li>' for p in DOWNLOADS if (ROOT / p).is_file())
+    links = "".join(f'<li><a href="data/{Path(p).name}" download>{esc(p)}</a>: {esc(download_note(p))}</li>' for p in DOWNLOADS if (ROOT / p).is_file())
     return (f"<h1>Data</h1><p>Files to download (CSV, as in the repository):</p><ul>{links}</ul>"
             '<h2 id="data-provenance">Data and provenance</h2>'
             + sd.render_table(L, "dashboard:provenance/series", d["series"])
@@ -1101,10 +1235,130 @@ def track_record(L: Ledger) -> str:
             "nor refutes the model.</p>"
             '<div class="scroll"><table id="track-table"><thead><tr><th>Decision</th><th>Logged (UTC)</th><th>P(cut)</th>'
             "<th>P(hold)</th><th>P(hike)</th><th>Outcome</th><th>RPS</th><th>RPS of Always Hold</th></tr></thead>"
-            f"<tbody>{''.join(rows)}</tbody></table></div>")
+            f"<tbody>{''.join(rows)}</tbody></table></div>"
+            '<p class="caption">Outcomes and scores: data/processed/forecast_scores.json.</p>')
 
 
-def forecasts_page(L: Ledger) -> str:
+ANALYSIS_PATH = ROOT / "docs" / "reality_check_analysis.md"
+ANALYSIS_TOKEN = r"\d{1,2} (?:" + "|".join(MONTH_NAMES) + r") \d{4}|\d+(?:\.\d+)?%?"
+
+
+def authors_analysis(L: Ledger, artifact: dict) -> str:
+    """D96: the authors' analysis of docs/reality_check_analysis.md, word for word. Its numbers and dates, in their order,
+    must be the ones of the data files; otherwise the build stops. A number with a ledger row is linked to it; the others
+    (the outcome, its distance from the expected rate, the two scores) are named with their file under the text (D89)."""
+    text = re.sub(r"<!--.*?-->|^# [\w' ]+$", "", ANALYSIS_PATH.read_text(encoding="utf-8"), flags=re.S | re.M).strip()
+    score = json.loads(SCORES_PATH.read_text(encoding="utf-8"))["reality_check_score"]
+    rc = artifact["reality_check"]
+    with LOG_PATH.open(encoding="utf-8", newline="") as handle:
+        targets = [row["target_decision_date"] for row in csv.DictReader(handle)]
+    target = rc["linked_forecast_log_row"]["target_decision_date"]
+    following = min(t for t in targets if t > target)  # the next decision with a logged forecast
+
+    def p(c: str) -> tuple[str, str]:
+        return f"{100 * rc['probabilities'][c]:.1f}%", L.num(f"reality_check:probabilities/{c}", 1, pct=True)
+
+    def rate(key: str, value: float) -> tuple[str, str]:
+        return f"{value:.2f}%", L.num(f"reality_check:{key}", 2) + "%"
+
+    def plain(value: str) -> tuple[str, str]:
+        return value, value
+
+    expected = [plain(plain_date(target)), plain(f"{score['actual_rate']:.2f}%"), p("Hold"), p("Decrease"), p("Increase"),
+                plain("80%"), rate("interval_80/0", rc["interval_80"][0]), rate("interval_80/1", rc["interval_80"][1]),
+                rate("expected_rate", rc["expected_rate"]), plain(f"{score['actual_rate'] - rc['expected_rate']:.2f}"),
+                plain(f"{score['rps_always_hold']:.3f}"), plain(f"{score['rps_model']:.3f}"), p("Decrease"),
+                plain(plain_date(following))]
+    found = re.findall(ANALYSIS_TOKEN, text)
+    if found != [shown for shown, _ in expected]:
+        raise ValueError(f"{ANALYSIS_PATH.name}: numbers {found} differ from the data {[shown for shown, _ in expected]}")
+    markup = iter(expected)
+    body = re.sub(ANALYSIS_TOKEN, lambda m: next(markup)[1], esc(text))
+    return ("<h3 id=\"authors-analysis\">Authors' analysis</h3>"
+            f'<p id="authors-text">{body}</p><p class="caption">Numbers without an underline: '
+            "data/processed/forecast_scores.json and docs/forecast_log.csv.</p>")
+
+
+def reality_check_review(L: Ledger, artifact: dict) -> str:
+    """D91: the post-mortem of the pre-registered Reality Check forecast (prereg/, artifact block reality_check), written
+    from the frozen numbers (ledger rows reality_check:*) and the scores in data/processed/forecast_scores.json. The
+    score comparison is in words only: the round scores have no ledger row (D89), the table above shows them as
+    computed. Every sentence is chosen by a comparison of the data, none is typed for one outcome. Drafted by an AI
+    assistant; prereg/prereg.md assigns the error analysis to a person, which the page says (TODO_HUMAN.md)."""
+    rc = artifact["reality_check"]
+    if not SCORES_PATH.is_file():
+        return ""
+    scores = json.loads(SCORES_PATH.read_text(encoding="utf-8"))
+    score = scores.get("reality_check_score")
+    row = rc["linked_forecast_log_row"]
+    entry = next((s for s in scores.get("scored", []) if s["target_decision_date"] == row["target_decision_date"]
+                  and s["logged_at_utc"] == row["logged_at_utc"]), None)
+    if not score or entry is None:
+        return ""
+    actual, probs = score["actual_class"], rc["probabilities"]
+    other = max((c for c in probs if c != actual), key=lambda c: probs[c])
+    low, high = rc["interval_80"]
+
+    def p(c: str) -> str:
+        return L.num(f"reality_check:probabilities/{c}", 1, pct=True)
+
+    def rate(key: str) -> str:
+        return L.num(f"reality_check:{key}", 2) + "%"
+
+    frozen = (f"<p><strong>Frozen forecast.</strong> Logged on {esc(plain_date(row['logged_at_utc'][:10]))}, before the "
+              f"decision: cut {p('Decrease')}, hold {p('Hold')}, hike {p('Increase')}; expected score "
+              f"{L.num('reality_check:linked_forecast_log_row/expected_score', 3)}. Expected rate after the decision "
+              f"{rate('expected_rate')}, 80% range {L.num('reality_check:interval_80/0', 2)}–{rate('interval_80/1')}; Always Hold benchmark "
+              f"{rate('benchmark_always_hold')}.</p>")
+    if actual == "Hold":
+        outcome = (f"<p><strong>Outcome.</strong> The NBK held the rate, so the rate after the decision equals the Always "
+                   f"Hold benchmark, {rate('benchmark_always_hold')}.</p>")
+    else:
+        outcome = (f"<p><strong>Outcome.</strong> The NBK {CLASS_PAST[actual]}; the rate after the decision is in "
+                   "data/processed/forecast_scores.json.</p>")
+    reading = []
+    predicted = max(probs, key=lambda c: probs[c])
+    if predicted == actual:
+        reading.append(f"The most probable class, {EN_CLASS[actual]}, happened.")
+    else:
+        reading.append(f"The most probable class was {EN_CLASS[predicted]}; {EN_CLASS[actual]} happened.")
+    if score["inside_80"]:
+        edge = (" at its upper end" if score["actual_rate"] == high else " at its lower end" if score["actual_rate"] == low
+                else "")
+        reading.append(f"The rate after the decision lies inside the 80% range{edge}.")
+    else:
+        reading.append("The rate after the decision lies outside the 80% range.")
+    if score["actual_rate"] != rc["expected_rate"]:
+        side = "below" if rc["expected_rate"] < score["actual_rate"] else "above"
+        reading.append(f"The expected rate was {side} the rate after the decision.")
+    worse = [name for name, model, bench in (
+        ("the ranked probability score", score["rps_model"], score["rps_always_hold"]),
+        ("the squared error of the expected score", entry["squared_error_model"], entry["squared_error_always_hold"]),
+        *((f"the pinball loss at the {int(round(float(q) * 100))}% quantile", v, score["pinball_always_hold"][q])
+          for q, v in score["pinball"].items())) if model > bench]
+    if worse:
+        listed = ", ".join(worse[:-1]) + (" and " if len(worse) > 1 else "") + worse[-1]
+        reading.append(f"Where we were wrong: the forecast still put {p(other)} on {EN_CLASS[other]}. On this round Always "
+                       f"Hold, which puts all its weight on a hold, scored lower than the model on {listed} (lower is "
+                       "better); all scores are in data/processed/forecast_scores.json.")
+    else:
+        reading.append("On this round the model scored no worse than Always Hold on any of the scores in "
+                       "data/processed/forecast_scores.json.")
+    reading.append(f"The forecast used the data as of the NBK decision of {esc(plain_date(row['based_on_decision']))}; the "
+                   "probabilities are not recomputed for later meetings.")
+    reading.append("One outcome neither confirms nor refutes the model.")
+    early = ("<p><strong>How we would notice early.</strong> Each forecast is logged before the decision and scored once "
+             "the outcome is in the data; if Always Hold keeps scoring lower than the model round after round, the track "
+             "record above shows it.</p>")
+    note = ('<p class="caption">This factual summary was drafted by an AI assistant (Claude) from the frozen forecast '
+            "and the scores. The preregistration leaves the error analysis to a person; this summary does not replace it.</p>")
+    items = "".join(f"<li>{s}</li>" for s in reading)
+    return (f'<section id="reality-check" data-historical><h2>Reality Check: the forecast for the NBK decision of '
+            f"{esc(plain_date(row['target_decision_date']))}</h2>{frozen}{outcome}"
+            f"<p><strong>Honest reading.</strong></p><ul>{items}</ul>{early}{note}{authors_analysis(L, artifact)}</section>")
+
+
+def forecasts_page(L: Ledger, artifact: dict) -> str:
     rows = []
     outcomes = forecast_outcomes()
     with (ROOT / "docs" / "forecast_log.csv").open(encoding="utf-8", newline="") as handle:
@@ -1125,19 +1379,20 @@ def forecasts_page(L: Ledger) -> str:
             desk.append(f"<tr><td>{esc(r['series'])}</td><td>{esc(r['cutoff'])}</td><td>{esc(r['target_month'])}</td><td>{esc(tr(r['method']))}</td>"
                         f"<td>{L.num(f'forecast_ledger:{i}:point', None)}</td><td>{L.num(f'forecast_ledger:{i}:lower_80')}</td><td>{L.num(f'forecast_ledger:{i}:upper_80')}</td></tr>")
     return (f"<h1>Forecast log</h1><p>Entries are only ever appended; the GitHub commit is the external timestamp. {FROZEN}</p>"
-            + track_record(L) +
+            + track_record(L) + reality_check_review(L, artifact) +
             f"<h2 id=\"log-nbk\">NBK decision (docs/forecast_log.csv)</h2>{table_filter('log-table', 'Filter by meeting, class or outcome')}<div class=\"scroll\"><table id=\"log-table\" class=\"sortable\"><thead><tr><th>Logged (UTC)</th><th>Meeting</th><th>Predicted class</th><th>Outcome</th><th>P(cut)</th><th>P(hold)</th><th>P(hike)</th><th>Expected score</th><th>Artifact hash</th></tr></thead><tbody>{''.join(rows)}</tbody></table></div>"
             f"<h2 id=\"log-series\">Series (ledger/forecast_ledger.csv)</h2>{table_filter('series-table', 'Filter by series, month or method')}<div class=\"scroll\"><table id=\"series-table\" class=\"sortable\"><thead><tr><th>Series</th><th>Cutoff</th><th>Month</th><th>Method</th><th>Point</th><th>80% lower</th><th>80% upper</th></tr></thead><tbody>{''.join(desk)}</tbody></table></div>")
 
 
 def redteam_page() -> str:
-    """The template in docs/redteam_response.md stays for the person who fills it; while it still has [FILL IN] cells the
-    review has not happened and the page says so in one sentence instead of showing an empty table (D42)."""
-    text = (ROOT / "docs" / "redteam_response.md").read_text(encoding="utf-8")
-    if "[FILL IN]" in text:
-        return ("<h1>Red-team response</h1><p>The red-team review has not taken place yet. "
-                "Responses will be added here after it.</p>")
-    return md_to_html(text)
+    """D95: the status text of docs/redteam_response.md (no external memo was provided), then the project's own limits
+    (src/model_card.py) as the self-review, labelled as such. Until then the page said that a review was to come (D42)."""
+    from src import model_card
+
+    text = md_to_html((ROOT / "docs" / "redteam_response.md").read_text(encoding="utf-8"))
+    text = text.replace("h2>", "h1>").replace("h3>", "h2>")  # md_to_html starts at h2; this document is the whole page
+    cards = si.limit_cards([(tr(i["title"]), esc(tr(i["text"]))) for i in model_card.limits()])
+    return f'{text}<div id="self-review">{cards}</div><p><a href="methods.html">Methods and limits</a></p>'
 
 
 def asof_page(L: Ledger, artifact: dict) -> str:
@@ -1263,12 +1518,13 @@ def build(site: Path = SITE, translate: bool = True) -> dict[str, Any]:
     builders = {"index.html": lambda: index_page(L, artifact), "evidence.html": lambda: evidence_page(L, artifact),
                 "methods.html": lambda: methods_page(L, artifact), "run.html": run_page, "sources.html": sources_page,
                 "team.html": team_page, "data.html": lambda: data_page(L, artifact), "patterns.html": lambda: patterns_page(L, artifact),
-                "corridor.html": lambda: corridor_page(L, artifact), "forecasts.html": lambda: forecasts_page(L),
+                "corridor.html": lambda: corridor_page(L, artifact), "forecasts.html": lambda: forecasts_page(L, artifact),
                 "redteam.html": redteam_page, "asof.html": lambda: asof_page(L, artifact)}
     contents = {}
     for name, builder in builders.items():
         L.page = name
-        contents[name] = si.onpage_nav(si.glossarize(builder()))  # F6, F7 (D56)
+        contents[name] = si.onpage_nav(si.glossarize(builder()), side=name != "index.html",
+                                     english=name in sl.BANNER_PAGES)  # F6, F7 (D56); D79: side list
         if "data-ledger=" in contents[name] and "assets/app.js" not in contents[name]:
             contents[name] += '\n<script src="assets/app.js"></script>'  # clickable numbers on every page that has them (D54)
     L.page = ""
@@ -1277,19 +1533,27 @@ def build(site: Path = SITE, translate: bool = True) -> dict[str, Any]:
             write_source_index(site, name, L, ids)
     titles = dict(PAGES)
     untranslated: list = []
+    lang_files: dict[str, str] = {}  # D85: lang/<page>.<code>.js, served path -> text
     for name, body in contents.items():
         text = page(titles[name], body, name)
         assert_no_cyrillic(name, text)
-        if translate:  # D65: keys and the four dictionaries; the English text itself is not changed
-            text = sl.localize(name, text, untranslated)
+        if translate:  # D65, D85: keys, the English dictionary and the language files; the English text is not changed
+            text = sl.localize(name, text, untranslated, lang_files)
             sl.assert_english_outside_dictionaries(name, text)
         (site / name).write_text(text, encoding="utf-8", newline="\n")
     for asset in sorted((site / "assets").iterdir()):
         assert_no_cyrillic(f"assets/{asset.name}", asset.read_text(encoding="utf-8"))
+    if lang_files:
+        (site / sl.LANG_DIR).mkdir()
+    for served, text in sorted(lang_files.items()):
+        (site / served).write_text(text, encoding="utf-8", newline="\n")
     (site / ".nojekyll").write_text("", encoding="utf-8")
     report = {"pages": sorted(contents), "ledger_ids_used": sorted(L.used),
               "untranslated": [list(row) for row in untranslated],
               "index_bytes_with_assets": sum((site / p).stat().st_size for p in ("index.html", "assets/style.css", "assets/app.js"))}
+    # D85: what a visitor downloads for the home page in each other language: the English view plus that language's file.
+    report["index_bytes_by_language"] = {code: report["index_bytes_with_assets"] + (site / sl.lang_file("index.html", code)).stat().st_size
+                                         for code in sl.OTHER if translate}
     (site / "build_report.json").write_text(json.dumps(report, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     report["seconds"] = round(time.perf_counter() - started, 2)
     return report

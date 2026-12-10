@@ -209,7 +209,8 @@ def boxes(L, d: dict) -> str:
     rule_html = (f'<div class="box info" id="decision-rule"><strong>{esc(rule_head(rule["head"]))}</strong> {esc(sentence_case(rule["text"]))}</div>'
                  if rule else '<div class="box info" id="decision-rule">Decision rule: not recorded.</div>')
     return (f'<div class="box info" id="verdict-box">{holdout_sentence(L)} <a href="evidence.html#ev-holdout">Details on Evidence</a></div>{rule_html}'
-            f'<p class="caption" id="forecast-log">{esc(d["forecast_log_sentence"])} <a href="forecasts.html">Forecast log</a>.</p>')
+            f'<p class="caption" id="forecast-log">{esc(d["forecast_log_sentence"])} <a href="forecasts.html">Forecast log</a>.</p>'
+            '<p class="caption">Outcomes and scores: data/processed/forecast_scores.json.</p>')
 
 
 # ----------------------------------------------------------------------------- графики (SVG без библиотек)
@@ -367,7 +368,7 @@ def svg_contributions(L, d: dict, palette: dict[str, str]) -> str:
         parts.append(f'<text x="{(zero + v * scale + 6) if v >= 0 else (zero + 6):.1f}" y="{top + bar / 2 + 4:.1f}" font-size="12" fill="{palette["black"]}">{signed(v, 4)}</text>')
     parts.append("</svg>")
     title = contributions_title([row[0] for row in rows], values)
-    return f'<figure><figcaption><strong>{esc(title)}</strong> (blue: pushes towards a hike, vermillion: towards a cut)</figcaption>{"".join(parts)}</figure>'
+    return f'<figure><figcaption><strong>{esc(title)}</strong> (dark: pushes towards a hike, vermillion: towards a cut)</figcaption>{"".join(parts)}</figure>'
 
 
 def drivers(L, d: dict, palette: dict[str, str]) -> str:
@@ -387,7 +388,7 @@ def svg_history(L, d: dict, palette: dict[str, str]) -> str:
     h = d["history"]
 
     def step_chart(dates: list[str], key: str, n: int, lo: float, hi: float, ticks: list[tuple[float, str]], alt: str, colour: str, h_px: int) -> str:
-        width, left, right, top, bottom = 640, 92, 10, 10, 26
+        width, left, right, top, bottom = 640, 112, 10, 10, 26
         xs = [_days(t) for t in dates]
         x0, x1 = min(xs), max(xs)
         x = lambda v: left + (width - left - right) * (v - x0) / (x1 - x0)  # noqa: E731

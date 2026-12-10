@@ -33,9 +33,13 @@ def _f(value: float) -> str:
     return f"{value:.1f}"
 
 
+# D97: titles that say what the chart shows, chosen by the plotted values. {class: words for the outcome}
+OUTCOME = {"Decrease": "a cut", "Hold": "a hold", "Increase": "a hike"}
+
+
 # ----------------------------------------------------------------------------- pressure gauge (home page)
 
-GAUGE = {"width": 320, "height": 200, "cx": 160, "cy": 164, "r": 120}
+GAUGE = {"width": 320, "height": 206, "cx": 160, "cy": 164, "r": 120}
 
 
 def gauge_point(score: float, radius: float | None = None) -> tuple[float, float]:
@@ -66,6 +70,14 @@ def _zone_icon(cls: str, x: float, y: float) -> str:
     return f'<rect x="{_f(x - 4)}" y="{_f(y - 4)}" width="8" height="8" fill="{colour}"/>'
 
 
+def gauge_title(score: float, lo: float, hi: float) -> str:
+    """Direction of the stored score and whether its stored band includes zero."""
+    if score == 0:
+        return "The policy pressure score leans neither towards a cut nor towards a hike"
+    return (f"The policy pressure score leans towards {'a cut' if score < 0 else 'a hike'}, "
+            + ("but its band includes zero" if lo <= 0 <= hi else "and its band does not include zero"))
+
+
 def gauge(L) -> str:
     """Semicircular gauge of the stored policy pressure score (dashboard:score) with its stored 95% band; the zone words
     sit at the three points the site already names (-1 cut, 0 hold, +1 hike). No zone boundary is drawn, because the
@@ -89,10 +101,12 @@ def gauge(L) -> str:
             tx, ty = gauge_point(tick, r - 28)
             parts.append(f'<text x="{_f(tx)}" y="{_f(ty + 4)}" text-anchor="middle" font-size="12" fill="{PALETTE["black"]}">{text}</text>')
     # Zone words with the class shapes: meaning by a word and an icon, never by colour alone.
-    for cls, word, (x, y) in (("Decrease", "Cut", (cx - r, cy + 24)), ("Hold", "Hold", (cx, cy - r - 22)),
-                              ("Increase", "Hike", (cx + r, cy + 24))):
-        parts.append(f'<g class="g-zone">{_zone_icon(cls, x - 16, y - 4)}'
-                     f'<text x="{_f(x - 6)}" y="{_f(y)}" font-size="13" fill="{PALETTE["ink"]}">{word}</text></g>')
+    parts.append(f'<g class="g-zone">{_zone_icon("Hold", cx - 16, cy - r - 26)}'
+                 f'<text x="{_f(cx - 6)}" y="{_f(cy - r - 22)}" font-size="13" fill="{PALETTE["ink"]}">Hold</text></g>')
+    # At the two ends the word is centred under its shape, so a longer Russian or Kazakh word stays inside the drawing (D97).
+    for cls, word, x in (("Decrease", "Cut", cx - r), ("Increase", "Hike", cx + r)):
+        parts.append(f'<g class="g-zone">{_zone_icon(cls, x, cy + 18)}'
+                     f'<text x="{_f(x)}" y="{_f(cy + 37)}" text-anchor="middle" font-size="13" fill="{PALETTE["ink"]}">{word}</text></g>')
     parts.append(f'<g class="g-needle" style="--a:{angle:.3f}deg" transform="rotate({angle:.3f} {cx} {cy})" data-score="{score!r}">'
                  f'<line x1="{cx}" y1="{cy}" x2="{cx}" y2="{cy - r + 16}" stroke="{PALETTE["ink"]}" stroke-width="3" stroke-linecap="round"/>'
                  f'<circle cx="{cx}" cy="{cy}" r="7" fill="{PALETTE["ink"]}"/></g>')
@@ -101,7 +115,7 @@ def gauge(L) -> str:
                  f'<line x1="{cx}" y1="{cy}" x2="{cx}" y2="{cy - r + 26}" stroke="{PALETTE["ink"]}" stroke-width="2" '
                  f'stroke-dasharray="5 4" stroke-linecap="round"/></g>')
     parts.append("</svg>")
-    return (f'<figure class="dial dial-gauge" id="gauge" data-motion><figcaption class="panel-label">Policy pressure score</figcaption>'
+    return (f'<figure class="dial dial-gauge" id="gauge" data-motion><figcaption class="panel-label">{gauge_title(score, lo, hi)}</figcaption>'
             f'{"".join(parts)}<p class="dial-figure">{L.num("dashboard:score", 3, signed=True)}</p>'
             f'<p class="m-cap">95% band: {L.num("dashboard:band/0", 3, signed=True)} to {L.num("dashboard:band/1", 3, signed=True)}</p>'
             '<p class="m-cap lab-note" id="gauge-whatif" hidden></p></figure>')
@@ -151,7 +165,8 @@ def ring(L, index: int, target: str, target_text: str) -> str:
     legend = "".join(f'<li><span aria-hidden="true" class="mark {tone[cls]}">{sd.CLASS_MARK[cls]}</span> {cls} '
                      f'{L.num(keys[cls], 1, pct=True)}</li>' for cls in FORECAST_CLASSES)
     return (f'<figure class="dial dial-ring" id="ring" data-motion data-target="{esc(target)}">'
-            f'<figcaption class="panel-label">Logged forecast for the NBK decision on {esc(target_text)}</figcaption>'
+            f'<figcaption class="panel-label">The logged forecast makes {OUTCOME[top[0]]} the most likely outcome</figcaption>'
+            f'<p class="m-cap">Logged forecast for the NBK decision on {esc(target_text)}</p>'
             f'{"".join(parts)}<ul class="ring-legend">{legend}</ul><p class="m-cap lab-note" id="ring-whatif" hidden></p></figure>')
 
 
@@ -209,12 +224,16 @@ def orbit(L, partners: list[str], names: dict[str, str], short: dict[str, str], 
             f'<text x="{px}" y="{c + size + 15:.1f}" text-anchor="middle" font-size="13" fill="{PALETTE["ink"]}">{esc(short[p])}</text>'
             "</g></g></a></g></g>")
     parts.append("</svg>")
+    most = [p for p in partners if counts[p]["changes"] == largest]
+    title = (f"The {esc(names[most[0]])} changed more often in the period than the other partner rates" if len(most) == 1
+             else "No single partner rate changed more often in the period than the others")
     rows = "".join(f'<tr><th>{esc(names[p])}</th><td>{L.num(f"partners:events/{p}/partner_changes_in_period")}</td>'
                    f'<td>{L.num(f"partners:events/{p}/partner_rises_in_period")}</td>'
                    f'<td>{L.num(f"partners:events/{p}/partner_cuts_in_period")}</td></tr>' for p in partners)
     return (f'<figure class="orbit" id="partner-orbit" data-motion>'
-            f'<figcaption class="panel-label">NBK base rate {L.num("partners:latest/nbk/rate", 2)}% and the partner rate changes '
-            f"in the period</figcaption>{''.join(parts)}"
+            f'<figcaption class="panel-label">{title}</figcaption>'
+            f'<p class="m-cap">NBK base rate {L.num("partners:latest/nbk/rate", 2)}% and the partner rate changes '
+            f"in the period</p>{''.join(parts)}"
             '<p class="caption">The area of each circle is proportional to the number of rate changes in the period. Hover, focus '
             "or the header button stops the motion; each circle links to its table below.</p>"
             '<div class="scroll"><table class="orbit-table"><thead><tr><th>Partner rate</th><th>Changes in the period</th>'
@@ -223,10 +242,10 @@ def orbit(L, partners: list[str], names: dict[str, str], short: dict[str, str], 
 
 # ----------------------------------------------------------------------------- pipeline ring (methods.html)
 
-PRING = {"width": 360, "height": 320, "cx": 180, "cy": 172, "r": 110, "node": 40}
+PRING = {"width": 360, "height": 320, "cx": 180, "cy": 172, "r": 110, "node": 46}
 
 
-def pipeline_ring(stages: list[tuple[str, str, str]]) -> str:
+def pipeline_ring(L, stages: list[tuple[str, str, str]]) -> str:
     """The five pipeline stages on a ring, in their order; each node links to its panel (pipe-<key>)."""
     p = PRING
     cx, cy, r = p["cx"], p["cy"], p["r"]
@@ -247,4 +266,6 @@ def pipeline_ring(stages: list[tuple[str, str, str]]) -> str:
                      f'<text class="pring-name" x="{_f(x)}" y="{_f(y + (4 if len(lines) == 1 else -3))}" text-anchor="middle" font-size="12" fill="{PALETTE["ink"]}">{text}</text>'
                      f'<text class="pring-num" x="{_f(x)}" y="{_f(y - p["node"] - 6)}" text-anchor="middle" font-size="11" fill="{PALETTE["black"]}">{k + 1}</text></a>')
     parts.append("</svg>")
-    return f'<figure class="pring" id="pipe-ring" data-motion>{"".join(parts)}</figure>'
+    title = (f"Data on {L.num('n:n_usable')} usable decisions feed the model; each forecast is logged before the decision and "
+             "checked against the outcome")
+    return f'<figure class="pring" id="pipe-ring" data-motion><figcaption class="panel-label">{title}</figcaption>{"".join(parts)}</figure>'
